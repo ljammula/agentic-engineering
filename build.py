@@ -148,12 +148,12 @@ def client_data(bundle, manifest):
     return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
-def classic_quiz_script(source):
-    """Turn the ES module into a classic script exposing window.Quiz (modules do not load from file://)."""
+def classic_script(source, global_name):
+    """Turn an ES module into a classic script exposing window.<global_name> (modules do not load from file://)."""
     names = re.findall(r"^export (?:function|const) (\w+)", source, flags=re.M)
     body = re.sub(r"^export ", "", source, flags=re.M)
     return (
-        "(function () {\n" + body + "\nwindow.Quiz = { " + ", ".join(names) + " };\n})();\n"
+        "(function () {\n" + body + "\nwindow." + global_name + " = { " + ", ".join(names) + " };\n})();\n"
     )
 
 
@@ -187,7 +187,8 @@ def build_files(root=ROOT, data_dir="data/aag"):
     return {
         "index.html": render_page(template, bundle, manifest).encode("utf-8"),
         "app.js": (src / "app.js").read_bytes(),
-        "quiz.js": classic_quiz_script((src / "quiz.js").read_text(encoding="utf-8")).encode("utf-8"),
+        "quiz.js": classic_script((src / "quiz.js").read_text(encoding="utf-8"), "Quiz").encode("utf-8"),
+        "review.js": classic_script((src / "review.js").read_text(encoding="utf-8"), "Review").encode("utf-8"),
         "style.css": (src / "style.css").read_bytes(),
         ".nojekyll": b"",
     }
