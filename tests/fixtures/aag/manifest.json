@@ -1,0 +1,7 @@
+{
+ "schema": 1,
+ "source": "fixture",
+ "commit": "abcdef0123456789",
+ "bundle_sha256": "8f9fe0de65c63d98045a96eafc82a3d190f701e0a691e42fabc1a9bfaad72548",
+ "units": 2
+}

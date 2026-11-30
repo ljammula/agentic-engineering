@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Checks for the generated site and its data. Each check returns a list of problems."""
+import hashlib
+import json
+import os
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT_DENY = "../agent-approval-gate-notes/leak-words.txt"
+LOADING_TAGS = {"script": "src", "img": "src", "iframe": "src", "source": "src",
+                "audio": "src", "video": "src", "link": "href"}
+
+
+def load_bundle(data_dir):
+    return json.loads((Path(data_dir) / "bundle.json").read_text(encoding="utf-8"))
+
+
+def all_questions(bundle):
+    """(label, question text, options) for every unit check and choosing scenario."""
+    for u in bundle["units"]:
+        for i, c in enumerate(u["checks"]):
+            yield f'{u["id"]} check {i}', c.get("question"), c.get("options")
+    for p in bundle["paths"]:
+        for s in p.get("scenarios", []):
+            yield f'scenario {s["id"]}', s.get("text"), s.get("options")
+
+
+def check_manifest(data_dir):
+    base = Path(data_dir)
+    manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+    raw = (base / "bundle.json").read_bytes()
+    bundle = json.loads(raw)
+    problems = []
+    digest = hashlib.sha256(raw).hexdigest()
+    if manifest.get("bundle_sha256") != digest:
+        problems.append("manifest bundle_sha256 does not match bundle.json bytes")
+    if manifest.get("units") != len(bundle["units"]):
+        problems.append(f'manifest units {manifest.get("units")} != {len(bundle["units"])} units in bundle')
+    return problems
+
+
+def check_quiz_schema(data_dir):
+    problems = []
+    for label, text, options in all_questions(load_bundle(data_dir)):
+        if not (text or "").strip():
+            problems.append(f"{label}: empty question")
+        if not options or len(options) < 2:
+            problems.append(f"{label}: fewer than 2 options")
+            continue
+        right = sum(1 for o in options if o.get("correct") is True)
+        if right != 1:
+            problems.append(f"{label}: {right} correct options, expected 1")
+        for j, o in enumerate(options):
+            if not (o.get("why") or "").strip():
+                problems.append(f"{label}: option {j} has no why")
+            if not (o.get("text") or "").strip():
+                problems.append(f"{label}: option {j} has no text")
+    return problems
+
+
+def check_references(data_dir):
+    bundle = load_bundle(data_dir)
+    ids = {u["id"] for u in bundle["units"]}
+    problems = []
+    for u in bundle["units"]:
+        for r in u["requires"]:
+            if r not in ids:
+                problems.append(f'{u["id"]}: requires unknown unit {r}')
+        for c in u["confused_with"]:
+            if c["id"] not in ids:
+                problems.append(f'{u["id"]}: confused_with unknown unit {c["id"]}')
+    membership = {i: 0 for i in ids}
+    for p in bundle["paths"]:
+        if not p["units"]:
+            continue
+        for i in p["units"]:
+            if i not in ids:
+                problems.append(f'path {p["id"]}: lists unknown unit {i}')
+            else:
+                membership[i] += 1
+    for i, n in sorted(membership.items()):
+        if n != 1:
+            problems.append(f"unit {i} is in {n} content paths, expected 1")
+    return problems
+
+
+class _Collect(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids, self.hrefs, self.loads = set(), [], []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if a.get("id"):
+            self.ids.add(a["id"])
+        if tag == "a" and (a.get("href") or "").startswith("#"):
+            self.hrefs.append(a["href"][1:])
+        key = LOADING_TAGS.get(tag)
+        if key and a.get(key):
+            self.loads.append((tag, a[key]))
+
+
+def parse_page(docs_dir):
+    parser = _Collect()
+    parser.feed((Path(docs_dir) / "index.html").read_text(encoding="utf-8"))
+    return parser
+
+
+def check_anchors(docs_dir, data_dir):
+    """Units render client-side into containers that build.py writes server-side,
+    so every in-page link target and every u-<id> anchor is checked in the static HTML."""
+    page = parse_page(docs_dir)
+    problems = [f'href="#{h}" has no matching id' for h in page.hrefs if h and h not in page.ids]
+    for u in load_bundle(data_dir)["units"]:
+        if "u-" + u["id"] not in page.ids:
+            problems.append(f'no container id="u-{u["id"]}" in index.html')
+    app = (Path(docs_dir) / "app.js").read_text(encoding="utf-8")
+    if '"#u-"' not in app or '"u-"' not in app:
+        problems.append("app.js does not use the u-<id> anchor contract")
+    return problems
+
+
+def check_no_external_loads(docs_dir):
+    problems = []
+    page = parse_page(docs_dir)
+    for tag, url in page.loads:
+        if re.match(r"(https?:)?//", url, flags=re.I):
+            problems.append(f"<{tag}> loads {url}")
+    for css in Path(docs_dir).glob("*.css"):
+        text = css.read_text(encoding="utf-8")
+        for m in re.finditer(r"(?:url\(\s*|@import\s+)['\"]?((?:https?:)?//[^'\")\s]+)", text, flags=re.I):
+            problems.append(f"{css.name} loads {m.group(1)}")
+    for js in Path(docs_dir).glob("*.js"):
+        text = js.read_text(encoding="utf-8")
+        for m in re.finditer(r"\b(?:fetch|XMLHttpRequest|importScripts|sendBeacon)\b", text):
+            problems.append(f"{js.name} may make a network request ({m.group(0)})")
+    return problems
+
+
+def check_leaks(docs_dir, data_dir, deny_path):
+    problems = []
+    words = [ln.strip() for ln in Path(deny_path).read_text(encoding="utf-8").splitlines()]
+    words = [(i, w.lower()) for i, w in enumerate(words, 1) if w and not w.startswith("#")]
+    for folder in (docs_dir, data_dir):
+        for f in sorted(Path(folder).rglob("*")):
+            if not f.is_file():
+                continue
+            text = f.read_text(encoding="utf-8", errors="ignore").lower()
+            for line_no, w in words:
+                if w in text:
+                    problems.append(f"{f} matches deny-list line {line_no}")
+    return problems
+
+
+def run(root=ROOT, deny=None):
+    root = Path(root)
+    docs, data = root / "docs", root / "data" / "aag"
+    deny = deny if deny is not None else os.environ.get("DENY", DEFAULT_DENY)
+    checks = [
+        ("manifest hash and unit count", lambda: check_manifest(data)),
+        ("quiz schema for every check and scenario", lambda: check_quiz_schema(data)),
+        ("references and path membership", lambda: check_references(data)),
+        ("in-page anchors and u-<id> containers", lambda: check_anchors(docs, data)),
+        ("no external resource loads", lambda: check_no_external_loads(docs)),
+    ]
+    failed = 0
+    for name, fn in checks:
+        problems = fn()
+        print(("FAIL " if problems else "ok   ") + name)
+        for p in problems:
+            print("     " + p)
+        failed += bool(problems)
+    if Path(deny).is_file():
+        problems = check_leaks(docs, data, deny)
+        print(("FAIL " if problems else "ok   ") + "leak check against the deny list")
+        for p in problems:
+            print("     " + p)
+        failed += bool(problems)
+    else:
+        print("leak check skipped (no deny list)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(run())

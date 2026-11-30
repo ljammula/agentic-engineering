@@ -1,0 +1,161 @@
+{
+ "schema": 1,
+ "source": "fixture",
+ "paths": [
+  {
+   "id": "alpha",
+   "title": "Alpha",
+   "order": 1,
+   "units": [
+    "one"
+   ],
+   "requires": [],
+   "summary": "first"
+  },
+  {
+   "id": "beta",
+   "title": "Beta",
+   "order": 2,
+   "units": [
+    "two"
+   ],
+   "requires": [
+    "alpha"
+   ],
+   "summary": "second"
+  },
+  {
+   "id": "choosing",
+   "title": "Choosing",
+   "order": 3,
+   "units": [],
+   "requires": [],
+   "summary": "pick",
+   "scenarios": [
+    {
+     "id": "s1",
+     "text": "which?",
+     "options": [
+      {
+       "text": "a",
+       "correct": true,
+       "why": "because a"
+      },
+      {
+       "text": "b",
+       "correct": false,
+       "why": "because b"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "units": [
+  {
+   "id": "one",
+   "title": "One",
+   "aliases": [],
+   "sources": {
+    "gulli": 1,
+    "anthropic": null
+   },
+   "path": "alpha",
+   "requires": [],
+   "problem": "p one",
+   "flow": [
+    "a --> b"
+   ],
+   "cost": "c",
+   "not_for": "n",
+   "confused_with": [],
+   "switch": "s",
+   "scenario": null,
+   "traces": {},
+   "checks": [
+    {
+     "question": "q one",
+     "options": [
+      {
+       "text": "yes",
+       "correct": true,
+       "why": "because yes"
+      },
+      {
+       "text": "no",
+       "correct": false,
+       "why": "because no"
+      }
+     ]
+    }
+   ],
+   "pitch": null,
+   "out_of_scope": null,
+   "code_label": "x/one.py",
+   "eval_ref": "e",
+   "state": "measured",
+   "result": {
+    "metric": "decision passes",
+    "with": 9,
+    "without": 3,
+    "better": "higher",
+    "n": 10,
+    "verdict": "win",
+    "decided_by": "passes",
+    "ceiling": false,
+    "cost_with": 0.01,
+    "cost_without": 0.02,
+    "p95_with_ms": 1000,
+    "p95_without_ms": 2000
+   },
+   "loss": false
+  },
+  {
+   "id": "two",
+   "title": "Two",
+   "aliases": [],
+   "sources": {
+    "gulli": 1,
+    "anthropic": null
+   },
+   "path": "beta",
+   "requires": [
+    "one"
+   ],
+   "problem": "p two",
+   "flow": [
+    "a --> b"
+   ],
+   "cost": "c",
+   "not_for": "n",
+   "confused_with": [],
+   "switch": "s",
+   "scenario": null,
+   "traces": {},
+   "checks": [
+    {
+     "question": "q two",
+     "options": [
+      {
+       "text": "yes",
+       "correct": true,
+       "why": "because yes"
+      },
+      {
+       "text": "no",
+       "correct": false,
+       "why": "because no"
+      }
+     ]
+    }
+   ],
+   "pitch": null,
+   "out_of_scope": null,
+   "code_label": "x/two.py",
+   "eval_ref": "e",
+   "state": "concept",
+   "result": null,
+   "loss": false
+  }
+ ]
+}

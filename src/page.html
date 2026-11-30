@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Agentic engineering, measured</title>
+<meta name="description" content="Agent design patterns with a self-quiz and measured results, with and without each pattern.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#map">Skip to patterns</a>
+<header class="topbar">
+  <a class="brand" href="#top">Agentic engineering, measured</a>
+  <nav aria-label="Sections">
+    <a href="#map">Patterns</a>
+    <a href="#choosing">Choosing</a>
+    <a href="#quiz">Quiz me</a>
+  </nav>
+</header>
+<main id="top">
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Agentic engineering, measured</h1>
+    <p class="purpose">{{PURPOSE}}</p>
+    <ul class="stats">{{STATS}}</ul>
+    <p class="source">{{SOURCE}}</p>
+  </div>
+  <div class="ledger" aria-labelledby="ledger-h">
+    <h2 id="ledger-h">Passes with the pattern against without it</h2>
+    <ol>{{LEDGER}}</ol>
+    <p class="ledger-key"><span class="key with"></span>with <span class="key without"></span>without. {{VERDICT_TALLY}}</p>
+  </div>
+</section>
+
+<div class="workspace">
+  <section class="map" id="map" aria-labelledby="map-h">
+    <h2 id="map-h">Patterns</h2>
+    <p class="lede">Each card opens the pattern: the problem, its flow, what it costs, and what it did to the numbers.</p>
+    {{MAP}}
+  </section>
+  <aside class="reader" id="reader" aria-label="Pattern detail">
+    <a class="close" href="#map">Close</a>
+    <div class="reader-empty" id="reader-empty">
+      <p>Pick a pattern to read it, check yourself on it, and see its measured result.</p>
+    </div>
+    {{UNITS}}
+  </aside>
+</div>
+
+<section class="band" id="choosing" aria-labelledby="choosing-h">
+  <h2 id="choosing-h">{{CHOOSING_TITLE}}</h2>
+  <p class="lede">{{CHOOSING_SUMMARY}}</p>
+  <div id="choosing-list"></div>
+</section>
+
+<section class="band" id="quiz" aria-labelledby="quiz-h">
+  <h2 id="quiz-h">Quiz me</h2>
+  <p class="lede">A shuffled deck of every question on this page. Pick a path or take them all.</p>
+  <div class="quiz-bar">
+    <label for="path-filter">Path</label>
+    <select id="path-filter">{{FILTERS}}</select>
+    <button type="button" id="quiz-start" class="btn primary">Start quiz</button>
+  </div>
+  <div id="quiz-app" aria-live="polite"></div>
+</section>
+</main>
+<noscript><p class="nojs">The pattern detail and quizzes need JavaScript. The patterns above are listed without it.</p></noscript>
+<footer class="foot"><p>{{SOURCE}}</p></footer>
+<script type="application/json" id="data">{{DATA}}</script>
+<script src="quiz.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

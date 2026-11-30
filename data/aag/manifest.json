@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "source": "agent-approval-gate",
+  "commit": "785f5e250aa6088e401eec5820cb16920e03359e",
+  "bundle_sha256": "693daded078dc75b4e06b627b0ca0e48debb1fdb0e3fa80c0a7703993fe6ba5a",
+  "units": 22
+}

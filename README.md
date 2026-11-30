@@ -1,0 +1,47 @@
+# Agentic engineering, measured
+
+A static learning page: refresh agentic-engineering concepts with a self-quiz, and see
+measured evidence for each pattern. Phase 1 covers 22 agent design patterns exported from
+a private repo (agent-approval-gate).
+
+Open `docs/index.html` directly (works from `file://`) or serve `docs/` with GitHub Pages.
+
+## Refresh the content
+
+```text
+make sync   # runs `make -C $(AAG) learn-export OUT=data/aag`, then build
+make build  # rebuild docs/ from data/aag and src/
+```
+
+`AAG` defaults to `../agent-approval-gate`. `data/aag/` is generated; never edit it by hand.
+
+## Layout
+
+| Path | Role |
+|------|------|
+| `data/aag/` | `bundle.json` and `manifest.json` (commit, sha256, unit count) from the export |
+| `src/page.html` | page template; build fills the hero, ledger, cards, unit containers and data |
+| `src/app.js` | DOM rendering and events |
+| `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
+| `src/style.css` | styles; system fonts, light and dark, reduced motion |
+| `build.py` | writes `docs/`; `--check` exits 1 naming stale files |
+| `verify.py` | data and site checks |
+| `tests/`, `src/quiz.test.js` | unittest for build and verify; `node --test` for quiz logic |
+| `docs/` | generated site (committed) |
+
+Build turns `src/quiz.js` into a classic script exposing `window.Quiz`, because browsers
+block ES modules on `file://`. Trace data is left out of the page.
+
+## Checks (`make verify`)
+
+```text
+build.py --check   docs/ matches a fresh build
+verify.py          1 manifest sha256 and unit count   2 quiz schema (one correct, a why on every option)
+                   3 references and path membership   4 in-page anchors and u-<id> containers
+                   5 no external resource loads       6 leak check against $DENY (skipped if absent)
+unittest + node    build, verify and quiz logic
+```
+
+The leak check reads the deny list named by `DENY` (default
+`../agent-approval-gate-notes/leak-words.txt`) and never stores its words here.
+CI runs the same `make verify` (`.github/workflows/verify.yml`).
