@@ -26,7 +26,7 @@ make build  # rebuild docs/ from data/aag and src/
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
 | `build.py` | writes `docs/`; `--check` exits 1 naming stale files |
 | `verify.py` | data and site checks |
-| `tests/`, `src/quiz.test.js` | unittest for build and verify; `node --test` for quiz logic |
+| `tests/`, `src/quiz.test.js` | unittest for build and verify; `node --test src/*.test.js` for quiz logic |
 | `docs/` | generated site (committed) |
 
 Build turns `src/quiz.js` into a classic script exposing `window.Quiz`, because browsers
