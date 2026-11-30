@@ -306,7 +306,7 @@
       commit(R.review(reviewState, item.key, ok, run.day));
       var card = reviewState.cards[item.key];
       run.results.push({ id: q.id, correct: ok });
-      after.textContent = (ok && was ? (card.box > was.box ? "Moved up to box " : "Stays in box ") : ok ? "In box " : "Back to box ") + card.box + ". Next due " +
+      after.textContent = (ok ? (!was || card.box > was.box ? "Moved up to box " : "Stays in box ") : was ? "Back to box " : "In box ") + card.box + ". Next due " +
         (card.due - run.day === 1 ? "tomorrow" : "in " + plural(card.due - run.day, "day")) + " (" + fmtDay(card.due, true) + ").";
       renderReviewStats();
       next.hidden = false;
@@ -355,7 +355,7 @@
     reader.onload = function () {
       var parsed;
       try { parsed = R.parseState(String(reader.result)); } catch (e) {
-        setReviewMsg(e.message + " Your current progress is unchanged.");
+        setReviewMsg(e.message + ". Your current progress is unchanged.");
         return;
       }
       var n = Object.keys(parsed.cards).length;

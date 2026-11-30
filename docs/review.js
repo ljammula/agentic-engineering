@@ -32,10 +32,11 @@ function emptyState() {
   return { v: 1, cards: {} };
 }
 
+// A new card starts in box 1: right moves it to box 2, wrong keeps it in box 1.
 // Returns a new state; the input is never mutated.
 function review(state, key, correct, today) {
   const old = state.cards[key];
-  const box = correct ? (old ? Math.min(old.box + 1, MAX_BOX) : 1) : 1;
+  const box = correct ? Math.min((old ? old.box : 1) + 1, MAX_BOX) : 1;
   const card = {
     box,
     due: today + INTERVALS[box - 1],

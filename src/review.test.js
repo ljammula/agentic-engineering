@@ -26,10 +26,10 @@ test("epochDay: UTC boundary with positive and negative offsets", () => {
   assert.equal(epochDay(DAY - 1, -840), 1);
 });
 
-test("promotion ladder: six right answers end in box 5 with the right due day", () => {
+test("promotion ladder: a new card answered right goes to box 2; five right answers reach box 5", () => {
   let s = emptyState();
   const key = "k";
-  const boxes = [1, 2, 3, 4, 5, 5];
+  const boxes = [2, 3, 4, 5, 5];
   let today = 100;
   boxes.forEach((box, i) => {
     s = review(s, key, true, today);
@@ -45,13 +45,13 @@ test("promotion ladder: six right answers end in box 5 with the right due day", 
 
 test("a wrong answer from box 4 goes to box 1, due tomorrow", () => {
   let s = emptyState();
-  for (let i = 0; i < 4; i++) s = review(s, "k", true, 10 + i);
+  for (let i = 0; i < 3; i++) s = review(s, "k", true, 10 + i); // boxes 2, 3, 4
   assert.equal(s.cards.k.box, 4);
   s = review(s, "k", false, 50);
   assert.equal(s.cards.k.box, 1);
   assert.equal(s.cards.k.due, 51);
-  assert.equal(s.cards.k.right, 4);
-  assert.equal(s.cards.k.seen, 5);
+  assert.equal(s.cards.k.right, 3);
+  assert.equal(s.cards.k.seen, 4);
 });
 
 test("review does not mutate its input", () => {
@@ -107,14 +107,14 @@ test("stats: counts, mastered and nextDue", () => {
   const d = deck(5);
   let s = emptyState();
   for (let i = 0; i < 5; i++) s = review(s, cardKey(d[0]), true, i * 20); // box 5 at day 80, due 96
-  s = review(s, cardKey(d[1]), true, 90); // box 1, due 91
-  s = review(s, cardKey(d[2]), true, 85); // box 1, due 86
+  s = review(s, cardKey(d[1]), true, 90); // box 2, due 92
+  s = review(s, cardKey(d[2]), true, 85); // box 2, due 87
   const st = stats(s, d, 90);
   assert.equal(st.due, 1);
   assert.equal(st.mastered, 1);
-  assert.deepEqual(st.boxes, [2, 0, 0, 0, 1]);
+  assert.deepEqual(st.boxes, [0, 2, 0, 0, 1]);
   assert.equal(st.unseen, 2);
-  assert.equal(st.nextDue, 91);
+  assert.equal(st.nextDue, 92);
   assert.equal(st.newToday, 2);
   assert.equal(stats(emptyState(), d, 1).nextDue, null);
 });
@@ -133,4 +133,9 @@ test("parseState rejects bad input and accepts a round trip", () => {
   s = review(s, "a", false, 4);
   assert.deepEqual(parseState(serializeState(s)), s);
   assert.equal(serializeState(parseState(serializeState(s))), serializeState(s));
+});
+
+test("a new card answered wrong stays in box 1, due tomorrow", () => {
+  const s = review(emptyState(), "k", false, 50);
+  assert.deepEqual(s.cards.k, { box: 1, due: 51, seen: 1, right: 0, last: 50, introduced: 50 });
 });
