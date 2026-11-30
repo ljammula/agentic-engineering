@@ -54,10 +54,15 @@ def render_stats(bundle):
     return "".join(f"<li><b>{n}</b> {esc(label)}</li>" for n, label in items)
 
 
+AAG_REPO = "https://github.com/ljammula/agent-approval-gate"
+
+
 def render_source(manifest):
-    return esc(
-        "Patterns, results and questions exported from agent-approval-gate @ "
-        + manifest["commit"][:7]
+    commit = manifest["commit"]
+    href = AAG_REPO + "/tree/" + commit
+    return (
+        esc("Patterns, results and questions exported from ")
+        + '<a href="' + esc(href) + '">' + esc("agent-approval-gate @ " + commit[:7]) + "</a>"
     )
 
 
@@ -143,7 +148,7 @@ def render_filters(bundle):
 def client_data(bundle, manifest):
     """The bundle minus traces (phase 2), as JSON safe inside a script element."""
     units = [{k: v for k, v in u.items() if k != "traces"} for u in bundle["units"]]
-    data = {"paths": bundle["paths"], "units": units, "commit": manifest["commit"]}
+    data = {"paths": bundle["paths"], "units": units, "commit": manifest["commit"], "repo": AAG_REPO}
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 

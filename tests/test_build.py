@@ -34,7 +34,12 @@ class BuildTest(unittest.TestCase):
         self.assertIn("<b>2</b> patterns", page)
         self.assertIn("<b>1</b> measured with and without", page)
         self.assertIn("<b>3</b> quiz questions", page)
-        self.assertIn("exported from agent-approval-gate @ abcdef0", page)
+        self.assertIn(
+            'exported from <a href="https://github.com/ljammula/agent-approval-gate/tree/abcdef0123456789">'
+            "agent-approval-gate @ abcdef0</a>",
+            page,
+        )
+        self.assertIn('"repo":"https://github.com/ljammula/agent-approval-gate"', page)
 
     def test_every_unit_has_a_container_and_card(self):
         page = (self.root / "docs" / "index.html").read_text()

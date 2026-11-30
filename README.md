@@ -2,7 +2,7 @@
 
 A static learning page: refresh agentic-engineering concepts with a self-quiz, and see
 measured evidence for each pattern. Phase 1 covers 22 agent design patterns exported from
-a private repo (agent-approval-gate).
+[agent-approval-gate](https://github.com/ljammula/agent-approval-gate); code paths link to the exported commit.
 
 Open `docs/index.html` directly (works from `file://`) or serve `docs/` with GitHub Pages.
 

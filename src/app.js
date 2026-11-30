@@ -157,7 +157,8 @@
     }
     if (u.result) root.appendChild(section("Measured result", resultTable(u.result)));
     if (u.state !== "concept" && u.code_label) {
-      root.appendChild(section("Where it lives in the source repo", h("p", {}, h("code", { text: u.code_label }))));
+      var codeHref = data.repo + "/blob/" + data.commit + "/" + u.code_label;
+      root.appendChild(section("Where it lives in the source repo", h("p", {}, h("a", { href: codeHref, rel: "noopener" }, h("code", { text: u.code_label })))));
     }
     var src = sourcesText(u);
     if (src.length) root.appendChild(section("Sources", h("ul", {}, src.map(function (s) { return h("li", { text: s }); }))));
