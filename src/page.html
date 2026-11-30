@@ -15,6 +15,7 @@
   <nav aria-label="Sections">
     <a href="#map">Patterns</a>
     <a href="#choosing">Choosing</a>
+    <a href="#review">Review</a>
     <a href="#quiz">Quiz me</a>
   </nav>
 </header>
@@ -54,6 +55,22 @@
   <div id="choosing-list"></div>
 </section>
 
+<section class="band" id="review" aria-labelledby="review-h">
+  <h2 id="review-h">Review</h2>
+  <p class="lede">Answer what's due each day. A right answer moves a card up a box and pushes it further out (1, 2, 4, 8, 16 days); a wrong one sends it back to box 1. Only answers here change the schedule.</p>
+  <p class="notice" id="review-notice" hidden></p>
+  <div id="review-stats"></div>
+  <div class="quiz-bar">
+    <button type="button" id="review-start" class="btn primary">Start review</button>
+    <button type="button" id="review-export" class="btn">Export progress</button>
+    <label class="btn" for="review-import">Import progress</label>
+    <input type="file" id="review-import" accept="application/json,.json" class="visually-hidden">
+    <button type="button" id="review-reset" class="btn">Reset progress</button>
+  </div>
+  <p class="review-msg" id="review-msg" role="status"></p>
+  <div id="review-app" aria-live="polite"></div>
+</section>
+
 <section class="band" id="quiz" aria-labelledby="quiz-h">
   <h2 id="quiz-h">Quiz me</h2>
   <p class="lede">A shuffled deck of every question on this page. Pick a path or take them all.</p>
@@ -69,6 +86,7 @@
 <footer class="foot"><p>{{SOURCE}}</p></footer>
 <script type="application/json" id="data">{{DATA}}</script>
 <script src="quiz.js"></script>
+<script src="review.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

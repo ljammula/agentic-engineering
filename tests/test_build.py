@@ -54,6 +54,18 @@ class BuildTest(unittest.TestCase):
         self.assertIn("window.Quiz = {", js)
         self.assertIn("buildDeck", js)
 
+    def test_review_script_is_classic_and_exposes_window_review(self):
+        js = (self.root / "docs" / "review.js").read_text()
+        self.assertNotIn("export ", js)
+        self.assertIn("window.Review = {", js)
+        self.assertIn("dueQueue", js)
+
+    def test_page_loads_review_before_app_and_links_it_in_nav(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertLess(page.index('src="review.js"'), page.index('src="app.js"'))
+        self.assertIn('<a href="#review">Review</a>', page)
+        self.assertIn('id="review"', page)
+
 
 if __name__ == "__main__":
     unittest.main()

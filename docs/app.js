@@ -1,7 +1,8 @@
-// DOM rendering and events. Pure logic lives in quiz.js (window.Quiz).
+// DOM rendering and events. Pure logic lives in quiz.js (window.Quiz) and review.js (window.Review).
 (function () {
   "use strict";
   var Q = window.Quiz;
+  var R = window.Review;
   var data = JSON.parse(document.getElementById("data").textContent);
   var unitsById = {};
   data.units.forEach(function (u) { unitsById[u.id] = u; });
@@ -209,6 +210,190 @@
     });
   }
 
+  // ---- review (Leitner boxes) ----------------------------------------------------
+  var STORE_KEY = "ae-review-v1";
+  var reviewHost = document.getElementById("review-app");
+  var reviewStatsHost = document.getElementById("review-stats");
+  var reviewMsg = document.getElementById("review-msg");
+  var reviewNotice = document.getElementById("review-notice");
+  var reviewDeck = Q.buildDeck(data);
+  var reviewState = R.emptyState();
+  var canSave = true;
+
+  // localStorage wrapper. A bad stored value is kept under <key>-corrupt, never erased.
+  var store = {
+    load: function () {
+      var raw = null;
+      try { raw = window.localStorage.getItem(STORE_KEY); } catch (e) { return { state: R.emptyState(), persistent: false }; }
+      if (raw === null) return { state: R.emptyState(), persistent: true };
+      try { return { state: R.parseState(raw), persistent: true }; } catch (e) {
+        try { window.localStorage.setItem(STORE_KEY + "-corrupt", raw); } catch (e2) { /* nothing more to do */ }
+        return { state: R.emptyState(), persistent: false };
+      }
+    },
+    save: function (state) {
+      try { window.localStorage.setItem(STORE_KEY, R.serializeState(state)); return true; } catch (e) { return false; }
+    },
+  };
+
+  function today() { return R.epochDay(Date.now(), new Date().getTimezoneOffset()); }
+  function fmtDay(day, withWeekday) {
+    var opts = { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" };
+    if (withWeekday) opts.weekday = "long";
+    return new Date(day * 86400000).toLocaleDateString("en-US", opts);
+  }
+  function isoDay(day) { return new Date(day * 86400000).toISOString().slice(0, 10); }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  function commit(state) {
+    reviewState = state;
+    if (canSave && !store.save(state)) canSave = false;
+    reviewNotice.hidden = canSave;
+    reviewNotice.textContent = canSave ? "" : "Progress can't be saved in this browser; export it before leaving.";
+  }
+
+  function renderReviewStats() {
+    var st = R.stats(reviewState, reviewDeck, today());
+    var seen = reviewDeck.length - st.unseen;
+    var items = [
+      [st.due, "due now"],
+      [st.newToday, "new today"],
+      [st.mastered + " of " + reviewDeck.length, "mastered (box 5)"],
+    ];
+    var tiles = h("ul", { class: "stats review-tiles" }, items.map(function (it) {
+      return h("li", {}, h("b", { text: String(it[0]) }), " " + it[1]);
+    }));
+    var boxes = h("ol", { class: "boxes", "aria-label": "Cards per box" }, st.boxes.map(function (n, i) {
+      var pct = seen ? Math.round((100 * n) / seen) : 0;
+      return h("li", {},
+        h("span", { class: "box-name", text: "Box " + (i + 1) + " (" + plural(R.INTERVALS[i], "day") + ")" }),
+        h("span", { class: "box-bar", "aria-hidden": "true" }, h("i", { style: "width:" + pct + "%" })),
+        h("span", { class: "box-n", text: plural(n, "card") }));
+    }));
+    var line = st.due === 0 && st.newToday === 0
+      ? "Nothing due. Next review: " + (st.nextDue === null ? "none scheduled" : fmtDay(st.nextDue, true)) + "."
+      : st.unseen + " of " + reviewDeck.length + " cards not seen yet.";
+    reviewStatsHost.replaceChildren(tiles, boxes, h("p", { class: "review-next", text: line }));
+  }
+
+  function setReviewMsg(text) { reviewMsg.textContent = text || ""; }
+
+  function startReview() {
+    var day = today();
+    var seed = (Date.now() % 2147483647) + 1;
+    var queue = R.dueQueue(reviewState, reviewDeck, day);
+    setReviewMsg("");
+    if (!queue.length) {
+      reviewHost.replaceChildren(h("p", { text: "Nothing to review right now." }));
+      return;
+    }
+    var session = queue.map(function (q, i) {
+      return { key: R.cardKey(q), q: Q.prepareQuestion(q, seed + i + 1) };
+    });
+    reviewStep({ session: session, index: 0, results: [], day: day });
+  }
+
+  function reviewStep(run) {
+    var item = run.session[run.index];
+    var q = item.q;
+    var head = h("p", { class: "quiz-progress", text: "Card " + (run.index + 1) + " of " + run.session.length + "." });
+    var meta = q.unit ? h("p", { class: "q-from" }, "From ", unitLink(q.unit)) : h("p", { class: "q-from", text: "Choosing a pattern" });
+    var after = h("p", { class: "review-after", role: "status" });
+    var last = run.index + 1 === run.session.length;
+    var next = h("button", { type: "button", class: "btn primary", hidden: "" }, last ? "See results" : "Next card");
+    var widget = renderQuestion(q, function (ok) {
+      var was = reviewState.cards[item.key];
+      commit(R.review(reviewState, item.key, ok, run.day));
+      var card = reviewState.cards[item.key];
+      run.results.push({ id: q.id, correct: ok });
+      after.textContent = (ok && was ? (card.box > was.box ? "Moved up to box " : "Stays in box ") : ok ? "In box " : "Back to box ") + card.box + ". Next due " +
+        (card.due - run.day === 1 ? "tomorrow" : "in " + plural(card.due - run.day, "day")) + " (" + fmtDay(card.due, true) + ").";
+      renderReviewStats();
+      next.hidden = false;
+      next.focus();
+    });
+    next.addEventListener("click", function () {
+      run.index += 1;
+      if (run.index >= run.session.length) reviewSummary(run);
+      else reviewStep(run);
+    });
+    reviewHost.replaceChildren(head, meta, widget, after, next);
+  }
+
+  function reviewSummary(run) {
+    var s = Q.score(run.results);
+    var out = [h("p", { class: "score", text: s.correct + " of " + s.total + " right" })];
+    if (s.missed.length) {
+      var byId = {};
+      run.session.forEach(function (it) { byId[it.q.id] = it.q; });
+      out.push(h("h3", { text: "Missed" }));
+      out.push(h("ul", { class: "missed" }, s.missed.map(function (id) {
+        var q = byId[id];
+        var link = q.unit ? h("a", { href: "#u-" + q.unit, text: "Open " + unitsById[q.unit].title }) : h("a", { href: "#choosing", text: "Open the choosing scenarios" });
+        return h("li", {}, h("span", { text: q.question }), " ", link);
+      })));
+    } else {
+      out.push(para("No misses."));
+    }
+    reviewHost.replaceChildren.apply(reviewHost, out);
+    renderReviewStats();
+  }
+
+  function exportProgress() {
+    var blob = new Blob([R.serializeState(reviewState) + "\n"], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = h("a", { href: url, download: "agentic-engineering-progress-" + isoDay(today()) + ".json" });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setReviewMsg("Progress exported.");
+  }
+
+  function importProgress(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed;
+      try { parsed = R.parseState(String(reader.result)); } catch (e) {
+        setReviewMsg(e.message + " Your current progress is unchanged.");
+        return;
+      }
+      var n = Object.keys(parsed.cards).length;
+      if (!window.confirm("Replace your current progress with this file (" + plural(n, "card") + ")?")) return;
+      commit(parsed);
+      reviewHost.replaceChildren();
+      renderReviewStats();
+      setReviewMsg("Progress imported.");
+    };
+    reader.onerror = function () { setReviewMsg("Could not read that file. Your current progress is unchanged."); };
+    reader.readAsText(file);
+  }
+
+  function initReview() {
+    var loaded = store.load();
+    reviewState = loaded.state;
+    canSave = loaded.persistent;
+    if (!canSave) {
+      reviewNotice.hidden = false;
+      reviewNotice.textContent = "Progress can't be saved in this browser; export it before leaving.";
+    }
+    renderReviewStats();
+    document.getElementById("review-start").addEventListener("click", startReview);
+    document.getElementById("review-export").addEventListener("click", exportProgress);
+    var picker = document.getElementById("review-import");
+    picker.addEventListener("change", function () {
+      if (picker.files && picker.files[0]) importProgress(picker.files[0]);
+      picker.value = "";
+    });
+    document.getElementById("review-reset").addEventListener("click", function () {
+      if (!window.confirm("Reset all review progress? This cannot be undone.")) return;
+      commit(R.emptyState());
+      reviewHost.replaceChildren();
+      renderReviewStats();
+      setReviewMsg("Progress reset.");
+    });
+  }
+
   // ---- quiz me ---------------------------------------------------------------------
   var quizHost = document.getElementById("quiz-app");
   var filter = document.getElementById("path-filter");
@@ -265,5 +450,6 @@
 
   document.getElementById("quiz-start").addEventListener("click", startQuiz);
   renderChoosing();
+  initReview();
   showFromHash();
 })();

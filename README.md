@@ -23,13 +23,14 @@ make build  # rebuild docs/ from data/aag and src/
 | `src/page.html` | page template; build fills the hero, ledger, cards, unit containers and data |
 | `src/app.js` | DOM rendering and events |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
+| `src/review.js` | pure spaced-repetition logic (Leitner boxes, due queue, stats, progress file parse); ES module, tested under node |
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
 | `build.py` | writes `docs/`; `--check` exits 1 naming stale files |
 | `verify.py` | data and site checks |
-| `tests/`, `src/quiz.test.js` | unittest for build and verify; `node --test src/*.test.js` for quiz logic |
+| `tests/`, `src/*.test.js` | unittest for build and verify; `node --test src/*.test.js` for quiz logic |
 | `docs/` | generated site (committed) |
 
-Build turns `src/quiz.js` into a classic script exposing `window.Quiz`, because browsers
+Build turns `src/quiz.js` and `src/review.js` into classic scripts exposing `window.Quiz` and `window.Review`, because browsers
 block ES modules on `file://`. Trace data is left out of the page.
 
 ## Checks (`make verify`)
