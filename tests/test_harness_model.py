@@ -122,6 +122,8 @@ class FromEnvTest(unittest.TestCase):
         self.assertIsInstance(c, m.ClaudeCli)
         self.assertEqual(c.model, "sonnet")
         self.assertEqual(m.model_from_env({"AE_MODEL": "claude-cli:opus"}).model, "opus")
+        self.assertEqual(m.model_from_env({"AE_MODEL": "codex-cli"}).model, "")
+        self.assertEqual(m.model_from_env({"AE_MODEL": "codex-cli:gpt-x"}).model, "gpt-x")
         o = m.model_from_env({"AE_MODEL": "openai:qwen", "OPENAI_BASE_URL": "http://h:8080/v1", "OPENAI_API_KEY": ""})
         self.assertEqual((o.model, o.base_url, o._key), ("qwen", "http://h:8080/v1", None))
         with tempfile.TemporaryDirectory() as tmp:
@@ -130,9 +132,88 @@ class FromEnvTest(unittest.TestCase):
             self.assertIsInstance(m.model_from_env({"AE_MODEL": f"scripted:{path}"}), m.ScriptedModel)
 
     def test_unset_or_unknown_is_an_error(self):
-        for value in ("", "openai", "openai:", "scripted", "gpt-4", "codex-cli"):
+        for value in ("", "openai", "openai:", "scripted", "gpt-4", "codex"):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 m.model_from_env({"AE_MODEL": value} if value else {})
+
+
+class CodexCliTest(unittest.TestCase):
+    EVENTS = "\n".join([
+        '{"type":"thread.started","thread_id":"t"}',
+        "not json",
+        '{"type":"item.completed","item":{"id":"i0","type":"agent_message","text":"5"}}',
+        '{"type":"turn.completed","usage":{"input_tokens":18025,"cached_input_tokens":13696,'
+        '"cache_write_input_tokens":4,"output_tokens":5}}',
+    ])
+
+    def test_flags_stdin_env_and_tokens(self):
+        run = FakeRunner(m.RunOutput(0, self.EVENTS, ""))
+        env = {"PATH": "/bin", "OPENAI_API_KEY": "k", "CODEX_API_KEY": "c"}
+        reply = m.CodexCli(runner=run, environ=env).complete(m.Request("sys", "q", schema={"type": "object"}))
+        argv, stdin, sent_env, _ = run.calls[0]
+        self.assertEqual(argv[:2], ["codex", "exec"])
+        self.assertNotIn("-m", argv)
+        for flag in ("--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check", "--json"):
+            self.assertIn(flag, argv)
+        self.assertEqual(argv[argv.index("-s") + 1], "read-only")
+        self.assertEqual(argv[-1], "-")
+        self.assertTrue(stdin.startswith("sys\n\nThe answer must be JSON"))
+        self.assertTrue(stdin.endswith("\n\nq"))
+        self.assertEqual(sent_env, {"PATH": "/bin"})
+        self.assertEqual(reply, m.Reply("5", "codex-cli:default", 18025 - 13696 + 4, 5))
+
+    def test_model_flag_and_empty_workdir(self):
+        seen = []
+
+        def runner(argv, stdin, env, timeout_s):
+            workdir = argv[argv.index("-C") + 1]
+            seen.append(sorted(Path(workdir).iterdir()))
+            return m.RunOutput(0, self.EVENTS, "")
+
+        m.CodexCli("gpt-x", runner=runner, environ={}).complete(m.Request("s", "p"))
+        self.assertEqual(seen, [[]])
+
+    def test_failures_raise(self):
+        for out in (m.RunOutput(2, "", "boom"), m.RunOutput(0, '{"type":"turn.failed","error":{}}', ""),
+                    m.RunOutput(0, '{"type":"turn.completed","usage":{}}', "")):
+            with self.subTest(out=out), self.assertRaises(m.ModelError):
+                m.CodexCli(runner=FakeRunner(out), environ={}).complete(m.Request("s", "p"))
+
+
+class ToolModelTest(unittest.TestCase):
+    TOOLS = [m.Tool("lookup", "Look up a word.", {"type": "object", "properties": {"w": {"type": "string"}}})]
+
+    def test_tool_call_turn(self):
+        raw_call = {"id": "c1", "type": "function", "function": {"name": "lookup", "arguments": '{"w": "x"}'}}
+        t = FakeTransport({"choices": [{"message": {"content": None, "tool_calls": [raw_call]}}],
+                           "usage": {"prompt_tokens": 9, "completion_tokens": 2}})
+        msgs = [{"role": "user", "content": "hi"}]
+        turn = m.OpenAiCompatible("x", transport=t).complete_tools(msgs, self.TOOLS, timeout_s=7)
+        url, _, body, timeout = t.calls[0]
+        self.assertEqual(body["tools"][0]["function"]["name"], "lookup")
+        self.assertEqual(body["messages"], msgs)
+        self.assertEqual(timeout, 7)
+        self.assertEqual(turn.calls, [m.ToolCall("c1", "lookup", {"w": "x"})])
+        self.assertEqual(turn.message, {"role": "assistant", "content": None, "tool_calls": [raw_call]})
+        self.assertEqual((turn.text, turn.input_tokens, turn.output_tokens), ("", 9, 2))
+
+    def test_final_text_turn(self):
+        t = FakeTransport({"choices": [{"message": {"content": "done"}}]})
+        turn = m.OpenAiCompatible("x", transport=t).complete_tools([], self.TOOLS)
+        self.assertEqual((turn.text, turn.calls, turn.message), ("done", [], {"role": "assistant", "content": "done"}))
+
+    def test_bad_turns_raise(self):
+        bad_args = {"id": "c", "function": {"name": "lookup", "arguments": "{nope"}}
+        for payload in ({"choices": [{"message": {}}]},
+                        {"choices": [{"message": {"tool_calls": [bad_args]}}]},
+                        {"choices": [{"message": {"tool_calls": [{"id": "c", "function": {"arguments": "{}"}}]}}]}):
+            with self.subTest(payload=payload), self.assertRaises(m.ModelError):
+                m.OpenAiCompatible("x", transport=FakeTransport(payload)).complete_tools([], self.TOOLS)
+
+    def test_supports_tools(self):
+        self.assertTrue(m.supports_tools(m.OpenAiCompatible("x")))
+        for model in (m.ClaudeCli(), m.CodexCli(), m.ScriptedModel([])):
+            self.assertFalse(m.supports_tools(model))
 
 
 if __name__ == "__main__":
