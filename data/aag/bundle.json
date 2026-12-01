@@ -1,6 +1,12 @@
 {
   "schema": 1,
   "source": "agent-approval-gate",
+  "trace_sources": {
+    "illustrative": "hand-written, not a run",
+    "live": "recorded from a run on a live model",
+    "recorded": "recorded from a run of the repo's Go walk test",
+    "scripted": "recorded from a run with the scripted model"
+  },
   "paths": [
     {
       "id": "foundations",
