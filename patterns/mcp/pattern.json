@@ -1,0 +1,69 @@
+{
+ "id": "mcp",
+ "title": "Model Context Protocol",
+ "aliases": [],
+ "canonical": "Model Context Protocol (MCP)",
+ "summary": "An open client-server protocol lets any host application connect to tools, resources and prompts exposed by separate servers through one standard interface.",
+ "problem": "Every agent would need its own glue to reach the gate, the router and the reports, and one tool list shown to every caller lets a person's token or a narrow agent reach what it must not.",
+ "flow": [
+  "agent --> [1 call over MCP with a bearer token] --> guard",
+  "guard --> [2 give this principal only its tools] --> server",
+  "server --> [3 claim, propose, list the ledger, report, finish] --> gate"
+ ],
+ "use_when": "Many applications need the same tools or data and each should not need its own integration.",
+ "not_for": "a single tool used in one place",
+ "cost": "A server to run, and tools it exposes are a surface to secure.",
+ "confused_with": [],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": true,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 10: Model Context Protocol (MCP)",
+   "url": "https://www.amazon.com/dp/3032014018",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Introducing the Model Context Protocol",
+   "url": "https://www.anthropic.com/news/model-context-protocol",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Model Context Protocol specification",
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28",
+   "kind": "vendor",
+   "year": 2026
+  }
+ ],
+ "checks": [
+  {
+   "question": "What does MCP give the agent?",
+   "options": [
+    {
+     "text": "One standard way to claim work and call tools",
+     "correct": true,
+     "why": "A shared protocol stops each tool needing its own glue."
+    },
+    {
+     "text": "A way to skip approval",
+     "correct": false,
+     "why": "Proposals still go to the gate."
+    },
+    {
+     "text": "Direct database access",
+     "correct": false,
+     "why": "MCP exposes tools; it does not open the database."
+    }
+   ]
+  }
+ ],
+ "pitch": null,
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

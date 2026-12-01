@@ -1,4 +1,4 @@
-"""Normalise the page's sources into Entries: native patterns, AAG units and practices."""
+"""Normalise the page's sources into Entries: hub patterns (with AAG evidence) and practices."""
 import json
 from pathlib import Path
 
@@ -23,48 +23,51 @@ def _evidence(unit):
     return {key: unit.get(key) for key in EVIDENCE_FIELDS}
 
 
-def aag_entry(unit):
-    """An Entry for a unit that exists only in the AAG export."""
-    entry = {key: unit[key] for key in CONCEPT_FIELDS}
-    entry.update(
-        canonical=unit["title"], summary="", use_when="", requires_tools=False,
-        references=[], example=None, sources=unit.get("sources") or {},
-        origin="aag", evidence=_evidence(unit),
-    )
-    return entry
+def load_paths(root):
+    """The hub-owned content paths from paths.json; empty when the file is absent."""
+    path = Path(root) / "paths.json"
+    return _read_json(path)["paths"] if path.is_file() else []
 
 
-def native_entry(pattern_dir, evidence_unit=None):
+def placed_ids(paths):
+    """Pattern ids in page order: paths by `order`, units as each path lists them."""
+    return [i for p in sorted(paths, key=lambda p: p["order"]) for i in p["units"]]
+
+
+def pattern_entry(pattern_dir, evidence_unit=None):
     """An Entry for patterns/<id>/pattern.json; the AAG unit of the same id, if any, becomes evidence."""
     pattern_dir = Path(pattern_dir)
     pattern = _read_json(pattern_dir / "pattern.json")
-    spec = pattern["example"]
-    code = (pattern_dir / spec["file"]).read_text(encoding="utf-8")
     entry = {key: pattern.get(key) if key == "pitch" else pattern[key] for key in CONCEPT_FIELDS}
     entry.update(
         canonical=pattern["canonical"], summary=pattern["summary"], use_when=pattern["use_when"],
         requires_tools=pattern["requires_tools"], references=pattern["references"],
-        example={
-            "file": spec["file"], "run": spec["run"], "code": code,
-            "href": f'{REPO_BLOB}patterns/{pattern["id"]}/{spec["file"]}',
-        },
-        sources={}, origin="native",
+        example=_example(pattern_dir, pattern),
         evidence=_evidence(evidence_unit) if evidence_unit else None,
     )
     return entry
 
 
+def _example(pattern_dir, pattern):
+    spec = pattern.get("example")
+    if not spec:
+        return None
+    return {
+        "file": spec["file"], "run": spec["run"],
+        "code": (pattern_dir / spec["file"]).read_text(encoding="utf-8"),
+        "href": f'{REPO_BLOB}patterns/{pattern["id"]}/{spec["file"]}',
+    }
+
+
 def load_entries(root, aag_dir="data/aag", patterns_dir="patterns"):
-    """AAG units in export order with native patterns replacing same-id units, then native-only ones."""
-    units = _aag_units(root, aag_dir)
-    folders = sorted(Path(root, patterns_dir).glob("*/pattern.json")) if Path(root, patterns_dir).is_dir() else []
-    native = {f.parent.name: f.parent for f in folders}
-    entries = [
-        native_entry(native[u["id"]], u) if u["id"] in native else aag_entry(u) for u in units
-    ]
-    known = {u["id"] for u in units}
-    entries += [native_entry(d) for name, d in native.items() if name not in known]
-    return entries
+    """One Entry per patterns/<id>/pattern.json, in paths.json order (unplaced ones last, by id).
+    An AAG unit of the same id supplies the evidence; an AAG unit with no pattern is ignored here."""
+    base = Path(root, patterns_dir)
+    folders = {f.parent.name: f.parent for f in sorted(base.glob("*/pattern.json"))} if base.is_dir() else {}
+    evidence = {u["id"]: u for u in _aag_units(root, aag_dir)}
+    placed = [i for i in dict.fromkeys(placed_ids(load_paths(root))) if i in folders]
+    order = placed + [i for i in folders if i not in placed]
+    return [pattern_entry(folders[i], evidence.get(i)) for i in order]
 
 
 def load_practices(root, data_dir="data/configs"):

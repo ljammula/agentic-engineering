@@ -1,0 +1,73 @@
+{
+ "id": "evaluation",
+ "title": "Evaluation and monitoring",
+ "aliases": [],
+ "canonical": "Agent evaluation and monitoring",
+ "summary": "Measure agent behaviour with task suites, graders and runtime metrics, so changes are judged on evidence and regressions show up in production.",
+ "problem": "An agent that looks good on the three cases the author tried can fail on the fourth.",
+ "flow": [
+  "eval cases --> [1 run agent] --> answers",
+  "answers --> [2 score] --> pass rate"
+ ],
+ "use_when": "You change prompts, models or tools and need to know whether the agent got better or worse.",
+ "not_for": "agents so small a few unit tests cover them",
+ "cost": "Cases to write and keep, and a live run costs real model calls.",
+ "confused_with": [
+  {
+   "id": "reflection",
+   "difference": "reflection checks one draft in the run; evaluation scores the agent over many cases"
+  }
+ ],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 19: Evaluation and Monitoring",
+   "url": "https://www.amazon.com/dp/3032014018",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+   "kind": "vendor",
+   "year": 2026
+  },
+  {
+   "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+   "url": "https://arxiv.org/abs/2306.05685",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "What does a scripted eval prove, and what does it not?",
+   "options": [
+    {
+     "text": "It proves the harness works; benefit numbers need a live run",
+     "correct": true,
+     "why": "Scripted evals replay canned answers, so they cannot measure the model."
+    },
+    {
+     "text": "It measures how good the model is",
+     "correct": false,
+     "why": "Replayed answers measure nothing about the model."
+    },
+    {
+     "text": "Nothing at all",
+     "correct": false,
+     "why": "They prove the harness and keep it from breaking."
+    }
+   ]
+  }
+ ],
+ "pitch": null,
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

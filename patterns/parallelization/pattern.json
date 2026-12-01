@@ -1,0 +1,102 @@
+{
+ "id": "parallelization",
+ "title": "Parallelization",
+ "aliases": [
+  "sectioning and voting"
+ ],
+ "canonical": "Parallelization",
+ "summary": "Run independent model calls at the same time, either on separate parts of a task (sectioning) or on the same task several times (voting), then merge the results.",
+ "problem": "A stuck order needs three independent reads, and a sequential agent waits for each one before it starts the next.",
+ "flow": [
+  "task --> [1 fan out] --> read order | read timeline | read candidates",
+  "reads --> [2 join] --> evidence"
+ ],
+ "use_when": "Subtasks are independent or several attempts raise confidence in the answer.",
+ "not_for": "steps where one result decides what to read next",
+ "cost": "More simultaneous calls; with voting, several model calls for one answer.",
+ "confused_with": [
+  {
+   "id": "orchestrator_workers",
+   "difference": "here code fixes the parallel pieces ahead of time; there a model chooses them per task"
+  }
+ ],
+ "requires": [
+  "prompt_chain"
+ ],
+ "requires_tools": false,
+ "path": "foundations",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Agentic Design Patterns, ch. 3: Parallelization",
+   "url": "https://www.amazon.com/dp/3032014018",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+   "url": "https://arxiv.org/abs/2203.11171",
+   "kind": "paper",
+   "year": 2022
+  }
+ ],
+ "checks": [
+  {
+   "question": "When is it safe to run two reads in parallel?",
+   "options": [
+    {
+     "text": "When neither read needs the other's result",
+     "correct": true,
+     "why": "Independent reads can overlap and the joined result is the same."
+    },
+    {
+     "text": "When the model thinks it would be faster",
+     "correct": false,
+     "why": "Safety depends on the data dependency, not on a guess."
+    },
+    {
+     "text": "Only when they touch the same system",
+     "correct": false,
+     "why": "That has nothing to do with whether one needs the other's output."
+    }
+   ]
+  },
+  {
+   "question": "What is voting, as opposed to sectioning?",
+   "options": [
+    {
+     "text": "Running the same question several times and acting on agreement",
+     "correct": true,
+     "why": "Voting repeats the work to get confidence; sectioning splits different work."
+    },
+    {
+     "text": "Splitting a task into different independent pieces",
+     "correct": false,
+     "why": "That is sectioning."
+    },
+    {
+     "text": "Letting a person pick one of the outputs",
+     "correct": false,
+     "why": "That is approval, which the gate already covers."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why the agent reads three things at once. Answer in 60 seconds.",
+  "rubric": [
+   "names the wait in the sequential version",
+   "says the reads do not depend on each other",
+   "names the cost or the limit"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

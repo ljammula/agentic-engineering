@@ -1,0 +1,95 @@
+{
+ "id": "planning",
+ "title": "Planning",
+ "aliases": [],
+ "canonical": "Planning",
+ "summary": "The model first writes a multi-step plan for the goal, then carries it out and revises it when results differ from expectations.",
+ "problem": "An agent that investigates a stuck order may name a read it was never given, or a tool that acts, and if each name is checked only when it is called, the reads before it have already run.",
+ "flow": [
+  "task + reads it may name --> [1 write plan] --> tool names, never arguments",
+  "names --> [2 validate] --> every name listed and every argument bound, or the whole plan refused before any read"
+ ],
+ "use_when": "The task needs several dependent steps and a plan makes the order and the checks explicit.",
+ "not_for": "short tasks where the steps are obvious, or reads whose arguments the model must choose",
+ "cost": "A model call for each round of the plan, and a plan can be stale once its first read returns. The check proves the names are listed, not that the model chose the useful read.",
+ "confused_with": [
+  {
+   "id": "agent_loop",
+   "difference": "a plan is made up front; a loop chooses the next step after each result"
+  }
+ ],
+ "requires": [
+  "prompt_chain"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 6: Planning",
+   "url": "https://www.amazon.com/dp/3032014018",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models",
+   "url": "https://arxiv.org/abs/2305.04091",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "When is a plan that names an off-list tool rejected?",
+   "options": [
+    {
+     "text": "Before any call, as a whole",
+     "correct": true,
+     "why": "The plan is checked against the allow-list first, so the reads listed before the bad name never run."
+    },
+    {
+     "text": "When the bad name is reached",
+     "correct": false,
+     "why": "By then the earlier reads have already been made; that is the baseline the plan check replaces."
+    },
+    {
+     "text": "Never; a plan the model wrote is trusted",
+     "correct": false,
+     "why": "A model's output is untrusted until code has checked it."
+    }
+   ]
+  },
+  {
+   "question": "What does the model put in a plan?",
+   "options": [
+    {
+     "text": "Names of reads from the spec's list, nothing else",
+     "correct": true,
+     "why": "The arguments are bound in the spec, so planted text cannot choose which subject a read is made about."
+    },
+    {
+     "text": "Names and the arguments to call them with",
+     "correct": false,
+     "why": "An argument the model chooses is a model decision no code checked; a plan item with arguments is refused as bad JSON."
+    },
+    {
+     "text": "Free text that code parses for tool names",
+     "correct": false,
+     "why": "Free text is where an injected instruction would ride."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why the stuck-order agent writes a plan and checks it instead of just letting the model call tools. Answer in 60 seconds.",
+  "rubric": [
+   "says the check runs before any read, so a bad name stops the whole plan and not just the call",
+   "says the model names reads from a list and never arguments, which the spec binds",
+   "says a gate tool such as propose is refused here, and the note never repeats the model's name",
+   "names the limit: the check proves the names are listed, not that the read was the useful one"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

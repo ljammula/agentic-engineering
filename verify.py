@@ -8,6 +8,8 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+from catalogue import load_paths
+
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DENY = os.path.expanduser("~/.config/agentic-engineering/leak-words.txt")
 SKIPPED_PARTS = {".git", "__pycache__", "node_modules"}  # not published, or compiled from scanned files
@@ -26,12 +28,12 @@ def configs_dir(root):
     return path if (path / "bundle.json").is_file() else None
 
 
-def all_questions(bundle):
-    """(label, question text, options) for every unit check and choosing scenario."""
-    for u in bundle["units"]:
-        for i, c in enumerate(u["checks"]):
-            yield f'{u["id"]} check {i}', c.get("question"), c.get("options")
-    for p in bundle["paths"]:
+def all_questions(patterns, paths):
+    """(label, question text, options) for every pattern check and choosing scenario."""
+    for pid, pattern in patterns.items():
+        for i, c in enumerate(pattern.get("checks") or []):
+            yield f"{pid} check {i}", c.get("question"), c.get("options")
+    for p in paths:
         for s in p.get("scenarios", []):
             yield f'scenario {s["id"]}', s.get("text"), s.get("options")
 
@@ -108,28 +110,46 @@ def quiz_problems(questions):
     return problems
 
 
-def check_quiz_schema(data_dir, configs=None):
-    questions = list(all_questions(load_bundle(data_dir)))
+def raw_patterns(root):
+    """{id: parsed pattern.json} for every pattern file that parses to an object; check_patterns names the rest."""
+    out = {}
+    for path in pattern_files(root):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if isinstance(data, dict):
+            out[path.parent.name] = data
+    return out
+
+
+def check_quiz_schema(root, configs=None):
+    questions = list(all_questions(raw_patterns(root), load_paths(root)))
     if configs:
         questions += list(concept_questions(load_bundle(configs)["concepts"]))
     return quiz_problems(questions)
 
 
-def check_references(data_dir):
-    bundle = load_bundle(data_dir)
-    ids = {u["id"] for u in bundle["units"]}
+def check_pattern_links(pid, pattern, ids):
+    requires = pattern.get("requires")
     problems = []
-    for u in bundle["units"]:
-        for r in u["requires"]:
-            if r not in ids:
-                problems.append(f'{u["id"]}: requires unknown unit {r}')
-        for c in u["confused_with"]:
-            if c["id"] not in ids:
-                problems.append(f'{u["id"]}: confused_with unknown unit {c["id"]}')
+    if isinstance(requires, list):
+        problems += [f"{pid}: requires unknown unit {r}" for r in requires if isinstance(r, str) and r not in ids]
+    for c in pattern.get("confused_with") or []:
+        if isinstance(c, dict) and c.get("id") not in ids:
+            problems.append(f'{pid}: confused_with unknown unit {c.get("id")}')
+    return problems
+
+
+def check_references(root):
+    """requires and confused_with resolve to patterns; every pattern is in exactly one content path."""
+    patterns = raw_patterns(root)
+    ids = set(patterns)
+    problems = []
+    for pid, pattern in patterns.items():
+        problems += check_pattern_links(pid, pattern, ids)
     membership = {i: 0 for i in ids}
-    for p in bundle["paths"]:
-        if not p["units"]:
-            continue
+    for p in load_paths(root):
         for i in p["units"]:
             if i not in ids:
                 problems.append(f'path {p["id"]}: lists unknown unit {i}')
@@ -139,6 +159,15 @@ def check_references(data_dir):
         if n != 1:
             problems.append(f"unit {i} is in {n} content paths, expected 1")
     return problems
+
+
+def check_evidence_has_pattern(root):
+    """Every AAG unit must have a patterns/<id>, so evidence never drops silently."""
+    path = Path(root) / "data" / "aag" / "bundle.json"
+    if not path.is_file():
+        return []
+    ids = set(raw_patterns(root))
+    return [f'AAG unit {u["id"]} has no patterns/{u["id"]}' for u in load_bundle(path.parent)["units"] if u["id"] not in ids]
 
 
 class _Collect(HTMLParser):
@@ -184,14 +213,14 @@ def check_concepts(configs):
     return problems
 
 
-def check_anchors(docs_dir, data_dir, configs=None):
+def check_anchors(docs_dir, unit_ids, configs=None):
     """Units render client-side into containers that build.py writes server-side,
     so every in-page link target and every u-<id> anchor is checked in the static HTML."""
     page = parse_page(docs_dir)
     problems = [f'href="#{h}" has no matching id' for h in page.hrefs if h and h not in page.ids]
-    for u in load_bundle(data_dir)["units"]:
-        if "u-" + u["id"] not in page.ids:
-            problems.append(f'no container id="u-{u["id"]}" in index.html')
+    for uid in unit_ids:
+        if "u-" + uid not in page.ids:
+            problems.append(f'no container id="u-{uid}" in index.html')
     if configs:
         for c in load_bundle(configs)["concepts"]:
             if "c-" + c["id"] not in page.ids:
@@ -257,9 +286,11 @@ def scan_file(f, words):
 
 PATTERN_FIELDS = (
     "id", "title", "canonical", "summary", "problem", "flow", "use_when", "not_for", "cost",
-    "path", "example", "references", "checks",
+    "path", "references", "checks",
 )
-REFERENCE_KINDS = {"paper", "vendor", "post"}
+# A stub pattern (`"stub": true`) has no problem, cost, not_for or checks yet; every other field is still required.
+STUB_EXEMPT = ("problem", "not_for", "cost", "checks")
+REFERENCE_KINDS = {"paper", "vendor", "post", "book"}
 
 
 def pattern_files(root):
@@ -279,9 +310,21 @@ def check_reference(label, ref):
     return problems
 
 
+def check_example(path, label, example):
+    """An example is optional; when present it has a run command and a file inside the pattern folder."""
+    if not isinstance(example, dict):
+        return [f"{label}: example must be an object with file and run"]
+    problems = [] if example.get("run") else [f"{label}: example has no run command"]
+    file = example.get("file")
+    if not (file and (path.parent / file).is_file() and (path.parent / file).resolve().parent == path.parent.resolve()):
+        problems.append(f"{label}: example file is missing")
+    return problems
+
+
 def check_pattern_fields(path, pattern):
     label = f"pattern {path.parent.name}"
-    problems = [f"{label}: empty {k}" for k in PATTERN_FIELDS if not pattern.get(k)]
+    exempt = STUB_EXEMPT if pattern.get("stub") is True else ()
+    problems = [f"{label}: empty {k}" for k in PATTERN_FIELDS if not pattern.get(k) and k not in exempt]
     if pattern.get("id") != path.parent.name:
         problems.append(f'{label}: id {pattern.get("id")} does not match its folder')
     if not isinstance(pattern.get("requires_tools"), bool):
@@ -289,38 +332,25 @@ def check_pattern_fields(path, pattern):
     reviewed = pattern.get("reviewed")
     if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
         problems.append(f"{label}: not reviewed (needs reviewed.by and reviewed.date)")
-    example = pattern.get("example") or {}
-    if not example.get("run"):
-        problems.append(f"{label}: example has no run command")
-    if not (example.get("file") and (path.parent / example["file"]).is_file()
-            and (path.parent / example["file"]).resolve().parent == path.parent.resolve()):
-        problems.append(f"{label}: example file is missing")
+    if pattern.get("example") is not None:
+        problems += check_example(path, label, pattern["example"])
     for ref in pattern.get("references") or []:
         problems += check_reference(label, ref)
     return problems
 
 
-def known_ids(root, data):
-    ids = {p.parent.name for p in pattern_files(root)}
-    if (Path(data) / "bundle.json").is_file():
-        ids |= {u["id"] for u in load_bundle(data)["units"]}
-    return ids
-
-
 def check_patterns(root):
-    """Native patterns are complete, reviewed, sourced and link only to known entries."""
-    root = Path(root)
-    ids = known_ids(root, root / "data" / "aag")
+    """Every pattern is complete, reviewed and sourced."""
     problems = []
     for path in pattern_files(root):
         try:
-            problems += check_one_pattern(path, ids)
+            problems += check_one_pattern(path)
         except (ValueError, AttributeError, TypeError, KeyError) as exc:  # wrong JSON or wrong types
             problems.append(f"pattern {path.parent.name}: malformed pattern.json ({type(exc).__name__}: {exc})")
     return problems
 
 
-def check_one_pattern(path, ids):
+def check_one_pattern(path):
     pattern = json.loads(path.read_text(encoding="utf-8"))
     label = f"pattern {path.parent.name}"
     problems = check_pattern_fields(path, pattern)
@@ -330,12 +360,42 @@ def check_one_pattern(path, ids):
     )
     requires = pattern.get("requires") or []
     if not (isinstance(requires, list) and all(isinstance(r, str) for r in requires)):
-        return problems + [f"{label}: requires must be a list of ids"]
-    problems += [f"{label}: requires unknown entry {r}" for r in requires if r not in ids]
-    for c in pattern.get("confused_with") or []:
-        if c.get("id") not in ids:
-            problems.append(f'{label}: confused_with unknown entry {c.get("id")}')
+        problems.append(f"{label}: requires must be a list of ids")
     return problems
+
+
+CATALOGUE_STATUSES = {"written", "planned"}
+
+
+def check_catalogue(root):
+    """catalogue.json: unique ids, a valid status and reference each, written exactly when patterns/<id> exists."""
+    path = Path(root) / "catalogue.json"
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))["patterns"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"catalogue.json: unreadable ({type(exc).__name__}: {exc})"]
+    problems, seen = [], set()
+    for item in items:
+        problems += check_catalogue_item(item, seen, {p.parent.name for p in pattern_files(root)})
+    written = {i.get("id") for i in items if i.get("status") == "written"}
+    problems += [f"pattern {i} is not written in catalogue.json" for i in sorted({p.parent.name for p in pattern_files(root)} - written)]
+    return problems
+
+
+def check_catalogue_item(item, seen, folders):
+    cid = item.get("id")
+    label = f"catalogue {cid}"
+    problems = [f"{label}: duplicate id"] if cid in seen else []
+    seen.add(cid)
+    if not (item.get("title") or "").strip():
+        problems.append(f"{label}: empty title")
+    status = item.get("status")
+    if status not in CATALOGUE_STATUSES:
+        problems.append(f"{label}: status must be one of {sorted(CATALOGUE_STATUSES)}")
+    elif (status == "written") != (cid in folders):
+        problems.append(f"{label}: status {status} but patterns/{cid} {'exists' if cid in folders else 'is missing'}")
+    ref = item.get("reference")
+    return problems + (check_reference(label, ref) if isinstance(ref, dict) else [f"{label}: no reference"])
 
 
 def run(root=ROOT, deny=None, require_deny=None):
@@ -348,11 +408,13 @@ def run(root=ROOT, deny=None, require_deny=None):
     checks = [
         ("manifest hash and unit count", lambda: check_manifest(data)),
         ("trace sources labelled", lambda: check_trace_sources(data)),
-        ("quiz schema for every check and scenario", lambda: check_quiz_schema(data, configs)),
-        ("references and path membership", lambda: check_references(data)),
-        ("in-page anchors and u-<id>, c-<id> containers", lambda: check_anchors(docs, data, configs)),
+        ("quiz schema for every check and scenario", lambda: check_quiz_schema(root, configs)),
+        ("references and path membership", lambda: check_references(root)),
+        ("every AAG unit has a pattern", lambda: check_evidence_has_pattern(root)),
+        ("catalogue.json matches patterns/", lambda: check_catalogue(root)),
+        ("in-page anchors and u-<id>, c-<id> containers", lambda: check_anchors(docs, raw_patterns(root), configs)),
         ("no external resource loads", lambda: check_no_external_loads(docs)),
-        ("native patterns complete", lambda: check_patterns(root)),
+        ("patterns complete", lambda: check_patterns(root)),
     ]
     if configs:
         checks[1:1] = [

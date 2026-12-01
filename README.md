@@ -1,8 +1,9 @@
 # Agentic engineering, measured
 
 A static learning page: refresh agentic-engineering concepts with a self-quiz, and see
-measured evidence for each pattern. Phase 1 covers 22 agent design patterns exported from
-[agent-approval-gate](https://github.com/ljammula/agent-approval-gate); code paths link to the exported commit.
+measured evidence for each pattern. It covers 22 agent design patterns. This repo owns every pattern (concept, paths,
+references, questions); [agent-approval-gate](https://github.com/ljammula/agent-approval-gate) supplies only the evidence
+(state, result, traces, code label, scenario, out of scope, loss), and code paths link to the exported commit.
 
 A second source adds a "Building with agents" band: practices for building software with coding agents, exported from
 [agent-configs](https://github.com/ljammula/agent-configs). Only owner-reviewed concepts export; with none, the page is
@@ -12,7 +13,7 @@ Open `docs/index.html` directly (works from `file://`) or serve `docs/` with Git
 
 ## Run an example
 
-Each native pattern has an `example.py` that takes a plain `complete(system, prompt) -> str` function, so it runs
+Each pattern with an example has an `example.py` that takes a plain `complete(system, prompt) -> str` function, so it runs
 anywhere. `harness/model.py` (one stdlib file, Python 3.10+) supplies that function; only `AE_MODEL` changes:
 
 | `AE_MODEL` | Model | Also set |
@@ -33,7 +34,7 @@ To use one elsewhere, copy `example.py` and `harness/model.py` into the same fol
 ```text
 make sync   # patterns: `make -C $(AAG) learn-export OUT=data/aag VIDEO=$(VIDEO)`
             # concepts: `$(CONFIGS)/learn/export.py --out data/configs --deny $(DENY) --commit <HEAD>`; then build
-make build  # rebuild docs/ from data/aag, data/configs, patterns/ and src/
+make build  # rebuild docs/ from patterns/, paths.json, data/aag (evidence), data/configs and src/
 make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
 ```
 
@@ -50,11 +51,13 @@ make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
 
 | Path | Role |
 |------|------|
-| `data/aag/` | `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export |
+| `paths.json` | the content paths, owned here: ids, titles, order, units, requires, summary, choosing scenarios; build and verify read paths from it |
+| `catalogue.json` | every pattern the hub covers or plans: `id`, `title`, `status` (`written` = a `patterns/<id>` folder, `planned` = none), one `reference`; not rendered on the page |
+| `data/aag/` | evidence only: `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export; each unit attaches to the pattern of the same id |
 | `data/configs/` | `bundle.json` (reviewed concepts), `manifest.json` (commit, sha256, concept count) from agent-configs |
-| `patterns/<id>/` | native pattern, owned here: `pattern.json` (concept, references, checks, reviewed), `example.py` (stdlib only, takes `complete(system, prompt)`), `test_example.py`; a native pattern replaces the AAG unit of the same id and that unit becomes its evidence |
+| `patterns/<id>/` | one folder per pattern: `pattern.json` (concept, references, checks, reviewed; `example` optional; `"stub": true` for a pattern with no problem, cost, not_for or checks yet), and for patterns with an example `example.py` (stdlib only, takes `complete(system, prompt)`) and `test_example.py` |
 | `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `OpenAiCompatible`, `model_from_env` |
-| `catalogue.py` | `load_entries` normalises native patterns and AAG units into one Entry shape (`evidence` is `None` for a native pattern with no AAG run); `load_practices` reads `data/configs/` |
+| `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/` |
 | `src/page.html` | page template; build fills the hero, ledger, cards, unit containers, Recorded runs band, Building with agents band (only with concepts) and data |
 | `src/app.js` | DOM rendering and events, including the without/with run traces per pattern and the inline questions under each concept |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
@@ -79,13 +82,17 @@ build.py --check   docs/ matches a fresh build
 verify.py          1 manifest sha256, unit count, video and captions sha256 and bytes
                    (data/configs, when present: sha256 and concept count; ids unique, text fields and
                    practice non-empty, `reviewed` has by and date: an unreviewed concept fails)
-                   2 trace sources labelled           3 quiz schema, units, scenarios and concept checks
-                   4 references and path membership   5 in-page anchors, u-<id> and c-<id> containers
-                   6 no external resource loads       7 leak check against $DENY over every file in
-                                                        the repo but .git/ and caches (mp4 not read)
-                   native patterns complete: every patterns/*/pattern.json has all fields, id equal to its
-                   folder, >=1 reference (title, https url, kind paper|vendor|post, int year), an existing
-                   example file, `reviewed`, valid checks and requires/confused_with ids that exist
+                   2 trace sources labelled           3 quiz schema: pattern checks, scenarios, concept checks
+                   4 requires/confused_with resolve to patterns; every pattern in exactly one path in
+                     paths.json; every path unit is a pattern
+                   5 every AAG unit has a patterns/<id> (evidence never drops silently)
+                   6 catalogue.json: ids unique, status written|planned, written <-> patterns/<id> folder
+                     both ways, valid reference
+                   7 in-page anchors, u-<id> and c-<id> containers   8 no external resource loads
+                   9 leak check against $DENY over every file in the repo but .git/ and caches (mp4 not read)
+                   patterns complete: every patterns/*/pattern.json has all fields, id equal to its folder,
+                   >=1 reference (title, https url, kind paper|vendor|post|book, int year), `reviewed`, valid
+                   checks; `example`, when present, has a run command and a file inside the folder
 unittest + node    build, catalogue, verify, harness, pattern examples and quiz logic
 ```
 

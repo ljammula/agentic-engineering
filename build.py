@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build docs/ from data/aag and src/. `--check` exits 1 naming stale files."""
+"""Build docs/ from patterns/, paths.json, data/aag evidence and src/. `--check` exits 1 naming stale files."""
 import html
 import json
 import re
 import sys
 from pathlib import Path
 
-from catalogue import load_entries, load_practices
+from catalogue import load_entries, load_paths, load_practices
 
 ROOT = Path(__file__).resolve().parent
 PURPOSE = (
@@ -25,6 +25,7 @@ def load(root, data_dir="data/aag"):
     base = Path(root) / data_dir
     bundle = json.loads((base / "bundle.json").read_text(encoding="utf-8"))
     manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+    bundle["paths"] = load_paths(root)  # paths are owned by the hub, not the AAG export
     return bundle, manifest
 
 

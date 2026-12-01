@@ -1,0 +1,89 @@
+{
+ "id": "resource_aware",
+ "title": "Resource-aware optimization",
+ "aliases": [],
+ "canonical": "Resource-aware optimization",
+ "summary": "Match model size, context length and number of calls to the difficulty of each request, so cheap paths handle easy work and costly paths are saved for hard work.",
+ "problem": "Every model step runs on the same model, and one task that votes, retries or redrafts can spend without limit, because nothing adds up what it has used.",
+ "flow": [
+  "step --> [1 pick tier] --> the tier the spec names for it",
+  "tokens spent --> [2 check cap] --> go on | stop: person"
+ ],
+ "use_when": "Cost or latency matters and requests differ widely in difficulty.",
+ "not_for": "work where the smallest model is already failing",
+ "cost": "Two records per model step. The cap is checked before a step, so one step can overshoot it; a model that reports no tokens leaves it inert.",
+ "confused_with": [],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": false,
+ "path": "control",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 16: Resource-Aware Optimization",
+   "url": "https://www.amazon.com/dp/3032014018",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance",
+   "url": "https://arxiv.org/abs/2305.05176",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "What happens when a task spends its token cap?",
+   "options": [
+    {
+     "text": "It escalates to a person",
+     "correct": true,
+     "why": "The cap is a stop that a person can resolve."
+    },
+    {
+     "text": "It keeps going to finish",
+     "correct": false,
+     "why": "A cap that does not stop is not a cap."
+    },
+    {
+     "text": "It switches silently to a cheaper answer",
+     "correct": false,
+     "why": "A silent downgrade hides that the task was cut short."
+    }
+   ]
+  },
+  {
+   "question": "The extract step alone reports more tokens than the cap. What does the agent do next?",
+   "options": [
+    {
+     "text": "Escalates before the decide step is asked, with the fault token_cap",
+     "correct": true,
+     "why": "The cap is checked before each model step; the first step always runs."
+    },
+    {
+     "text": "Asks decide anyway, then stops",
+     "correct": false,
+     "why": "A step that starts after the cap is spent is the overshoot the check exists to stop."
+    },
+    {
+     "text": "Moves decide to the small tier to save tokens",
+     "correct": false,
+     "why": "Code never changes a tier because of a cap; it stops and a person decides."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why a task has a token cap and tiers. Answer in 60 seconds.",
+  "rubric": [
+   "says one task can spend without limit when it votes, redrafts or retries",
+   "says the cap is checked before each model step and what happens when it is spent",
+   "names the cost or the limit (one step can overshoot; zero-token reports leave it inert)"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

@@ -48,16 +48,18 @@ class BuildTest(unittest.TestCase):
             self.assertIn(f'id="u-{unit}"', page)
             self.assertIn(f'href="#u-{unit}"', page)
 
-    def test_native_pattern_ships_example_and_references_in_page_data(self):
-        shutil.copytree(
-            Path(__file__).resolve().parent / "fixtures" / "patterns" / "one", self.root / "patterns" / "one"
-        )
-        build.write(self.root)
+    def test_pattern_ships_example_and_references_in_page_data(self):
         page = (self.root / "docs" / "index.html").read_text()
         self.assertIn('print(\\"example of one\\")', page)
         self.assertIn('"references":[{"title":"Ref One","url":"https://example.org/one"', page)
         self.assertIn("Native problem of one.", page)
         self.assertIn('<span class="badge state-measured">measured</span>', page)
+
+    def test_pattern_without_example_ships_none_and_the_page_has_no_sources_text(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertIn('"id":"two"', page)
+        self.assertIn('"example":null', page)
+        self.assertNotIn('"sources"', page)
 
     def test_verdict_label_and_data_script(self):
         page = (self.root / "docs" / "index.html").read_text()
@@ -97,7 +99,7 @@ class BuildTest(unittest.TestCase):
         self.assertIn('<video controls preload="none" src="video/aag-demo.mp4">', page)
         self.assertIn('<track kind="captions" src="video/captions.vtt" srclang="en" label="English" default>', page)
         self.assertIn("about 3 minutes long", page)
-        self.assertIn('<a href="#u-one">One</a> <span class="muted">recorded from a run with the scripted model</span>', page)
+        self.assertIn('<a href="#u-one">Native one</a> <span class="muted">recorded from a run with the scripted model</span>', page)
         self.assertNotIn('href="#u-two"><', page.split('id="runs"')[1].split("</section>")[0])
 
     def test_no_video_key_means_no_video_files_or_markup(self):

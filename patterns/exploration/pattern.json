@@ -1,0 +1,41 @@
+{
+ "id": "exploration",
+ "title": "Exploration and discovery",
+ "aliases": [],
+ "canonical": "Exploration and discovery",
+ "summary": "The agent generates hypotheses or tries novel actions, evaluates them and keeps what works, aiming at new findings rather than a known answer.",
+ "problem": "",
+ "flow": [
+  "goal --> open-ended search --> findings"
+ ],
+ "use_when": "The goal is open-ended search or research where the answer is not already known.",
+ "not_for": "",
+ "cost": "",
+ "confused_with": [],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 21: Exploration and Discovery",
+   "url": "https://www.amazon.com/dp/3032014018",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Accelerating scientific discovery with Co-Scientist",
+   "url": "https://arxiv.org/abs/2502.18864",
+   "kind": "paper",
+   "year": 2025
+  }
+ ],
+ "checks": [],
+ "pitch": null,
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ },
+ "stub": true
+}

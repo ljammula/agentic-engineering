@@ -1,0 +1,61 @@
+{
+ "id": "prioritization",
+ "title": "Prioritization",
+ "aliases": [],
+ "canonical": "Task prioritization",
+ "summary": "Score competing tasks by urgency, value, cost and dependencies, then work on them in that order and re-rank as conditions change.",
+ "problem": "When many tasks wait, the ones that matter most can sit behind the ones that arrived first.",
+ "flow": [
+  "tasks --> [1 order by priority] --> claim next",
+  "lowest priority --> [2 still claimed within N claims]"
+ ],
+ "use_when": "More work arrives than the agent can do and the order affects the result.",
+ "not_for": "queues where everything is equal",
+ "cost": "A starved low priority needs a rule to be served at all.",
+ "confused_with": [
+  {
+   "id": "routing",
+   "difference": "routing picks the handler; prioritization picks which task goes first"
+  }
+ ],
+ "requires": [
+  "routing"
+ ],
+ "requires_tools": false,
+ "path": "control",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 20: Prioritization",
+   "url": "https://www.amazon.com/dp/3032014018",
+   "kind": "book",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "What stops the lowest priority from waiting forever?",
+   "options": [
+    {
+     "text": "A rule that it is still claimed within N claims",
+     "correct": true,
+     "why": "The router guarantees a floor on how long anything waits."
+    },
+    {
+     "text": "Nothing; low priority just waits",
+     "correct": false,
+     "why": "That is starvation; the plan rules it out."
+    },
+    {
+     "text": "Priority is ignored after an hour",
+     "correct": false,
+     "why": "That would defeat the ordering the priority exists for."
+    }
+   ]
+  }
+ ],
+ "pitch": null,
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

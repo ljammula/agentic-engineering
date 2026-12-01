@@ -1,0 +1,98 @@
+{
+ "id": "reasoning",
+ "title": "Reasoning techniques",
+ "aliases": [],
+ "canonical": "Reasoning techniques",
+ "summary": "Prompt or train the model to produce intermediate reasoning steps, and optionally explore or sample several lines of reasoning, before it commits to an answer.",
+ "problem": "A single decide call on a refund near the limit can land either way, and nothing shows how unsure the model was.",
+ "flow": [
+  "task --> [1 sample] --> three answers, asked at once",
+  "answers --> [2 compare] --> all three agree | split: person"
+ ],
+ "use_when": "The question needs multi-step logic, arithmetic or inference that a direct answer gets wrong.",
+ "not_for": "questions with one obvious answer",
+ "cost": "Three times the decide tokens, only on refunds near the limit; latency is about one call.",
+ "confused_with": [
+  {
+   "id": "parallelization",
+   "difference": "this is voting used to judge confidence; parallelization is also used just for speed"
+  },
+  {
+   "id": "agent_loop",
+   "difference": "reasoning asks the same decision several times and compares the answers; the agent loop asks for more reads and decides once"
+  }
+ ],
+ "requires": [
+  "parallelization"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 17: Reasoning Techniques",
+   "url": "https://www.amazon.com/dp/3032014018",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+   "url": "https://arxiv.org/abs/2201.11903",
+   "kind": "paper",
+   "year": 2022
+  }
+ ],
+ "checks": [
+  {
+   "question": "What does a split vote do?",
+   "options": [
+    {
+     "text": "Escalates to a person",
+     "correct": true,
+     "why": "Disagreement is the signal that a person should look."
+    },
+    {
+     "text": "Picks the most polite answer",
+     "correct": false,
+     "why": "Politeness is not a decision rule."
+    },
+    {
+     "text": "Runs again until they agree",
+     "correct": false,
+     "why": "That hides the disagreement the vote was meant to expose."
+    }
+   ]
+  },
+  {
+   "question": "Two of three answers agree and the vote needs three. What happens?",
+   "options": [
+    {
+     "text": "The task is escalated with the fault split_vote and nothing is proposed",
+     "correct": true,
+     "why": "No group reached the number the spec asks for, so a person decides."
+    },
+    {
+     "text": "The two matching answers win, as a majority",
+     "correct": false,
+     "why": "The spec says 3 of 3; unanimity is a choice for money, and two is not three."
+    },
+    {
+     "text": "The first answer is used",
+     "correct": false,
+     "why": "That would hide the disagreement the vote exists to show."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why a large refund is decided three times. Answer in 60 seconds.",
+  "rubric": [
+   "says one call can land either way with no sign of how unsure it was",
+   "says the three answers must match on action, kind and arguments, and what a split does",
+   "names the cost (three times the decide tokens, only near the limit)"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

@@ -13,7 +13,19 @@ def make_site(tmp):
     tmp = Path(tmp)
     shutil.copytree(REPO / "src", tmp / "src", ignore=shutil.ignore_patterns("*.test.js"))
     shutil.copytree(FIXTURE, tmp / "data" / "aag")
+    for name in ("paths.json", "catalogue.json"):
+        shutil.copy(FIXTURE.parent / name, tmp / name)
+    for pid in ("one", "two"):
+        shutil.copytree(FIXTURE.parent / "patterns" / pid, tmp / "patterns" / pid)
     return tmp
+
+
+def edit_json(path, mutate):
+    """Load a JSON file, apply `mutate` to the parsed value, write it back."""
+    path = Path(path)
+    data = json.loads(path.read_text())
+    mutate(data)
+    path.write_text(json.dumps(data, indent=1))
 
 
 def edit_bundle(tmp, mutate, rehash=True):
