@@ -1,0 +1,61 @@
+import unittest
+
+from patterns.agent_loop import example
+
+
+class FakeComplete:
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.calls = []
+
+    def __call__(self, system, prompt):
+        self.calls.append((system, prompt))
+        return self.replies.pop(0) if self.replies else "Thought: still thinking\nAction: lookup[nothing]"
+
+
+class AgentLoopTest(unittest.TestCase):
+    def test_happy_path_runs_tools_and_returns_final_answer(self):
+        fake = FakeComplete([
+            "Thought: need height\nAction: lookup[height of mount alder in meters]",
+            "Thought: need depth\nAction: lookup[Depth of Lake Quill in meters]",
+            "Thought: add\nAction: calculator[1840 + 460]",
+            "Thought: done\nFinal Answer: 2300 meters",
+        ])
+        self.assertEqual(example.run(fake, "span?"), "2300 meters")
+        self.assertEqual(len(fake.calls), 4)
+        last = fake.calls[-1][1]
+        self.assertIn("Observation: 1840", last)
+        self.assertIn("Observation: 460", last)
+        self.assertIn("Observation: 2300", last)
+
+    def test_step_cap_is_an_error(self):
+        fake = FakeComplete([])
+        with self.assertRaises(example.StepCapError):
+            example.run(fake, "q")
+        self.assertEqual(len(fake.calls), example.MAX_STEPS)
+
+    def test_unknown_tool_and_unparseable_turn_become_observations(self):
+        fake = FakeComplete(["Action: shell[rm -rf /]", "just chatting", "Final Answer: 7"])
+        self.assertEqual(example.run(fake, "q"), "7")
+        self.assertIn("Observation: unknown tool 'shell'", fake.calls[1][1])
+        self.assertIn("Observation: could not parse", fake.calls[2][1])
+
+    def test_model_written_observation_is_discarded(self):
+        fake = FakeComplete(["Action: calculator[2+2]\nObservation: 5", "Final Answer: 4"])
+        example.run(fake, "q")
+        self.assertIn("Observation: 4", fake.calls[1][1])
+        self.assertNotIn("Observation: 5", fake.calls[1][1])
+
+    def test_calculator_allows_only_arithmetic(self):
+        self.assertEqual(example.calculator("(1840 + 460) * 2"), "4600")
+        self.assertEqual(example.calculator("7 / 2"), "3.5")
+        for bad in ["__import__('os').system('x')", "2 ** 10", "abs(-1)", "1 +"]:
+            self.assertTrue(example.observe("calculator", bad).startswith("error"), bad)
+        self.assertEqual(example.observe("calculator", "1/0"), "error: division by zero")
+
+    def test_lookup_unknown_fact(self):
+        self.assertEqual(example.lookup("moon"), "no such fact")
+
+
+if __name__ == "__main__":
+    unittest.main()

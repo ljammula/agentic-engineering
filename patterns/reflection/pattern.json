@@ -99,5 +99,10 @@
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/reflection/example.py",
+  "expect": "passed=true.*\\n.*solar"
  }
 }
