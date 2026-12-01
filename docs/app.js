@@ -137,6 +137,50 @@
     return out;
   }
 
+  var HARNESS_HREF = "https://github.com/ljammula/agentic-engineering/blob/main/harness/model.py";
+
+  function selectText(node) {
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  function copyButton(codeEl, text) {
+    var btn = h("button", { type: "button", class: "btn" }, "Copy");
+    btn.addEventListener("click", function () {
+      var done = function () {
+        btn.textContent = "Copied";
+        window.setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { selectText(codeEl); });
+      } else {
+        selectText(codeEl);
+      }
+    });
+    return btn;
+  }
+
+  function exampleBlock(ex) {
+    var codeEl = h("code", { text: ex.code });
+    return h("div", { class: "example" },
+      h("p", {}, "Run it: ", h("code", { text: ex.run })),
+      h("pre", { class: "flow", tabindex: "0" }, codeEl),
+      h("p", { class: "example-actions" }, copyButton(codeEl, ex.code), " ",
+        h("a", { href: ex.href, rel: "noopener" }, "View " + ex.file + " on GitHub")),
+      h("p", { class: "muted" }, "The example takes a complete(system, prompt) function, so any model works; ",
+        h("a", { href: HARNESS_HREF, rel: "noopener" }, "harness/model.py"), " shows one way to supply it."));
+  }
+
+  function referencesList(refs) {
+    return h("ul", { class: "linklist" }, refs.map(function (r) {
+      return h("li", {}, h("a", { href: r.url, rel: "noopener" }, r.title), " ",
+        h("span", { class: "muted", text: r.kind + ", " + r.year }));
+    }));
+  }
+
   function pitchBlock(pitch) {
     var rubric = h("ul", { class: "rubric", hidden: "" }, pitch.rubric.map(function (line) { return h("li", { text: line }); }));
     var btn = h("button", { type: "button", class: "btn", "aria-expanded": "false" }, "Show the rubric");
@@ -179,8 +223,10 @@
 
   function renderUnit(u) {
     var root = document.getElementById("u-" + u.id);
-    var badges = h("p", { class: "badges" }, h("span", { class: "badge state-" + u.state, text: STATE_LABEL[u.state] }));
-    if (u.result) badges.appendChild(h("span", { class: "badge verdict-" + u.result.verdict, text: VERDICT_LABEL[u.result.verdict] }));
+    var ev = u.evidence || {};
+    var state = ev.state || "concept";
+    var badges = h("p", { class: "badges" }, h("span", { class: "badge state-" + state, text: STATE_LABEL[state] }));
+    if (ev.result) badges.appendChild(h("span", { class: "badge verdict-" + ev.result.verdict, text: VERDICT_LABEL[ev.result.verdict] }));
     root.appendChild(h("h3", { class: "unit-title", text: u.title }));
     root.appendChild(badges);
     if (u.aliases.length) root.appendChild(h("p", { class: "aliases", text: "Also called: " + u.aliases.join(", ") }));
@@ -188,8 +234,8 @@
     root.appendChild(section("How it flows", h("pre", { class: "flow", tabindex: "0" }, u.flow.join("\n"))));
     root.appendChild(section("What it costs", para(u.cost)));
     root.appendChild(section("Not for", para(u.not_for)));
-    if (u.out_of_scope) root.appendChild(section("Why it is not built here", para(u.out_of_scope)));
-    if (u.scenario) root.appendChild(section("Example (" + u.scenario.example + ")", para(u.scenario.text)));
+    if (ev.out_of_scope) root.appendChild(section("Why it is not built here", para(ev.out_of_scope)));
+    if (ev.scenario) root.appendChild(section("Example (" + ev.scenario.example + ")", para(ev.scenario.text)));
 
     if (u.requires.length) {
       var req = h("ul", { class: "linklist" }, u.requires.map(function (id) { return h("li", {}, unitLink(id)); }));
@@ -201,16 +247,18 @@
       }));
       root.appendChild(section("Easily confused with", conf));
     }
-    if (u.result) root.appendChild(section("Measured result", resultTable(u.result)));
-    if (u.traces) {
-      var runs = section("Runs and traces", tracesBlock(u.traces));
+    if (ev.result) root.appendChild(section("Measured result", resultTable(ev.result)));
+    if (ev.traces) {
+      var runs = section("Runs and traces", tracesBlock(ev.traces));
       runs.classList.add("traces-block");
       root.appendChild(runs);
     }
-    if (u.state !== "concept" && u.code_label) {
-      var codeHref = data.repo + "/blob/" + data.commit + "/" + u.code_label;
-      root.appendChild(section("Where it lives in the source repo", h("p", {}, h("a", { href: codeHref, rel: "noopener" }, h("code", { text: u.code_label })))));
+    if (state !== "concept" && ev.code_label) {
+      var codeHref = data.repo + "/blob/" + data.commit + "/" + ev.code_label;
+      root.appendChild(section("Where it lives in the source repo", h("p", {}, h("a", { href: codeHref, rel: "noopener" }, h("code", { text: ev.code_label })))));
     }
+    if (u.example) root.appendChild(section("Copy the example", exampleBlock(u.example)));
+    if (u.references && u.references.length) root.appendChild(section("References", referencesList(u.references)));
     var src = sourcesText(u);
     if (src.length) root.appendChild(section("Sources", h("ul", {}, src.map(function (s) { return h("li", { text: s }); }))));
 

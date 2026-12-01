@@ -1,3 +1,5 @@
+import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -7,7 +9,59 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import verify  # noqa: E402
-from helpers import add_configs, edit_bundle, edit_configs, make_site  # noqa: E402
+from helpers import REPO, add_configs, edit_bundle, edit_configs, make_site  # noqa: E402
+
+PATTERNS_FIXTURE = REPO / "tests" / "fixtures" / "patterns"
+
+
+class CheckPatternsTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        shutil.copytree(PATTERNS_FIXTURE / "solo", self.root / "patterns" / "solo")
+        self.path = self.root / "patterns" / "solo" / "pattern.json"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def edit(self, mutate):
+        pattern = json.loads(self.path.read_text())
+        mutate(pattern)
+        self.path.write_text(json.dumps(pattern))
+
+    def test_complete_pattern_passes(self):
+        self.assertEqual(verify.check_patterns(self.root), [])
+
+    def test_pattern_without_references_fails(self):
+        self.edit(lambda p: p.update(references=[]))
+        self.assertEqual(verify.check_patterns(self.root), ["pattern solo: empty references"])
+
+    def test_reference_without_url_fails(self):
+        self.edit(lambda p: p["references"][0].pop("url"))
+        self.assertEqual(
+            verify.check_patterns(self.root), ["pattern solo: reference url must start with https://"]
+        )
+
+    def test_non_https_reference_fails(self):
+        self.edit(lambda p: p["references"][0].update(url="http://example.org/one"))
+        self.assertEqual(
+            verify.check_patterns(self.root), ["pattern solo: reference url must start with https://"]
+        )
+
+    def test_unknown_confused_with_and_unreviewed_fail(self):
+        def plant(p):
+            p["confused_with"] = [{"id": "ghost", "difference": "x"}]
+            p.pop("reviewed")
+        self.edit(plant)
+        self.assertEqual(
+            verify.check_patterns(self.root),
+            ["pattern solo: not reviewed (needs reviewed.by and reviewed.date)",
+             "pattern solo: confused_with unknown entry ghost"],
+        )
+
+    def test_missing_example_file_fails(self):
+        (self.path.parent / "example.py").unlink()
+        self.assertEqual(verify.check_patterns(self.root), ["pattern solo: example file is missing"])
 
 
 class VerifyTest(unittest.TestCase):

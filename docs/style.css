@@ -156,6 +156,8 @@ h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.02em; max-width: 14c
   font: .85rem/1.5 var(--mono); background: var(--bg); border: 1px solid var(--line);
   border-radius: 4px; padding: .8rem 1rem; overflow-x: auto; margin: 0; white-space: pre;
 }
+.flow code { background: none; padding: 0; overflow-wrap: normal; }
+.example-actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
 .linklist { padding-left: 1.1rem; margin: 0; }
 .linklist li { margin-bottom: .35rem; }
 code { font-family: var(--mono); font-size: .9em; background: var(--bg); padding: .1em .35em; border-radius: 3px; overflow-wrap: anywhere; }

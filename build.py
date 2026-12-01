@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+from catalogue import load_entries, load_practices
+
 ROOT = Path(__file__).resolve().parent
 PURPOSE = (
     "Agent design patterns, each tested on the same tasks with and without the pattern. "
@@ -26,14 +28,9 @@ def load(root, data_dir="data/aag"):
     return bundle, manifest
 
 
-def load_configs(root, data_dir="data/configs"):
-    """The agent-configs concepts and their manifest; (empty, None) when the folder is absent."""
-    base = Path(root) / data_dir
-    if not (base / "bundle.json").is_file():
-        return [], None
-    bundle = json.loads((base / "bundle.json").read_text(encoding="utf-8"))
-    manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
-    return sorted(bundle["concepts"], key=lambda c: c["id"]), manifest
+def evidence(u):
+    """The AAG evidence of an Entry, or an empty dict for a native pattern with none."""
+    return u.get("evidence") or {}
 
 
 def content_paths(bundle):
@@ -47,7 +44,7 @@ def question_count(bundle, concepts=()):
 
 
 def measured(bundle):
-    return [u for u in bundle["units"] if u["result"]]
+    return [u for u in bundle["units"] if evidence(u).get("result")]
 
 
 def ordered_units(bundle):
@@ -103,7 +100,7 @@ def verdict_badge(result):
 def render_ledger(bundle):
     rows = []
     for u in ordered_units(bundle):
-        r = u["result"]
+        r = evidence(u).get("result")
         if not r:
             continue
         rows.append(
@@ -120,16 +117,17 @@ def render_ledger(bundle):
 def verdict_tally(bundle):
     counts = {"win": 0, "tie": 0, "loss": 0}
     for u in measured(bundle):
-        counts[u["result"]["verdict"]] += 1
+        counts[evidence(u)["result"]["verdict"]] += 1
     return f'{counts["win"]} wins, {counts["tie"]} tie, {counts["loss"]} with no gain.'
 
 
 def render_card(u):
-    badges = f'<span class="badge state-{u["state"]}">{STATE_LABEL[u["state"]]}</span>'
-    if u["result"]:
-        badges += verdict_badge(u["result"])
+    state = evidence(u).get("state") or "concept"
+    badges = f'<span class="badge state-{state}">{STATE_LABEL[state]}</span>'
+    if evidence(u).get("result"):
+        badges += verdict_badge(evidence(u)["result"])
     return (
-        f'<li><a class="card" data-state="{esc(u["state"])}" href="#u-{esc(u["id"])}">'
+        f'<li><a class="card" data-state="{esc(state)}" href="#u-{esc(u["id"])}">'
         f'<span class="card-title">{esc(u["title"])}</span>'
         f'<span class="badges">{badges}</span>'
         f'<span class="card-problem">{esc(u["problem"])}</span></a></li>'
@@ -222,7 +220,7 @@ def client_data(bundle, manifest, concepts=(), configs_manifest=None):
 
 
 def traced_units(bundle):
-    return [u for u in ordered_units(bundle) if u.get("traces")]
+    return [u for u in ordered_units(bundle) if evidence(u).get("traces")]
 
 
 def video_minutes(seconds):
@@ -233,7 +231,7 @@ def video_minutes(seconds):
 def render_trace_links(bundle):
     items = []
     for u in traced_units(bundle):
-        label = bundle["trace_sources"][u["traces"]["with"]["source"]]
+        label = bundle["trace_sources"][evidence(u)["traces"]["with"]["source"]]
         items.append(
             f'<li><a href="#u-{esc(u["id"])}">{esc(u["title"])}</a> <span class="muted">{esc(label)}</span></li>'
         )
@@ -308,11 +306,12 @@ def render_page(template, bundle, manifest, concepts=(), configs_manifest=None):
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
 
 
-def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs"):
+def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patterns_dir="patterns"):
     """Return {relative docs path: bytes} for everything docs/ should hold."""
     root = Path(root)
     bundle, manifest = load(root, data_dir)
-    concepts, configs_manifest = load_configs(root, configs_dir)
+    bundle["units"] = load_entries(root, data_dir, patterns_dir)
+    concepts, configs_manifest = load_practices(root, configs_dir)
     src = root / "src"
     template = (src / "page.html").read_text(encoding="utf-8")
     files = {

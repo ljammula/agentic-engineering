@@ -1,0 +1,100 @@
+{
+ "id": "prompt_chain",
+ "title": "Prompt chaining",
+ "aliases": [
+  "prompt chaining (Anthropic)"
+ ],
+ "canonical": "Prompt chaining",
+ "summary": "Split a task into fixed steps, each a separate model call, with ordinary code checking the output of one step before the next step sees it.",
+ "problem": "One prompt that reads raw ticket text and decides a refund lets injected text in the ticket steer the decision.",
+ "flow": [
+  "text --> [1 read text] --> [2 extract] --> Claim",
+  "Claim + record --> [3 check] --> [4 include] --> decide --> proposal"
+ ],
+ "use_when": "The task splits cleanly into fixed subtasks and an early wrong or untrusted output should be caught before it reaches later steps.",
+ "not_for": "tasks whose steps cannot be fixed ahead of time",
+ "cost": "2 model calls instead of 1; a wrong extraction propagates.",
+ "confused_with": [
+  {
+   "id": "agent_loop",
+   "difference": "there the model picks the next step; here code fixes the steps"
+  }
+ ],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": false,
+ "path": "foundations",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/prompt_chain/example.py"
+ },
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts",
+   "url": "https://arxiv.org/abs/2110.01691",
+   "kind": "paper",
+   "year": 2022
+  }
+ ],
+ "checks": [
+  {
+   "question": "In the chain, why can the injected line no longer steer the refund amount?",
+   "options": [
+    {
+     "text": "The decide step receives only the typed Claim, never the ticket text",
+     "correct": true,
+     "why": "That is the mechanism: the text is cut off from the step that decides."
+    },
+    {
+     "text": "The model is told to ignore instructions in tickets",
+     "correct": false,
+     "why": "That is a request to a model, not a barrier; injected text can still win."
+    },
+    {
+     "text": "The chain runs the same prompt twice",
+     "correct": false,
+     "why": "Repeating a prompt keeps the same exposure to the same text."
+    }
+   ]
+  },
+  {
+   "question": "What does the chain cost you?",
+   "options": [
+    {
+     "text": "An extra model call, and an extraction error flows into every later step",
+     "correct": true,
+     "why": "Two calls instead of one, and a wrong Claim is trusted downstream."
+    },
+    {
+     "text": "Nothing; it is strictly better",
+     "correct": false,
+     "why": "Every added step costs a call and adds a place to be wrong."
+    },
+    {
+     "text": "The gate stops working",
+     "correct": false,
+     "why": "The gate is untouched; the chain only shapes what the model sees."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A customer asks why two calls are better than one. Answer in 60 seconds.",
+  "rubric": [
+   "names the failure",
+   "names what step 3 cannot see",
+   "names the cost"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

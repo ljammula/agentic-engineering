@@ -88,11 +88,8 @@ def concept_questions(concepts):
             yield f'cfg {c["id"]} check {i}', q.get("question"), q.get("options")
 
 
-def check_quiz_schema(data_dir, configs=None):
+def quiz_problems(questions):
     problems = []
-    questions = list(all_questions(load_bundle(data_dir)))
-    if configs:
-        questions += list(concept_questions(load_bundle(configs)["concepts"]))
     for label, text, options in questions:
         if not (text or "").strip():
             problems.append(f"{label}: empty question")
@@ -108,6 +105,13 @@ def check_quiz_schema(data_dir, configs=None):
             if not (o.get("text") or "").strip():
                 problems.append(f"{label}: option {j} has no text")
     return problems
+
+
+def check_quiz_schema(data_dir, configs=None):
+    questions = list(all_questions(load_bundle(data_dir)))
+    if configs:
+        questions += list(concept_questions(load_bundle(configs)["concepts"]))
+    return quiz_problems(questions)
 
 
 def check_references(data_dir):
@@ -235,6 +239,79 @@ def check_leaks(docs_dir, data_dir, deny_path, extra_dirs=()):
     return problems
 
 
+PATTERN_FIELDS = (
+    "id", "title", "canonical", "summary", "problem", "flow", "use_when", "not_for", "cost",
+    "path", "example", "references", "checks",
+)
+REFERENCE_KINDS = {"paper", "vendor", "post"}
+
+
+def pattern_files(root):
+    return sorted((Path(root) / "patterns").glob("*/pattern.json"))
+
+
+def check_reference(label, ref):
+    problems = []
+    if not (ref.get("title") or "").strip():
+        problems.append(f"{label}: reference without a title")
+    if not (ref.get("url") or "").startswith("https://"):
+        problems.append(f"{label}: reference url must start with https://")
+    if ref.get("kind") not in REFERENCE_KINDS:
+        problems.append(f"{label}: reference kind must be one of {sorted(REFERENCE_KINDS)}")
+    if not isinstance(ref.get("year"), int) or isinstance(ref.get("year"), bool):
+        problems.append(f"{label}: reference year must be an integer")
+    return problems
+
+
+def check_pattern_fields(path, pattern):
+    label = f"pattern {path.parent.name}"
+    problems = [f"{label}: empty {k}" for k in PATTERN_FIELDS if not pattern.get(k)]
+    if pattern.get("id") != path.parent.name:
+        problems.append(f'{label}: id {pattern.get("id")} does not match its folder')
+    if not isinstance(pattern.get("requires_tools"), bool):
+        problems.append(f"{label}: requires_tools must be true or false")
+    reviewed = pattern.get("reviewed")
+    if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
+        problems.append(f"{label}: not reviewed (needs reviewed.by and reviewed.date)")
+    example = pattern.get("example") or {}
+    if not example.get("run"):
+        problems.append(f"{label}: example has no run command")
+    if not (example.get("file") and (path.parent / example["file"]).is_file()):
+        problems.append(f"{label}: example file is missing")
+    for ref in pattern.get("references") or []:
+        problems += check_reference(label, ref)
+    return problems
+
+
+def known_ids(root, data):
+    ids = {p.parent.name for p in pattern_files(root)}
+    if (Path(data) / "bundle.json").is_file():
+        ids |= {u["id"] for u in load_bundle(data)["units"]}
+    return ids
+
+
+def check_patterns(root):
+    """Native patterns are complete, reviewed, sourced and link only to known entries."""
+    root = Path(root)
+    ids = known_ids(root, root / "data" / "aag")
+    problems = []
+    for path in pattern_files(root):
+        pattern = json.loads(path.read_text(encoding="utf-8"))
+        label = f"pattern {path.parent.name}"
+        problems += check_pattern_fields(path, pattern)
+        problems += quiz_problems(
+            (f"{label} check {i}", q.get("question"), q.get("options"))
+            for i, q in enumerate(pattern.get("checks") or [])
+        )
+        for r in pattern.get("requires") or []:
+            if r not in ids:
+                problems.append(f"{label}: requires unknown entry {r}")
+        for c in pattern.get("confused_with") or []:
+            if c.get("id") not in ids:
+                problems.append(f'{label}: confused_with unknown entry {c.get("id")}')
+    return problems
+
+
 def run(root=ROOT, deny=None):
     root = Path(root)
     docs, data = root / "docs", root / "data" / "aag"
@@ -247,6 +324,7 @@ def run(root=ROOT, deny=None):
         ("references and path membership", lambda: check_references(data)),
         ("in-page anchors and u-<id>, c-<id> containers", lambda: check_anchors(docs, data, configs)),
         ("no external resource loads", lambda: check_no_external_loads(docs)),
+        ("native patterns complete", lambda: check_patterns(root)),
     ]
     if configs:
         checks[1:1] = [

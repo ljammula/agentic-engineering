@@ -15,7 +15,8 @@ Open `docs/index.html` directly (works from `file://`) or serve `docs/` with Git
 ```text
 make sync   # patterns: `make -C $(AAG) learn-export OUT=data/aag VIDEO=$(VIDEO)`
             # concepts: `$(CONFIGS)/learn/export.py --out data/configs --deny $(DENY) --commit <HEAD>`; then build
-make build  # rebuild docs/ from data/aag, data/configs and src/
+make build  # rebuild docs/ from data/aag, data/configs, patterns/ and src/
+make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
 ```
 
 | Variable | Default |
@@ -33,6 +34,8 @@ make build  # rebuild docs/ from data/aag, data/configs and src/
 |------|------|
 | `data/aag/` | `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export |
 | `data/configs/` | `bundle.json` (reviewed concepts), `manifest.json` (commit, sha256, concept count) from agent-configs |
+| `patterns/<id>/` | native pattern, owned here: `pattern.json` (concept, references, checks, reviewed), `example.py` (stdlib only, takes `complete(system, prompt)`), `test_example.py`; a native pattern replaces the AAG unit of the same id and that unit becomes its evidence |
+| `catalogue.py` | `load_entries` normalises native patterns and AAG units into one Entry shape (`evidence` is `None` for a native pattern with no AAG run); `load_practices` reads `data/configs/` |
 | `src/page.html` | page template; build fills the hero, ledger, cards, unit containers, Recorded runs band, Building with agents band (only with concepts) and data |
 | `src/app.js` | DOM rendering and events, including the without/with run traces per pattern and the inline questions under each concept |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
@@ -40,7 +43,7 @@ make build  # rebuild docs/ from data/aag, data/configs and src/
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
 | `build.py` | writes `docs/`; `--check` exits 1 naming stale files |
 | `verify.py` | data and site checks |
-| `tests/`, `src/*.test.js` | unittest for build and verify; `node --test src/*.test.js` for quiz logic |
+| `tests/`, `src/*.test.js` | unittest for build, catalogue and verify (pattern tests run with `python3 -m unittest discover -s patterns -t .`); `node --test src/*.test.js` for quiz logic |
 | `docs/` | generated site (committed), including `video/aag-demo.mp4` and `video/captions.vtt` |
 
 Build turns `src/quiz.js` and `src/review.js` into classic scripts exposing `window.Quiz` and `window.Review`, because browsers
@@ -61,7 +64,10 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                    4 references and path membership   5 in-page anchors, u-<id> and c-<id> containers
                    6 no external resource loads       7 leak check against $DENY over docs/, data/aag and
                                                         data/configs (skipped if absent; mp4 not read)
-unittest + node    build, verify and quiz logic
+                   native patterns complete: every patterns/*/pattern.json has all fields, id equal to its
+                   folder, >=1 reference (title, https url, kind paper|vendor|post, int year), an existing
+                   example file, `reviewed`, valid checks and requires/confused_with ids that exist
+unittest + node    build, catalogue, verify, pattern examples and quiz logic
 ```
 
 The leak check reads the deny list named by `DENY` (default

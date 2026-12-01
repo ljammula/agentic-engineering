@@ -1,3 +1,4 @@
+import shutil
 import sys
 import tempfile
 import unittest
@@ -46,6 +47,17 @@ class BuildTest(unittest.TestCase):
         for unit in ("one", "two"):
             self.assertIn(f'id="u-{unit}"', page)
             self.assertIn(f'href="#u-{unit}"', page)
+
+    def test_native_pattern_ships_example_and_references_in_page_data(self):
+        shutil.copytree(
+            Path(__file__).resolve().parent / "fixtures" / "patterns" / "one", self.root / "patterns" / "one"
+        )
+        build.write(self.root)
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertIn('print(\\"example of one\\")', page)
+        self.assertIn('"references":[{"title":"Ref One","url":"https://example.org/one"', page)
+        self.assertIn("Native problem of one.", page)
+        self.assertIn('<span class="badge state-measured">measured</span>', page)
 
     def test_verdict_label_and_data_script(self):
         page = (self.root / "docs" / "index.html").read_text()
