@@ -9,7 +9,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_DENY = "../agent-approval-gate-notes/leak-words.txt"
+DEFAULT_DENY = os.path.expanduser("~/.config/agentic-engineering/leak-words.txt")
+SKIPPED_PARTS = {".git", "__pycache__", "node_modules"}  # not published, or compiled from scanned files
 LOADING_TAGS = {"script": "src", "img": "src", "iframe": "src", "source": "src",
                 "audio": "src", "video": "src", "track": "src", "link": "href"}
 EXTRA_LOADS = {("video", "poster")}
@@ -88,11 +89,8 @@ def concept_questions(concepts):
             yield f'cfg {c["id"]} check {i}', q.get("question"), q.get("options")
 
 
-def check_quiz_schema(data_dir, configs=None):
+def quiz_problems(questions):
     problems = []
-    questions = list(all_questions(load_bundle(data_dir)))
-    if configs:
-        questions += list(concept_questions(load_bundle(configs)["concepts"]))
     for label, text, options in questions:
         if not (text or "").strip():
             problems.append(f"{label}: empty question")
@@ -108,6 +106,13 @@ def check_quiz_schema(data_dir, configs=None):
             if not (o.get("text") or "").strip():
                 problems.append(f"{label}: option {j} has no text")
     return problems
+
+
+def check_quiz_schema(data_dir, configs=None):
+    questions = list(all_questions(load_bundle(data_dir)))
+    if configs:
+        questions += list(concept_questions(load_bundle(configs)["concepts"]))
+    return quiz_problems(questions)
 
 
 def check_references(data_dir):
@@ -214,29 +219,129 @@ def check_no_external_loads(docs_dir):
     return problems
 
 
+def deny_words(deny_path):
+    """(line number, lowercased word) for each non-blank, non-comment line of the deny list."""
+    lines = [ln.strip() for ln in Path(deny_path).read_text(encoding="utf-8").splitlines()]
+    return [(i, w.lower()) for i, w in enumerate(lines, 1) if w and not w.startswith("#")]
+
+
+def tree_files(folder, skip=None):
+    """Every file under folder except .git, caches and the `skip` file."""
+    skip = Path(skip).resolve() if skip else None
+    for f in sorted(Path(folder).rglob("*")):
+        if f.is_file() and not SKIPPED_PARTS.intersection(f.relative_to(folder).parts) and f.resolve() != skip:
+            yield f
+
+
 def check_leaks(docs_dir, data_dir, deny_path, extra_dirs=()):
+    words = deny_words(deny_path)
+    return [p for folder in (docs_dir, data_dir, *extra_dirs) for f in tree_files(folder) for p in scan_file(f, words)]
+
+
+def check_tree_leaks(root, deny_path):
+    """The whole tree, not only the generated site: every file in this repo is public. The deny list is
+    skipped when it sits inside the tree (tests); a real one lives outside the repo."""
+    words = deny_words(deny_path)
+    return [p for f in tree_files(root, skip=deny_path) for p in scan_file(f, words)]
+
+
+def scan_file(f, words):
+    if f.suffix.lower() == ".mp4":
+        return []  # binary video: its captions file is scanned instead
+    try:
+        text = f.read_text(encoding="utf-8").lower()
+    except UnicodeDecodeError:
+        return [f"{f} is binary, not scanned"]
+    return [f"{f} matches deny-list line {line_no}" for line_no, w in words if w in text]
+
+
+PATTERN_FIELDS = (
+    "id", "title", "canonical", "summary", "problem", "flow", "use_when", "not_for", "cost",
+    "path", "example", "references", "checks",
+)
+REFERENCE_KINDS = {"paper", "vendor", "post"}
+
+
+def pattern_files(root):
+    return sorted((Path(root) / "patterns").glob("*/pattern.json"))
+
+
+def check_reference(label, ref):
     problems = []
-    words = [ln.strip() for ln in Path(deny_path).read_text(encoding="utf-8").splitlines()]
-    words = [(i, w.lower()) for i, w in enumerate(words, 1) if w and not w.startswith("#")]
-    for folder in (docs_dir, data_dir, *extra_dirs):
-        for f in sorted(Path(folder).rglob("*")):
-            if not f.is_file():
-                continue
-            if f.suffix.lower() == ".mp4":
-                continue  # binary video: its captions file is scanned instead
-            try:
-                text = f.read_text(encoding="utf-8").lower()
-            except UnicodeDecodeError:
-                problems.append(f"{f} is binary, not scanned")
-                continue
-            for line_no, w in words:
-                if w in text:
-                    problems.append(f"{f} matches deny-list line {line_no}")
+    if not (ref.get("title") or "").strip():
+        problems.append(f"{label}: reference without a title")
+    if not (ref.get("url") or "").startswith("https://"):
+        problems.append(f"{label}: reference url must start with https://")
+    if ref.get("kind") not in REFERENCE_KINDS:
+        problems.append(f"{label}: reference kind must be one of {sorted(REFERENCE_KINDS)}")
+    if not isinstance(ref.get("year"), int) or isinstance(ref.get("year"), bool):
+        problems.append(f"{label}: reference year must be an integer")
     return problems
 
 
-def run(root=ROOT, deny=None):
+def check_pattern_fields(path, pattern):
+    label = f"pattern {path.parent.name}"
+    problems = [f"{label}: empty {k}" for k in PATTERN_FIELDS if not pattern.get(k)]
+    if pattern.get("id") != path.parent.name:
+        problems.append(f'{label}: id {pattern.get("id")} does not match its folder')
+    if not isinstance(pattern.get("requires_tools"), bool):
+        problems.append(f"{label}: requires_tools must be true or false")
+    reviewed = pattern.get("reviewed")
+    if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
+        problems.append(f"{label}: not reviewed (needs reviewed.by and reviewed.date)")
+    example = pattern.get("example") or {}
+    if not example.get("run"):
+        problems.append(f"{label}: example has no run command")
+    if not (example.get("file") and (path.parent / example["file"]).is_file()
+            and (path.parent / example["file"]).resolve().parent == path.parent.resolve()):
+        problems.append(f"{label}: example file is missing")
+    for ref in pattern.get("references") or []:
+        problems += check_reference(label, ref)
+    return problems
+
+
+def known_ids(root, data):
+    ids = {p.parent.name for p in pattern_files(root)}
+    if (Path(data) / "bundle.json").is_file():
+        ids |= {u["id"] for u in load_bundle(data)["units"]}
+    return ids
+
+
+def check_patterns(root):
+    """Native patterns are complete, reviewed, sourced and link only to known entries."""
     root = Path(root)
+    ids = known_ids(root, root / "data" / "aag")
+    problems = []
+    for path in pattern_files(root):
+        try:
+            problems += check_one_pattern(path, ids)
+        except (ValueError, AttributeError, TypeError, KeyError) as exc:  # wrong JSON or wrong types
+            problems.append(f"pattern {path.parent.name}: malformed pattern.json ({type(exc).__name__}: {exc})")
+    return problems
+
+
+def check_one_pattern(path, ids):
+    pattern = json.loads(path.read_text(encoding="utf-8"))
+    label = f"pattern {path.parent.name}"
+    problems = check_pattern_fields(path, pattern)
+    problems += quiz_problems(
+        (f"{label} check {i}", q.get("question"), q.get("options"))
+        for i, q in enumerate(pattern.get("checks") or [])
+    )
+    requires = pattern.get("requires") or []
+    if not (isinstance(requires, list) and all(isinstance(r, str) for r in requires)):
+        return problems + [f"{label}: requires must be a list of ids"]
+    problems += [f"{label}: requires unknown entry {r}" for r in requires if r not in ids]
+    for c in pattern.get("confused_with") or []:
+        if c.get("id") not in ids:
+            problems.append(f'{label}: confused_with unknown entry {c.get("id")}')
+    return problems
+
+
+def run(root=ROOT, deny=None, require_deny=None):
+    root = Path(root)
+    if require_deny is None:
+        require_deny = os.environ.get("REQUIRE_DENY") == "1"
     docs, data = root / "docs", root / "data" / "aag"
     deny = deny if deny is not None else os.environ.get("DENY", DEFAULT_DENY)
     configs = configs_dir(root)
@@ -247,6 +352,7 @@ def run(root=ROOT, deny=None):
         ("references and path membership", lambda: check_references(data)),
         ("in-page anchors and u-<id>, c-<id> containers", lambda: check_anchors(docs, data, configs)),
         ("no external resource loads", lambda: check_no_external_loads(docs)),
+        ("native patterns complete", lambda: check_patterns(root)),
     ]
     if configs:
         checks[1:1] = [
@@ -260,15 +366,27 @@ def run(root=ROOT, deny=None):
         for p in problems:
             print("     " + p)
         failed += bool(problems)
-    if Path(deny).is_file():
-        problems = check_leaks(docs, data, deny, [configs] if configs else [])
-        print(("FAIL " if problems else "ok   ") + "leak check against the deny list")
-        for p in problems:
-            print("     " + p)
-        failed += bool(problems)
-    else:
-        print("leak check skipped (no deny list)")
+    failed += leak_step(root, deny, require_deny)
     return 1 if failed else 0
+
+
+def deny_words_present(deny):
+    return Path(deny).is_file() and bool(deny_words(deny))
+
+
+def leak_step(root, deny, require_deny):
+    """Run the leak check; 1 when it fails. Without a deny list it is skipped, unless it is required (CI)."""
+    if not deny_words_present(deny):
+        if require_deny:
+            print("FAIL leak check: REQUIRE_DENY=1 but the deny list is missing or empty")
+            return 1
+        print("leak check SKIPPED: no deny list, nothing was scanned for private words")
+        return 0
+    problems = check_tree_leaks(root, deny)
+    print(("FAIL " if problems else "ok   ") + "leak check against the deny list")
+    for p in problems:
+        print("     " + p)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

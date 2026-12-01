@@ -1,3 +1,5 @@
+import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -7,7 +9,80 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import verify  # noqa: E402
-from helpers import add_configs, edit_bundle, edit_configs, make_site  # noqa: E402
+from helpers import REPO, add_configs, edit_bundle, edit_configs, make_site  # noqa: E402
+
+PATTERNS_FIXTURE = REPO / "tests" / "fixtures" / "patterns"
+
+
+class CheckPatternsTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        shutil.copytree(PATTERNS_FIXTURE / "solo", self.root / "patterns" / "solo")
+        self.path = self.root / "patterns" / "solo" / "pattern.json"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def edit(self, mutate):
+        pattern = json.loads(self.path.read_text())
+        mutate(pattern)
+        self.path.write_text(json.dumps(pattern))
+
+    def test_complete_pattern_passes(self):
+        self.assertEqual(verify.check_patterns(self.root), [])
+
+    def test_pattern_without_references_fails(self):
+        self.edit(lambda p: p.update(references=[]))
+        self.assertEqual(verify.check_patterns(self.root), ["pattern solo: empty references"])
+
+    def test_reference_without_url_fails(self):
+        self.edit(lambda p: p["references"][0].pop("url"))
+        self.assertEqual(
+            verify.check_patterns(self.root), ["pattern solo: reference url must start with https://"]
+        )
+
+    def test_non_https_reference_fails(self):
+        self.edit(lambda p: p["references"][0].update(url="http://example.org/one"))
+        self.assertEqual(
+            verify.check_patterns(self.root), ["pattern solo: reference url must start with https://"]
+        )
+
+    def test_malformed_pattern_is_a_problem_not_a_crash(self):
+        bad = [
+            lambda p: p.update(references=["a"]),
+            lambda p: p.update(example="a"),
+            lambda p: p["references"][0].update(url=5),
+            lambda p: p.update(requires=[{}]),
+        ]
+        for mutate in bad:
+            shutil.copy(PATTERNS_FIXTURE / "solo" / "pattern.json", self.path)
+            self.edit(mutate)
+            problems = verify.check_patterns(self.root)
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn("pattern solo: ", problems[0])
+        self.path.write_text("[not json")
+        self.assertIn("malformed pattern.json", verify.check_patterns(self.root)[0])
+
+    def test_example_file_outside_the_pattern_folder_fails(self):
+        (self.root / "patterns" / "elsewhere.py").write_text("x = 1\n")
+        self.edit(lambda p: p["example"].update(file="../elsewhere.py"))
+        self.assertEqual(verify.check_patterns(self.root), ["pattern solo: example file is missing"])
+
+    def test_unknown_confused_with_and_unreviewed_fail(self):
+        def plant(p):
+            p["confused_with"] = [{"id": "ghost", "difference": "x"}]
+            p.pop("reviewed")
+        self.edit(plant)
+        self.assertEqual(
+            verify.check_patterns(self.root),
+            ["pattern solo: not reviewed (needs reviewed.by and reviewed.date)",
+             "pattern solo: confused_with unknown entry ghost"],
+        )
+
+    def test_missing_example_file_fails(self):
+        (self.path.parent / "example.py").unlink()
+        self.assertEqual(verify.check_patterns(self.root), ["pattern solo: example file is missing"])
 
 
 class VerifyTest(unittest.TestCase):
@@ -25,7 +100,7 @@ class VerifyTest(unittest.TestCase):
 
     def test_good_fixture_passes_every_check(self):
         self.built()
-        self.assertEqual(verify.run(self.root, deny=str(self.root / "none.txt")), 0)
+        self.assertEqual(verify.run(self.root, deny=str(self.root / "none.txt"), require_deny=False), 0)
 
     def test_hash_mismatch(self):
         edit_bundle(self.root, lambda b: b.update(source="changed"), rehash=False)
@@ -115,7 +190,37 @@ class VerifyTest(unittest.TestCase):
 
     def test_leak_check_skipped_without_deny_list(self):
         self.built()
-        self.assertEqual(verify.run(self.root, deny=str(self.root / "absent.txt")), 0)
+        self.assertEqual(verify.run(self.root, deny=str(self.root / "absent.txt"), require_deny=False), 0)
+
+    def test_leak_check_fails_closed_when_required(self):
+        self.built()
+        empty = self.root / "empty.txt"
+        empty.write_text("# only a comment\n\n")
+        for deny in (self.root / "absent.txt", empty):
+            with self.subTest(deny=deny.name):
+                self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 1)
+        good = self.root / "deny.txt"
+        good.write_text("zzz-never-present\n")
+        self.assertEqual(verify.run(self.root, deny=str(good), require_deny=True), 0)
+
+    def test_leak_check_scans_the_whole_tree_but_git_and_caches(self):
+        self.built()
+        (self.root / "patterns" / "p" / "__pycache__").mkdir(parents=True)
+        (self.root / "patterns" / "p" / "__pycache__" / "x.pyc").write_bytes(b"\xff\xfe\x00")
+        (self.root / "harness").mkdir()
+        (self.root / "harness" / "model.py").write_text("# mentions sentinelword here\n")
+        deny = self.root / "deny.txt"
+        deny.write_text("sentinelword\n")
+        out = verify.run(self.root, deny=str(deny), require_deny=True)
+        self.assertEqual(out, 1)
+        (self.root / "harness" / "model.py").write_text("# clean\n")
+        self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 0)
+        (self.root / "README.md").write_text("root file naming sentinelword\n")
+        self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 1)
+        (self.root / "README.md").write_text("clean\n")
+        (self.root / ".git").mkdir()
+        (self.root / ".git" / "HEAD").write_text("sentinelword\n")
+        self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 0)
 
     def edit_manifest(self, mutate):
         import json
@@ -192,7 +297,7 @@ class ConfigsVerifyTest(unittest.TestCase):
 
     def run_verify(self):
         build.write(self.root)
-        return verify.run(self.root, deny=self.deny_path)
+        return verify.run(self.root, deny=self.deny_path, require_deny=False)
 
     def test_good_configs_pass_every_check(self):
         self.assertEqual(self.run_verify(), 0)

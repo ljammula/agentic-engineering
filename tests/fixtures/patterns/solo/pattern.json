@@ -1,0 +1,53 @@
+{
+ "id": "solo",
+ "title": "Solo native",
+ "aliases": [
+  "native alias"
+ ],
+ "canonical": "Solo native canonical",
+ "summary": "Native summary of solo.",
+ "problem": "Native problem of solo.",
+ "flow": [
+  "native --> flow"
+ ],
+ "use_when": "when native",
+ "not_for": "nothing native",
+ "cost": "native cost",
+ "confused_with": [],
+ "requires": [],
+ "requires_tools": false,
+ "path": "alpha",
+ "example": {
+  "file": "example.py",
+  "run": "python3 patterns/solo/example.py"
+ },
+ "references": [
+  {
+   "title": "Ref One",
+   "url": "https://example.org/one",
+   "kind": "post",
+   "year": 2024
+  }
+ ],
+ "checks": [
+  {
+   "question": "Which is native?",
+   "options": [
+    {
+     "text": "yes",
+     "correct": true,
+     "why": "it is"
+    },
+    {
+     "text": "no",
+     "correct": false,
+     "why": "it is not"
+    }
+   ]
+  }
+ ],
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}
