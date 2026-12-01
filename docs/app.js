@@ -131,6 +131,34 @@
     return h("div", {}, para(pitch.prompt), btn, rubric);
   }
 
+  // ---- run traces: what a run did without and with the pattern ------------------
+  function traceStep(step) {
+    var li = h("li", { class: "trace-step" },
+      h("span", { class: "actor actor-" + step.actor, text: step.actor }), " ",
+      h("code", { class: "step-name", text: step.name }));
+    if (step.input) li.appendChild(h("p", { class: "io" }, h("span", { class: "io-label", text: "in " }), step.input));
+    if (step.output) li.appendChild(h("p", { class: "io" }, h("span", { class: "io-label", text: "out " }), step.output));
+    if (step.note) li.appendChild(h("p", { class: "muted step-note", text: step.note }));
+    return li;
+  }
+
+  function traceColumn(title, trace) {
+    var label = data.trace_sources[trace.source] || trace.source;
+    return h("div", { class: "trace " + trace.source + (trace.source === "illustrative" ? " illustrative" : "") },
+      h("h5", { text: title }),
+      h("p", { class: "chip source-chip", text: label }),
+      h("ol", { class: "trace-steps" }, trace.steps.map(traceStep)),
+      h("p", { class: "outcome" }, h("b", { text: "Outcome: " }), trace.outcome));
+  }
+
+  function tracesBlock(traces) {
+    var summary = h("summary", { text: "Show what a run did, without and with the pattern" });
+    var cols = h("div", { class: "trace-cols" },
+      traceColumn("Without the pattern", traces.without),
+      traceColumn("With the pattern", traces.with));
+    return h("details", { class: "traces" }, summary, cols);
+  }
+
   function renderUnit(u) {
     var root = document.getElementById("u-" + u.id);
     var badges = h("p", { class: "badges" }, h("span", { class: "badge state-" + u.state, text: STATE_LABEL[u.state] }));
@@ -156,6 +184,11 @@
       root.appendChild(section("Easily confused with", conf));
     }
     if (u.result) root.appendChild(section("Measured result", resultTable(u.result)));
+    if (u.traces) {
+      var runs = section("Runs and traces", tracesBlock(u.traces));
+      runs.classList.add("traces-block");
+      root.appendChild(runs);
+    }
     if (u.state !== "concept" && u.code_label) {
       var codeHref = data.repo + "/blob/" + data.commit + "/" + u.code_label;
       root.appendChild(section("Where it lives in the source repo", h("p", {}, h("a", { href: codeHref, rel: "noopener" }, h("code", { text: u.code_label })))));

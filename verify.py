@@ -11,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DENY = "../agent-approval-gate-notes/leak-words.txt"
 LOADING_TAGS = {"script": "src", "img": "src", "iframe": "src", "source": "src",
-                "audio": "src", "video": "src", "link": "href"}
+                "audio": "src", "video": "src", "track": "src", "link": "href"}
+EXTRA_LOADS = {("video", "poster")}
 
 
 def load_bundle(data_dir):
@@ -39,6 +40,37 @@ def check_manifest(data_dir):
         problems.append("manifest bundle_sha256 does not match bundle.json bytes")
     if manifest.get("units") != len(bundle["units"]):
         problems.append(f'manifest units {manifest.get("units")} != {len(bundle["units"])} units in bundle')
+    problems += check_video(base, manifest)
+    return problems
+
+
+def check_video(base, manifest):
+    video = manifest.get("video")
+    if not video:
+        return ["data has a video/ folder but the manifest has no video key"] if (base / "video").exists() else []
+    problems = []
+    for key, sha_key in (("file", "sha256"), ("captions", "captions_sha256")):
+        path = base / video[key]
+        if not path.is_file():
+            problems.append(f"manifest {key} {video[key]} is missing")
+            continue
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != video.get(sha_key):
+            problems.append(f"manifest {sha_key} does not match {video[key]}")
+        if key == "file" and len(raw) != video.get("bytes"):
+            problems.append(f"manifest bytes does not match {video[key]}")
+    return problems
+
+
+def check_trace_sources(data_dir):
+    """Every trace source used by a unit is a labelled source in the bundle."""
+    bundle = load_bundle(data_dir)
+    known = set(bundle.get("trace_sources", {}))
+    problems = []
+    for u in bundle["units"]:
+        for side, trace in (u.get("traces") or {}).items():
+            if trace["source"] not in known:
+                problems.append(f'{u["id"]} {side}: unknown trace source {trace["source"]}')
     return problems
 
 
@@ -101,6 +133,8 @@ class _Collect(HTMLParser):
         key = LOADING_TAGS.get(tag)
         if key and a.get(key):
             self.loads.append((tag, a[key]))
+        if (tag, "poster") in EXTRA_LOADS and a.get("poster"):
+            self.loads.append((tag, a["poster"]))
 
 
 def parse_page(docs_dir):
@@ -148,7 +182,13 @@ def check_leaks(docs_dir, data_dir, deny_path):
         for f in sorted(Path(folder).rglob("*")):
             if not f.is_file():
                 continue
-            text = f.read_text(encoding="utf-8", errors="ignore").lower()
+            if f.suffix.lower() == ".mp4":
+                continue  # binary video: its captions file is scanned instead
+            try:
+                text = f.read_text(encoding="utf-8").lower()
+            except UnicodeDecodeError:
+                problems.append(f"{f} is binary, not scanned")
+                continue
             for line_no, w in words:
                 if w in text:
                     problems.append(f"{f} matches deny-list line {line_no}")
@@ -161,6 +201,7 @@ def run(root=ROOT, deny=None):
     deny = deny if deny is not None else os.environ.get("DENY", DEFAULT_DENY)
     checks = [
         ("manifest hash and unit count", lambda: check_manifest(data)),
+        ("trace sources labelled", lambda: check_trace_sources(data)),
         ("quiz schema for every check and scenario", lambda: check_quiz_schema(data)),
         ("references and path membership", lambda: check_references(data)),
         ("in-page anchors and u-<id> containers", lambda: check_anchors(docs, data)),

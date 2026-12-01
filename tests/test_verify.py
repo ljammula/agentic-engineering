@@ -117,6 +117,66 @@ class VerifyTest(unittest.TestCase):
         self.built()
         self.assertEqual(verify.run(self.root, deny=str(self.root / "absent.txt")), 0)
 
+    def edit_manifest(self, mutate):
+        import json
+        path = self.data / "manifest.json"
+        manifest = json.loads(path.read_text())
+        mutate(manifest)
+        path.write_text(json.dumps(manifest))
+
+    def test_video_hash_mismatch(self):
+        (self.data / "video/aag-demo.mp4").write_bytes(b"changed")
+        problems = verify.check_manifest(self.data)
+        self.assertEqual(len(problems), 2)
+        self.assertIn("sha256", problems[0])
+        self.assertIn("bytes", problems[1])
+
+    def test_captions_hash_mismatch(self):
+        (self.data / "video/captions.vtt").write_text("WEBVTT\nother")
+        self.assertEqual(len(verify.check_manifest(self.data)), 1)
+        self.assertIn("captions_sha256", verify.check_manifest(self.data)[0])
+
+    def test_stray_video_folder_without_manifest_key(self):
+        self.edit_manifest(lambda m: m.pop("video"))
+        self.assertEqual(
+            verify.check_manifest(self.data),
+            ["data has a video/ folder but the manifest has no video key"],
+        )
+
+    def test_unknown_trace_source(self):
+        edit_bundle(self.root, lambda b: b["units"][0]["traces"]["with"].update(source="invented"))
+        self.assertEqual(verify.check_trace_sources(self.data), ["one with: unknown trace source invented"])
+
+    def test_known_trace_sources_pass(self):
+        self.assertEqual(verify.check_trace_sources(self.data), [])
+
+    def test_track_and_poster_urls_are_checked_for_external_loads(self):
+        self.built()
+        index = self.docs / "index.html"
+        index.write_text(index.read_text().replace('src="video/captions.vtt"', 'src="https://example.com/c.vtt"')
+                         .replace("<video ", '<video poster="https://example.com/p.png" '))
+        self.assertEqual(
+            sorted(verify.check_no_external_loads(self.docs)),
+            ["<track> loads https://example.com/c.vtt", "<video> loads https://example.com/p.png"],
+        )
+
+    def test_leak_check_skips_the_mp4_but_scans_the_vtt(self):
+        self.built()
+        deny = self.root / "deny.txt"
+        deny.write_text("FAKEVIDEO\n")
+        self.assertEqual(verify.check_leaks(self.docs, self.data, deny), [])
+        deny.write_text("caption one\n")
+        problems = verify.check_leaks(self.docs, self.data, deny)
+        self.assertTrue(problems)
+        self.assertTrue(all(p.endswith("captions.vtt matches deny-list line 1") for p in problems))
+
+    def test_leak_check_reports_unreadable_non_mp4_binary(self):
+        self.built()
+        (self.docs / "blob.bin").write_bytes(b"\xff\xfe\x00\x80")
+        deny = self.root / "deny.txt"
+        deny.write_text("zzz\n")
+        self.assertEqual(verify.check_leaks(self.docs, self.data, deny), [f"{self.docs / 'blob.bin'} is binary, not scanned"])
+
 
 if __name__ == "__main__":
     unittest.main()

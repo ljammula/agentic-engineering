@@ -2,6 +2,14 @@
  "schema": 1,
  "source": "fixture",
  "commit": "abcdef0123456789",
- "bundle_sha256": "8f9fe0de65c63d98045a96eafc82a3d190f701e0a691e42fabc1a9bfaad72548",
- "units": 2
+ "bundle_sha256": "8bf09c0cd99ba4a2b1d8a686ee9c3e72fbd7e4b5b9ff0ce8055c63a8ab534e90",
+ "units": 2,
+ "video": {
+  "file": "video/aag-demo.mp4",
+  "sha256": "d3493f56a4ca12e6c295aca5f90ebb2bf0f4cf7f3f375fb23e18141362d031b0",
+  "bytes": 24,
+  "captions": "video/captions.vtt",
+  "captions_sha256": "05a3e62047238cd223ec035a0a5f1030150316fb8d1ecbaa43be4b02fc2be601",
+  "seconds": 181
+ }
 }
