@@ -1,5 +1,557 @@
 {
   "schema": 1,
   "source": "agent-configs",
-  "concepts": []
+  "concepts": [
+    {
+      "id": "agent-brief",
+      "title": "Brief a subagent like a peer",
+      "skill": "claude/skills/agent-brief/SKILL.md",
+      "problem": "A subagent knows only what the brief tells it, so a vague brief produces work that misses the design, and a trusted 'tests pass' report can hide work that never happened.",
+      "practice": [
+        "State the goal and an observable done criterion (a command that exits 0, a file that contains X).",
+        "Describe the decided design: files to touch, interfaces, and what is out of scope.",
+        "Give exact build and test commands, and end with the literal verify command.",
+        "Name any single-instance resource the agent will hit and say whether it may use it now.",
+        "Ask for a terse report: commit SHA, files changed, test result lines, deviations.",
+        "Treat the report as a claim and check the diff before accepting the work."
+      ],
+      "evidence": "On 2026-09-11 five agents each stalled 15 to 25 minutes waiting on background test monitors. In a later ten-PR run, about half of agent spend went to fix rounds caused by briefs that described the design imprecisely.",
+      "checks": [
+        {
+          "question": "A delegated agent reports that all tests pass and the task is finished. What do you check first?",
+          "options": [
+            {
+              "text": "That the files the brief named actually changed and contain the new code.",
+              "correct": true,
+              "why": "A stalled agent can leave only scaffolding while the pre-existing tests still pass, so 'tests pass' alone proves nothing about the new work."
+            },
+            {
+              "text": "That the agent's report is well written and detailed.",
+              "correct": false,
+              "why": "A fluent report is still the agent's claim; it says nothing about whether the work exists."
+            },
+            {
+              "text": "That the test count went up compared with the last run.",
+              "correct": false,
+              "why": "A higher count can come from unrelated tests; you must confirm the named code and scope instead."
+            },
+            {
+              "text": "Nothing yet; ask the agent to run the tests a second time.",
+              "correct": false,
+              "why": "A rerun by the same agent repeats the same claim and does not inspect the diff."
+            }
+          ]
+        },
+        {
+          "question": "Your fix rounds keep coming back because the agent builds the wrong thing. Where is the most likely cause?",
+          "options": [
+            {
+              "text": "The agent's model tier is too low for any task.",
+              "correct": false,
+              "why": "Tier matters, but the guidance traces most fix rounds to the brief, not the tier."
+            },
+            {
+              "text": "The brief described the design imprecisely, and the design was never checked first.",
+              "correct": true,
+              "why": "Most fix rounds come from imprecise design in the brief; a read-only design pass before writing it catches plan errors cheaply."
+            },
+            {
+              "text": "The agent ran too few tests before committing.",
+              "correct": false,
+              "why": "More tests do not help when the agent was aimed at the wrong design."
+            },
+            {
+              "text": "The report format was too short.",
+              "correct": false,
+              "why": "A short report is intentional because it lands in the orchestrator's context; it is not the cause of rework."
+            }
+          ]
+        },
+        {
+          "question": "You are writing a review brief for a second agent. What should it leave out?",
+          "options": [
+            {
+              "text": "The contract the artifact must meet.",
+              "correct": false,
+              "why": "The contract (spec, invariants, sources) is exactly what a reviewer needs."
+            },
+            {
+              "text": "The checks the reviewer should make.",
+              "correct": false,
+              "why": "Listing the checks keeps the review focused and is part of a good review brief."
+            },
+            {
+              "text": "The author's conclusion that the change is correct.",
+              "correct": true,
+              "why": "A reviewer handed the claim tends to confirm it, so give the artifact and the contract, not the author's reasoning."
+            }
+          ]
+        }
+      ],
+      "reviewed": {
+        "by": "ljammula",
+        "date": "2026-12-01"
+      }
+    },
+    {
+      "id": "before-done",
+      "title": "Prove it before you say done",
+      "skill": "claude/skills/before-done/SKILL.md",
+      "problem": "An agent says a task is done, the person checks and finds a lint failure, a duplicate button, a missing spec item, or a pull request that was never created.",
+      "practice": [
+        "Run the deterministic checks first: lint, format, and the test suite.",
+        "Compare the change against the written spec instead of recalling it from memory.",
+        "After adding a UI action, scan the same screen for another element that does the same job.",
+        "Ask whether the change could have broken a nearby flow, and run those tests.",
+        "After a git or hosting action, verify the result: show the PR link, the CI conclusion and any open review threads.",
+        "If any check fails, do not say done; fix it or state why it is acceptable."
+      ],
+      "evidence": "The skill exists for a repeating pattern: the agent says done, the person checks by hand, and comes back with what was missed. Lint failures were the most common follow-up, and unformatted new test files needed extra fix commits.",
+      "checks": [
+        {
+          "question": "You made a one-line change and the test suite passes. What else runs before you say done?",
+          "options": [
+            {
+              "text": "Lint and format, the same as for any change.",
+              "correct": true,
+              "why": "Lint failures were the most common follow-up, and a small change is not a reason to skip the deterministic checks."
+            },
+            {
+              "text": "Nothing; a passing suite covers a one-line change.",
+              "correct": false,
+              "why": "Tests and lint check different things; passing one says nothing about the other."
+            },
+            {
+              "text": "Only a manual look at the changed line.",
+              "correct": false,
+              "why": "Reading the line is not a check; the deterministic tools catch what the eye skips."
+            },
+            {
+              "text": "A full review round from a second agent.",
+              "correct": false,
+              "why": "Review is useful, but it does not replace running lint and format, which take seconds."
+            }
+          ]
+        },
+        {
+          "question": "You pushed a branch and want to report that CI passes. What should the report be based on?",
+          "options": [
+            {
+              "text": "What CI should show, given the tests passed locally.",
+              "correct": false,
+              "why": "Describing what CI should show is a guess; report what it actually printed."
+            },
+            {
+              "text": "The conclusion of the latest run, watched to completion, per job.",
+              "correct": true,
+              "why": "A listing can show 'no checks' while a run is in flight, so wait for the run's real conclusion."
+            },
+            {
+              "text": "The PR page loading without errors.",
+              "correct": false,
+              "why": "A loading page says nothing about check results."
+            },
+            {
+              "text": "The absence of failure emails.",
+              "correct": false,
+              "why": "Silence is not evidence; a run may still be in flight."
+            }
+          ]
+        },
+        {
+          "question": "You added a new 'copy invite link' button to a screen. What extra check applies?",
+          "options": [
+            {
+              "text": "Confirm the button label is translated.",
+              "correct": false,
+              "why": "Translation is a real check, but it would not notice that the screen already offers the same action."
+            },
+            {
+              "text": "Check the button colour matches the theme.",
+              "correct": false,
+              "why": "Matching the theme is cosmetic and does not notice a feature that is already on the screen."
+            },
+            {
+              "text": "Scan the screen for another element that already does the same thing.",
+              "correct": true,
+              "why": "Duplicate invite paths and copy-link buttons on one page were repeatedly caught by the user after the fact."
+            }
+          ]
+        }
+      ],
+      "reviewed": {
+        "by": "ljammula",
+        "date": "2026-12-01"
+      }
+    },
+    {
+      "id": "karpathy-guidelines",
+      "title": "Think small and verify",
+      "skill": "claude/skills/karpathy-guidelines/SKILL.md",
+      "problem": "Coding assistants tend to assume silently, write more code than needed, edit things nobody asked about, and start without a way to tell when they are finished.",
+      "practice": [
+        "State assumptions, and if several readings exist, present them instead of picking one silently.",
+        "Write the minimum code that solves the problem; add nothing speculative.",
+        "Touch only what you must, and match the existing style.",
+        "Mention unrelated dead code you notice without deleting it.",
+        "Remove only the orphans your own change created.",
+        "Turn each task into a verifiable goal, such as a test that reproduces the bug, and loop until it passes."
+      ],
+      "evidence": "The guidelines are working when diffs contain fewer unnecessary changes, there are fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.",
+      "checks": [
+        {
+          "question": "You are asked to fix a bug and notice an unused helper function in a neighbouring file. What do you do?",
+          "options": [
+            {
+              "text": "Delete it, since you are already in the area.",
+              "correct": false,
+              "why": "Pre-existing dead code is not yours to remove unless asked; every changed line should trace to the request."
+            },
+            {
+              "text": "Mention it and leave it alone.",
+              "correct": true,
+              "why": "Unrelated dead code gets a note, not a deletion."
+            },
+            {
+              "text": "Refactor the whole file to be consistent.",
+              "correct": false,
+              "why": "Improving adjacent code is exactly the scope creep the guideline warns against."
+            },
+            {
+              "text": "Rename the helper so it is clearer.",
+              "correct": false,
+              "why": "That is another unrequested change."
+            }
+          ]
+        },
+        {
+          "question": "A request could mean two different things. What is the right move?",
+          "options": [
+            {
+              "text": "Pick the more likely reading and proceed silently.",
+              "correct": false,
+              "why": "Silent choice hides the tradeoff; present the interpretations."
+            },
+            {
+              "text": "Build both and let the person choose.",
+              "correct": false,
+              "why": "That adds code beyond what was asked."
+            },
+            {
+              "text": "Name the interpretations and ask before implementing.",
+              "correct": true,
+              "why": "Surfacing the ambiguity first prevents rewrites after a wrong guess."
+            }
+          ]
+        },
+        {
+          "question": "The task is 'fix the bug'. How do you turn it into a goal you can loop on?",
+          "options": [
+            {
+              "text": "Make the change and check that it looks right.",
+              "correct": false,
+              "why": "'Looks right' is a weak criterion that needs constant clarification."
+            },
+            {
+              "text": "Write a test that reproduces the bug, then make it pass.",
+              "correct": true,
+              "why": "A reproducing test is a verifiable success criterion you can loop against independently."
+            },
+            {
+              "text": "Ask the person to confirm when they see it.",
+              "correct": false,
+              "why": "That hands verification back instead of defining it."
+            },
+            {
+              "text": "Rewrite the function to be simpler.",
+              "correct": false,
+              "why": "A rewrite does not define success and risks unrelated changes."
+            }
+          ]
+        }
+      ],
+      "reviewed": {
+        "by": "ljammula",
+        "date": "2026-12-01"
+      }
+    },
+    {
+      "id": "live-validation",
+      "title": "Run the real thing",
+      "skill": "claude/skills/live-validation/SKILL.md",
+      "problem": "Unit tests, review and a green verify command prove the logic is right in isolation, not that the system works, so serious bugs only appear on a real run.",
+      "practice": [
+        "Pick a real target: the real binary, network, and a disposable real repo or dataset, not fixtures.",
+        "Probe that each dependency is reachable and ask it what it offers before assuming.",
+        "Script the walk as one command that reports pass or fail per step.",
+        "Start from what a user would type, and copy-paste every command the docs tell them to run.",
+        "Judge the outcome by the artifact the user wants, not by the exit code.",
+        "Assert against an independently known value, never a value the same change just computed."
+      ],
+      "evidence": "Every serious bug in one pipeline, such as a sandbox mount that broke commits and a gate that silently skipped itself, passed unit tests, review and the verify step, and only surfaced on a real run.",
+      "checks": [
+        {
+          "question": "A verify step exits 0 after your change to a deployment flow. What is the right next question?",
+          "options": [
+            {
+              "text": "Is the artifact the user wants present and correct?",
+              "correct": true,
+              "why": "Exit 0 from a step that re-ran pre-existing tests is not success; check the PR, file, row or page itself."
+            },
+            {
+              "text": "Can we ship now, since exit 0 means success?",
+              "correct": false,
+              "why": "An exit code only says the process ended cleanly, not that the outcome is right."
+            },
+            {
+              "text": "Is the log short enough to skim?",
+              "correct": false,
+              "why": "Log length is not evidence of correctness."
+            },
+            {
+              "text": "Did the unit test count go down?",
+              "correct": false,
+              "why": "Test counts do not show whether the real flow produced the right artifact."
+            }
+          ]
+        },
+        {
+          "question": "You wrote a new check and tested it against fixtures you shaped yourself. What is the weakness?",
+          "options": [
+            {
+              "text": "Fixtures run too slowly.",
+              "correct": false,
+              "why": "Speed is not the issue; realism is."
+            },
+            {
+              "text": "Synthetic fixtures are shaped to pass, so run it on a real, messy input too.",
+              "correct": true,
+              "why": "A new heuristic or check should meet at least one real input before you trust it."
+            },
+            {
+              "text": "You need more fixtures of the same kind.",
+              "correct": false,
+              "why": "More of the same shaped input repeats the blind spot."
+            },
+            {
+              "text": "Checks should only be tested in production.",
+              "correct": false,
+              "why": "The guidance asks for a disposable real target, not production."
+            }
+          ]
+        },
+        {
+          "question": "A test asserts that a function returns the value that the same change's code computed a line earlier. What does this prove?",
+          "options": [
+            {
+              "text": "That the function is deterministic.",
+              "correct": false,
+              "why": "It may be, but the assertion compares code with itself."
+            },
+            {
+              "text": "That the change is correct.",
+              "correct": false,
+              "why": "If the computation is wrong, the assertion is wrong in the same way."
+            },
+            {
+              "text": "Nothing about correctness; use a known expected value such as a published vector.",
+              "correct": true,
+              "why": "An assertion on a value the same change computed proves nothing; use an independent oracle."
+            }
+          ]
+        }
+      ],
+      "reviewed": {
+        "by": "ljammula",
+        "date": "2026-12-01"
+      }
+    },
+    {
+      "id": "model-routing",
+      "title": "Match the model to the job",
+      "skill": "claude/skills/model-routing/SKILL.md",
+      "problem": "Sending every job to the strongest model burns a limited subscription early, while sending judgement-heavy work to a cheap one lets mistakes through.",
+      "practice": [
+        "Give routine implementation from a decided brief to a mid-tier model, and mechanical edits to the smallest one.",
+        "Keep design, trust-boundary verdicts, triage of findings and merges with the main session.",
+        "Pick the tool by weekly usage: switch implementation to a different provider when usage passes a set threshold.",
+        "Probe any tool with a known-answer prompt before relying on it, and check both exit status and answer.",
+        "Treat every reviewer finding as a claim to verify against the code.",
+        "Run at most two review rounds, and give reviewers the contract and diff, never your conclusion."
+      ],
+      "evidence": "The routing table exists so the subscription lasts until its weekly reset. A review model's 'no findings' answer counts only after the same prompt has caught a deliberately planted bug.",
+      "checks": [
+        {
+          "question": "A local review model returns 'no issues' for a diff. When can you rely on that?",
+          "options": [
+            {
+              "text": "Always, because a clean result is the default for correct code.",
+              "correct": false,
+              "why": "A quota notice or exhausted reasoning budget looks exactly like 'no issues'."
+            },
+            {
+              "text": "When the diff is small enough to read quickly.",
+              "correct": false,
+              "why": "Size does not show that the reviewer actually worked on this diff."
+            },
+            {
+              "text": "Only after the same prompt has detected a planted bug.",
+              "correct": true,
+              "why": "A planted-bug probe through the same pipeline shows the reviewer can find a problem, so its silence means something."
+            }
+          ]
+        },
+        {
+          "question": "Weekly usage is at 90% and you have a decided brief for a routine implementation task. What does the routing say?",
+          "options": [
+            {
+              "text": "Use a different provider's agent first, and keep the subscription model as the fallback.",
+              "correct": true,
+              "why": "Above the threshold the table sends decided-brief implementation to the other provider first to conserve the subscription."
+            },
+            {
+              "text": "Use the strongest model for everything to avoid retries.",
+              "correct": false,
+              "why": "That spends the scarce resource fastest; routine work from a decided brief does not need it."
+            },
+            {
+              "text": "Stop delegating and do the work in the main session.",
+              "correct": false,
+              "why": "The main session is for design, trust and merges; routine implementation stays delegated."
+            },
+            {
+              "text": "Skip review since budget is tight.",
+              "correct": false,
+              "why": "Review is still done; only the tool that performs it changes."
+            }
+          ]
+        },
+        {
+          "question": "A reviewer reports a finding in your change. How do you treat it?",
+          "options": [
+            {
+              "text": "Apply it, because the reviewer is a separate agent.",
+              "correct": false,
+              "why": "Reviewer findings can be wrong; applying them blindly can introduce bugs."
+            },
+            {
+              "text": "As a claim to verify against the code before acting.",
+              "correct": true,
+              "why": "The rule is to verify every finding, then fix those with a concrete failure scenario."
+            },
+            {
+              "text": "Ignore it unless two reviewers agree.",
+              "correct": false,
+              "why": "Agreement is not required; a single finding with a real failure scenario is worth verifying."
+            },
+            {
+              "text": "Ask the reviewer to review its own finding again.",
+              "correct": false,
+              "why": "That adds a round without checking the code, and rounds are capped at two."
+            }
+          ]
+        }
+      ],
+      "reviewed": {
+        "by": "ljammula",
+        "date": "2026-12-01"
+      }
+    },
+    {
+      "id": "pre-pr-review",
+      "title": "Review before the first push",
+      "skill": "claude/skills/pre-pr-review/SKILL.md",
+      "problem": "Bugs found in post-PR review rounds are gaps in the author's own process, and later rounds often just fix the previous round's fixes.",
+      "practice": [
+        "Size the first review by risk: the strongest reviewer for trust-boundary code, a cheaper one for routine changes.",
+        "Read the touched files as they now stand, not just the diff.",
+        "Re-derive each documented invariant for this edit instead of trusting that it looks like the existing pattern.",
+        "For anything an untrusted party can influence, ask what it controls, and whether the path fails closed.",
+        "Judge the test run by exit status on a full saved output, never a truncated grep.",
+        "Cap review rounds at two and state the cap to the reviewer up front."
+      ],
+      "evidence": "One change drew four post-PR rounds, two of which fixed bugs that the previous round's own fix introduced. Another had five rounds of serious findings in untouched adjacent code, because every local review after the first was delta-only.",
+      "checks": [
+        {
+          "question": "Your tests print many lines containing 'FAIL', so you check the run with a grep piped to head. Why is that risky?",
+          "options": [
+            {
+              "text": "The real failing package line can fall beyond the cut, hidden behind failure-looking noise.",
+              "correct": true,
+              "why": "A truncated grep let a real failure slip past, and the main branch stayed red until a hotfix."
+            },
+            {
+              "text": "Grep is slower than reading the full output.",
+              "correct": false,
+              "why": "Speed is not the problem; the truncation is."
+            },
+            {
+              "text": "The FAIL lines may come from a different test run.",
+              "correct": false,
+              "why": "The lines come from this run; the risk is that the cut hides the line that matters, so judge the run by its exit status."
+            },
+            {
+              "text": "Test output cannot contain the word FAIL.",
+              "correct": false,
+              "why": "It often does, which is exactly why a truncated grep misleads."
+            }
+          ]
+        },
+        {
+          "question": "A reviewer finds a bug in code your diff did not touch, but which your change now calls. What does that say about your process?",
+          "options": [
+            {
+              "text": "The reviewer is out of scope.",
+              "correct": false,
+              "why": "Adjacent code that the change calls into is in scope for the subsystem pass."
+            },
+            {
+              "text": "The diff-only review was the gap; read touched files as they now stand.",
+              "correct": true,
+              "why": "A delta-only review cannot find bugs in adjacent code nobody touched this time."
+            },
+            {
+              "text": "The author should push anyway and fix it later.",
+              "correct": false,
+              "why": "The goal is a correct first push; the rule says push only when the passes are clean."
+            },
+            {
+              "text": "Only a second reviewer can find these.",
+              "correct": false,
+              "why": "A single pass that reads every called and calling function can find them."
+            }
+          ]
+        },
+        {
+          "question": "Round 2 of review found two correctness bugs. What happens next?",
+          "options": [
+            {
+              "text": "Run a third round to be safe.",
+              "correct": false,
+              "why": "Two rounds is the maximum; later findings become follow-up items."
+            },
+            {
+              "text": "Fix them, re-check the fixes, and merge; remaining items become follow-ups.",
+              "correct": true,
+              "why": "Two rounds maximum, then merge; anything later is a follow-up."
+            },
+            {
+              "text": "Close the PR and start over.",
+              "correct": false,
+              "why": "Nothing in the process requires that."
+            },
+            {
+              "text": "Ignore the findings because the cap was reached.",
+              "correct": false,
+              "why": "Correctness bugs with a concrete failure scenario still get fixed; the cap only stops additional rounds."
+            }
+          ]
+        }
+      ],
+      "reviewed": {
+        "by": "ljammula",
+        "date": "2026-12-01"
+      }
+    }
+  ]
 }
