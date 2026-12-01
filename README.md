@@ -10,6 +10,24 @@ unchanged. Concepts are practices, not measured results.
 
 Open `docs/index.html` directly (works from `file://`) or serve `docs/` with GitHub Pages.
 
+## Run an example
+
+Each native pattern has an `example.py` that takes a plain `complete(system, prompt) -> str` function, so it runs
+anywhere. `harness/model.py` (one stdlib file, Python 3.10+) supplies that function; only `AE_MODEL` changes:
+
+| `AE_MODEL` | Model | Also set |
+|------------|-------|----------|
+| `claude-cli[:<model>]` | `claude -p` on your login, no tools, MCP or settings (default `sonnet`) | — |
+| `openai:<model>` | any OpenAI-compatible `/chat/completions` endpoint, hosted or local | `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), `OPENAI_API_KEY` (optional) |
+| `scripted:<answers.json>` | canned answers in order | — |
+
+```text
+AE_MODEL=claude-cli python3 patterns/prompt_chain/example.py
+OPENAI_BASE_URL=http://localhost:8080/v1 AE_MODEL=openai:<model> python3 patterns/prompt_chain/example.py
+```
+
+To use one elsewhere, copy `example.py` and `harness/model.py` into the same folder.
+
 ## Refresh the content
 
 ```text
@@ -35,6 +53,7 @@ make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
 | `data/aag/` | `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export |
 | `data/configs/` | `bundle.json` (reviewed concepts), `manifest.json` (commit, sha256, concept count) from agent-configs |
 | `patterns/<id>/` | native pattern, owned here: `pattern.json` (concept, references, checks, reviewed), `example.py` (stdlib only, takes `complete(system, prompt)`), `test_example.py`; a native pattern replaces the AAG unit of the same id and that unit becomes its evidence |
+| `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `OpenAiCompatible`, `model_from_env` |
 | `catalogue.py` | `load_entries` normalises native patterns and AAG units into one Entry shape (`evidence` is `None` for a native pattern with no AAG run); `load_practices` reads `data/configs/` |
 | `src/page.html` | page template; build fills the hero, ledger, cards, unit containers, Recorded runs band, Building with agents band (only with concepts) and data |
 | `src/app.js` | DOM rendering and events, including the without/with run traces per pattern and the inline questions under each concept |
@@ -62,14 +81,20 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                    practice non-empty, `reviewed` has by and date: an unreviewed concept fails)
                    2 trace sources labelled           3 quiz schema, units, scenarios and concept checks
                    4 references and path membership   5 in-page anchors, u-<id> and c-<id> containers
-                   6 no external resource loads       7 leak check against $DENY over docs/, data/aag and
-                                                        data/configs (skipped if absent; mp4 not read)
+                   6 no external resource loads       7 leak check against $DENY over docs/, data/aag,
+                                                        data/configs, patterns/, harness/, notes/ (mp4 not read)
                    native patterns complete: every patterns/*/pattern.json has all fields, id equal to its
                    folder, >=1 reference (title, https url, kind paper|vendor|post, int year), an existing
                    example file, `reviewed`, valid checks and requires/confused_with ids that exist
-unittest + node    build, catalogue, verify, pattern examples and quiz logic
+unittest + node    build, catalogue, verify, harness, pattern examples and quiz logic
 ```
 
 The leak check reads the deny list named by `DENY` (default
-`../agent-approval-gate-notes/leak-words.txt`) and never stores its words here.
-CI runs the same `make verify` (`.github/workflows/verify.yml`).
+`../agent-approval-gate-notes/leak-words.txt`) and never stores its words here. It also scans `patterns/`,
+`harness/` and `notes/`. Without a deny list it prints `SKIPPED`; with `REQUIRE_DENY=1` a missing or empty list fails.
+CI runs the same `make verify` (`.github/workflows/verify.yml`) with the list from the `LEAK_WORDS` secret and
+`REQUIRE_DENY=1`; only fork pull requests, which get no secrets, skip it with a warning.
+
+## Licence
+
+Apache-2.0 (`LICENSE`). `harness/model.py` is a rewrite of the model port in agent-approval-gate (Apache-2.0).
