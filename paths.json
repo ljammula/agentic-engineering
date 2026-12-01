@@ -57,7 +57,9 @@
     "orchestrator_workers",
     "a2a",
     "learning",
-    "exploration"
+    "exploration",
+    "handoffs",
+    "agents_as_tools"
    ],
    "requires": [
     "foundations"

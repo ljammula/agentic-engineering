@@ -1,0 +1,139 @@
+{
+ "id": "agents_as_tools",
+ "title": "Agents as tools (manager pattern)",
+ "aliases": [
+  "manager pattern",
+  "agent-as-tool"
+ ],
+ "canonical": "Manager pattern (agents as tools)",
+ "summary": "A manager agent calls specialist agents as tools, reads their results and writes the final answer itself, so it never gives up control.",
+ "problem": "A request that needs several specialists cannot be answered by handing the conversation to one of them, and one agent holding every specialist's rules mixes them up.",
+ "flow": [
+  "request --> [1 expose] --> each specialist is a tool: name, description, {input} schema",
+  "manager --> [2 call] --> the manager asks for one or more specialist tools",
+  "call --> [3 run] --> code checks the name and input, runs that specialist on its own prompt, returns its text as the tool result",
+  "results --> [4 answer] --> the manager writes the final answer; more than 5 turns is an error"
+ ],
+ "use_when": "One request needs the output of several specialists and a single voice must combine them.",
+ "not_for": "a conversation that should move to a specialist who then talks to the user; a request one agent answers well alone",
+ "cost": "A manager call per turn plus a call per specialist used, a manager that can call the wrong tool or paraphrase a result badly, and a model with native tool calling.",
+ "confused_with": [
+  {
+   "id": "handoffs",
+   "difference": "in handoffs control moves to the specialist; here the manager keeps control and the specialist only returns text"
+  },
+  {
+   "id": "orchestrator_workers",
+   "difference": "there the model writes a plan and code runs the workers; here the model calls specialists itself through tool calls, one turn at a time"
+  },
+  {
+   "id": "tool_use",
+   "difference": "tool_use calls code functions; here each tool is itself a model call with its own prompt"
+  }
+ ],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": true,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Agent orchestration - OpenAI Agents SDK",
+   "url": "https://openai.github.io/openai-agents-python/multi_agent/",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "A practical guide to building agents",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Tools - OpenAI Agents SDK",
+   "url": "https://openai.github.io/openai-agents-python/tools/",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "Who writes the final answer?",
+   "options": [
+    {
+     "text": "The manager, after reading the specialists' results",
+     "correct": true,
+     "why": "The specialist's text is a tool result; the manager keeps control and answers."
+    },
+    {
+     "text": "The last specialist called",
+     "correct": false,
+     "why": "That is a handoff, where control moves."
+    },
+    {
+     "text": "Code joins the specialists' outputs",
+     "correct": false,
+     "why": "Code runs the tools; the manager composes the answer."
+    }
+   ]
+  },
+  {
+   "question": "The manager calls a tool name that does not exist. What happens?",
+   "options": [
+    {
+     "text": "Code returns an error message as the tool result and the loop goes on",
+     "correct": true,
+     "why": "The manager can read the error and correct itself; a crash would lose the run."
+    },
+    {
+     "text": "The run crashes",
+     "correct": false,
+     "why": "Model output is untrusted and a bad call is expected."
+    },
+    {
+     "text": "Code picks the closest specialist",
+     "correct": false,
+     "why": "Guessing runs a specialist nobody asked for."
+    }
+   ]
+  },
+  {
+   "question": "What bounds the loop?",
+   "options": [
+    {
+     "text": "A turn cap in code",
+     "correct": true,
+     "why": "A manager that never stops calling tools is cut off after 5 turns with an error."
+    },
+    {
+     "text": "The manager's own judgment",
+     "correct": false,
+     "why": "A prompt cannot guarantee it stops."
+    },
+    {
+     "text": "The number of specialists",
+     "correct": false,
+     "why": "Specialists can be called again and again."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a colleague why a translation request is handled by a manager calling specialist agents rather than handing the chat to one of them. 60 seconds.",
+  "rubric": [
+   "says each specialist is exposed as a tool and the manager keeps control and writes the answer",
+   "says code validates the tool name and input and returns errors as text",
+   "says a turn cap bounds the loop",
+   "names the cost: extra model calls per specialist and the need for a tool-calling model"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=openai:<model> python3 patterns/agents_as_tools/example.py",
+  "expect": "(?s)^(?=.*bonjour)(?=.*buen)"
+ }
+}
