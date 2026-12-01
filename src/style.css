@@ -258,3 +258,17 @@ select { font: inherit; padding: .5rem .6rem; color: var(--ink); background: var
 .io-label { color: var(--muted); font-weight: 700; }
 .step-note { font-size: .88rem; margin: .2rem 0 0; }
 .outcome { margin: 0; overflow-wrap: anywhere; }
+
+/* Building with agents */
+#building { max-width: 960px; }
+.concepts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; }
+@media (min-width: 960px) { .concepts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.concept { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 1.25rem; min-width: 0; }
+.concept h3 { font-size: 1.3rem; margin-bottom: .5rem; }
+.concept h4 { font-size: 1rem; margin: 1rem 0 .3rem; }
+.concept-problem { color: var(--muted); }
+.practice { margin: 0 0 .5rem; padding-left: 1.1rem; }
+.practice li { margin-bottom: .3rem; }
+.concept-meta { font-size: .9rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .75rem 0 1rem; }
+.concept-checks { border-top: 1px solid var(--line); padding-top: 1rem; }
+.concept-checks:empty { display: none; }

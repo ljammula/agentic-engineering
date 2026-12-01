@@ -26,14 +26,24 @@ def load(root, data_dir="data/aag"):
     return bundle, manifest
 
 
+def load_configs(root, data_dir="data/configs"):
+    """The agent-configs concepts and their manifest; (empty, None) when the folder is absent."""
+    base = Path(root) / data_dir
+    if not (base / "bundle.json").is_file():
+        return [], None
+    bundle = json.loads((base / "bundle.json").read_text(encoding="utf-8"))
+    manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
+    return sorted(bundle["concepts"], key=lambda c: c["id"]), manifest
+
+
 def content_paths(bundle):
     return [p for p in sorted(bundle["paths"], key=lambda p: p["order"]) if p["units"]]
 
 
-def question_count(bundle):
+def question_count(bundle, concepts=()):
     checks = sum(len(u["checks"]) for u in bundle["units"])
     scenarios = sum(len(p.get("scenarios", [])) for p in bundle["paths"])
-    return checks + scenarios
+    return checks + scenarios + sum(len(c["checks"]) for c in concepts)
 
 
 def measured(bundle):
@@ -45,25 +55,37 @@ def ordered_units(bundle):
     return [by_id[i] for p in content_paths(bundle) for i in p["units"]]
 
 
-def render_stats(bundle):
+def render_stats(bundle, concepts=()):
     items = [
         (len(bundle["units"]), "patterns"),
         (len(measured(bundle)), "measured with and without"),
-        (question_count(bundle), "quiz questions"),
+        (question_count(bundle, concepts), "quiz questions"),
     ]
+    if concepts:
+        items.append((len(concepts), "agent-building practices"))
     return "".join(f"<li><b>{n}</b> {esc(label)}</li>" for n, label in items)
 
 
 AAG_REPO = "https://github.com/ljammula/agent-approval-gate"
 
 
-def render_source(manifest):
+CONFIGS_REPO = "https://github.com/ljammula/agent-configs"
+
+
+def render_source(manifest, configs_manifest=None):
     commit = manifest["commit"]
     href = AAG_REPO + "/tree/" + commit
-    return (
+    out = (
         esc("Patterns, results and questions exported from ")
         + '<a href="' + esc(href) + '">' + esc("agent-approval-gate @ " + commit[:7]) + "</a>"
     )
+    if configs_manifest:
+        cc = configs_manifest["commit"]
+        out += (
+            esc(", practices from ")
+            + '<a href="' + esc(CONFIGS_REPO + "/tree/" + cc) + '">' + esc("agent-configs @ " + cc[:7]) + "</a>"
+        )
+    return out
 
 
 def bar_width(result, key):
@@ -135,17 +157,55 @@ def render_unit_shells(bundle):
     )
 
 
-def render_filters(bundle):
+def render_concept(c, commit):
+    reviewed = c.get("reviewed")
+    if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
+        raise ValueError(f'concept {c["id"]} is not reviewed; it must never be on the page')
+    source = f'{CONFIGS_REPO}/blob/{commit}/{c["skill"]}'
+    steps = "".join(f"<li>{esc(step)}</li>" for step in c["practice"])
+    return (
+        f'<article class="concept" id="c-{esc(c["id"])}">'
+        f'<h3>{esc(c["title"])}</h3>'
+        f'<p class="concept-problem">{esc(c["problem"])}</p>'
+        f'<ul class="practice">{steps}</ul>'
+        f'<h4>Why the rule exists</h4><p>{esc(c["evidence"])}</p>'
+        f'<p class="concept-meta"><a href="{esc(source)}" rel="noopener">Source</a>'
+        f' <span class="muted">Reviewed {esc(c["reviewed"]["date"])}</span></p>'
+        f'<div class="concept-checks" data-concept="{esc(c["id"])}"></div>'
+        "</article>"
+    )
+
+
+def render_building(concepts, configs_manifest):
+    """The Building with agents band, placed after Choosing; empty when there are no concepts."""
+    if not concepts:
+        return ""
+    cards = "".join(render_concept(c, configs_manifest["commit"]) for c in concepts)
+    return (
+        '\n\n<section class="band" id="building" aria-labelledby="building-h">'
+        '<h2 id="building-h">Building with agents</h2>'
+        '<p class="lede">' + esc(
+            "Working practices for building software with coding agents, taken from the author's agent "
+            "configuration repo and reviewed by the author. Unlike the patterns above, they are practices, "
+            "not measured results."
+        ) + "</p>"
+        f'<div class="concepts">{cards}</div></section>'
+    )
+
+
+def render_filters(bundle, concepts=()):
     opts = ['<option value="all">All paths</option>']
     for p in content_paths(bundle):
         opts.append(f'<option value="{esc(p["id"])}">{esc(p["title"])}</option>')
     choosing = [p for p in bundle["paths"] if p.get("scenarios")]
     for p in choosing:
         opts.append(f'<option value="{esc(p["id"])}">{esc(p["title"])}</option>')
+    if concepts:
+        opts.append('<option value="building">Building with agents</option>')
     return "".join(opts)
 
 
-def client_data(bundle, manifest):
+def client_data(bundle, manifest, concepts=(), configs_manifest=None):
     """The bundle data the page script reads, as JSON safe inside a script element."""
     data = {
         "paths": bundle["paths"],
@@ -153,6 +213,9 @@ def client_data(bundle, manifest):
         "trace_sources": bundle["trace_sources"],
         "commit": manifest["commit"],
         "repo": AAG_REPO,
+        "concepts": list(concepts),
+        "configs_commit": configs_manifest["commit"] if concepts else "",
+        "configs_repo": CONFIGS_REPO if concepts else "",
     }
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
@@ -221,15 +284,17 @@ def classic_script(source, global_name):
     )
 
 
-def render_page(template, bundle, manifest):
+def render_page(template, bundle, manifest, concepts=(), configs_manifest=None):
     choosing = next((p for p in bundle["paths"] if p.get("scenarios")), None) or {
         "title": "Choosing",
         "summary": "",
     }
     values = {
         "PURPOSE": esc(PURPOSE),
-        "STATS": render_stats(bundle),
-        "SOURCE": render_source(manifest),
+        "STATS": render_stats(bundle, concepts),
+        "SOURCE": render_source(manifest, configs_manifest if concepts else None),
+        "NAV_BUILDING": '\n    <a href="#building">Building</a>' if concepts else "",
+        "BUILDING": render_building(concepts, configs_manifest),
         "LEDGER": render_ledger(bundle),
         "VERDICT_TALLY": esc(verdict_tally(bundle)),
         "MAP": render_map(bundle),
@@ -237,20 +302,21 @@ def render_page(template, bundle, manifest):
         "RUNS": render_runs(bundle, manifest),
         "CHOOSING_TITLE": esc(choosing["title"]),
         "CHOOSING_SUMMARY": esc(choosing["summary"]),
-        "FILTERS": render_filters(bundle),
-        "DATA": client_data(bundle, manifest),
+        "FILTERS": render_filters(bundle, concepts),
+        "DATA": client_data(bundle, manifest, concepts, configs_manifest),
     }
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
 
 
-def build_files(root=ROOT, data_dir="data/aag"):
+def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs"):
     """Return {relative docs path: bytes} for everything docs/ should hold."""
     root = Path(root)
     bundle, manifest = load(root, data_dir)
+    concepts, configs_manifest = load_configs(root, configs_dir)
     src = root / "src"
     template = (src / "page.html").read_text(encoding="utf-8")
     files = {
-        "index.html": render_page(template, bundle, manifest).encode("utf-8"),
+        "index.html": render_page(template, bundle, manifest, concepts, configs_manifest).encode("utf-8"),
         "app.js": (src / "app.js").read_bytes(),
         "quiz.js": classic_script((src / "quiz.js").read_text(encoding="utf-8"), "Quiz").encode("utf-8"),
         "review.js": classic_script((src / "review.js").read_text(encoding="utf-8"), "Review").encode("utf-8"),

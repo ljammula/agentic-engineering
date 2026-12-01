@@ -6,6 +6,8 @@
   var data = JSON.parse(document.getElementById("data").textContent);
   var unitsById = {};
   data.units.forEach(function (u) { unitsById[u.id] = u; });
+  var conceptsById = {};
+  (data.concepts || []).forEach(function (c) { conceptsById[c.id] = c; });
   var pathTitle = {};
   data.paths.forEach(function (p) { pathTitle[p.id] = p.title; });
   var pageSeed = (Date.now() % 2147483647) + 1;
@@ -33,6 +35,22 @@
   function unitLink(id) {
     var u = unitsById[id];
     return h("a", { href: "#u-" + id, text: u ? u.title : id });
+  }
+
+  // Where a deck card comes from: a pattern, a practice, or the choosing scenarios.
+  function cardOrigin(q) {
+    if (q.unit) return { href: "#u-" + q.unit, title: unitsById[q.unit].title };
+    if (q.kind === "practice") return { href: "#c-" + q.concept, title: conceptsById[q.concept].title };
+    return { href: "#choosing", title: null };
+  }
+  function cardFrom(q) {
+    var o = cardOrigin(q);
+    if (!o.title) return h("p", { class: "q-from", text: "Choosing a pattern" });
+    return h("p", { class: "q-from" }, "From ", h("a", { href: o.href, text: o.title }));
+  }
+  function missedLink(q) {
+    var o = cardOrigin(q);
+    return h("a", { href: o.href, text: o.title ? "Open " + o.title : "Open the choosing scenarios" });
   }
 
   // ---- question widget -------------------------------------------------
@@ -244,6 +262,17 @@
     });
   }
 
+  // ---- building with agents: inline questions under each concept ------------------
+  function renderConceptChecks() {
+    document.querySelectorAll(".concept-checks").forEach(function (host) {
+      var concept = conceptsById[host.dataset.concept];
+      if (!concept) return;
+      concept.checks.forEach(function (c, i) {
+        host.appendChild(renderQuestion(Q.prepareQuestion(c, pageSeed + 200 + i + concept.id.length), null));
+      });
+    });
+  }
+
   // ---- review (Leitner boxes) ----------------------------------------------------
   var STORE_KEY = "ae-review-v1";
   var reviewHost = document.getElementById("review-app");
@@ -331,7 +360,7 @@
     var item = run.session[run.index];
     var q = item.q;
     var head = h("p", { class: "quiz-progress", text: "Card " + (run.index + 1) + " of " + run.session.length + "." });
-    var meta = q.unit ? h("p", { class: "q-from" }, "From ", unitLink(q.unit)) : h("p", { class: "q-from", text: "Choosing a pattern" });
+    var meta = cardFrom(q);
     var after = h("p", { class: "review-after", role: "status" });
     var last = run.index + 1 === run.session.length;
     var next = h("button", { type: "button", class: "btn primary", hidden: "" }, last ? "See results" : "Next card");
@@ -363,7 +392,7 @@
       out.push(h("h3", { text: "Missed" }));
       out.push(h("ul", { class: "missed" }, s.missed.map(function (id) {
         var q = byId[id];
-        var link = q.unit ? h("a", { href: "#u-" + q.unit, text: "Open " + unitsById[q.unit].title }) : h("a", { href: "#choosing", text: "Open the choosing scenarios" });
+        var link = missedLink(q);
         return h("li", {}, h("span", { text: q.question }), " ", link);
       })));
     } else {
@@ -457,7 +486,7 @@
       if (state.index >= state.session.length) renderSummary(state);
       else renderStep(state);
     });
-    var meta = q.unit ? h("p", { class: "q-from" }, "From ", unitLink(q.unit)) : h("p", { class: "q-from", text: "Choosing a pattern" });
+    var meta = cardFrom(q);
     quizHost.replaceChildren(head, meta, widget, next);
   }
 
@@ -470,7 +499,7 @@
       out.push(h("h3", { text: "Missed" }));
       out.push(h("ul", { class: "missed" }, s.missed.map(function (id) {
         var q = byId[id];
-        var link = q.unit ? h("a", { href: "#u-" + q.unit, text: "Open " + unitsById[q.unit].title }) : h("a", { href: "#choosing", text: "Open the choosing scenarios" });
+        var link = missedLink(q);
         return h("li", {}, h("span", { text: q.question }), " ", link);
       })));
     } else {
@@ -484,6 +513,7 @@
 
   document.getElementById("quiz-start").addEventListener("click", startQuiz);
   renderChoosing();
+  renderConceptChecks();
   initReview();
   showFromHash();
 })();

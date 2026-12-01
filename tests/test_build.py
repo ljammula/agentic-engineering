@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
-from helpers import make_site  # noqa: E402
+from helpers import add_configs, make_site  # noqa: E402
 
 
 class BuildTest(unittest.TestCase):
@@ -105,6 +105,77 @@ class BuildTest(unittest.TestCase):
         page = (self.root / "docs" / "index.html").read_text()
         self.assertNotIn("<untrusted>", page)
         self.assertIn("\\u003cuntrusted\\u003e", page)
+
+
+class NoConceptsTest(unittest.TestCase):
+    """Zero concepts (an empty export) and a missing data/configs build the page as before."""
+
+    def page(self, empty_export):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_site(tmp)
+            if empty_export:
+                add_configs(root)
+                (root / "data/configs/bundle.json").write_text('{"schema":1,"source":"agent-configs","concepts":[]}')
+            return build.build_files(root)["index.html"].decode()
+
+    def assert_no_building(self, page):
+        for absent in ('id="building"', "agent-configs", 'href="#building"', 'value="building"', "practices"):
+            self.assertNotIn(absent, page)
+        self.assertIn("<b>3</b> quiz questions", page)
+        self.assertIn('"concepts":[]', page)
+
+    def test_empty_export_renders_nothing(self):
+        self.assert_no_building(self.page(True))
+
+    def test_missing_folder_renders_nothing(self):
+        self.assert_no_building(self.page(False))
+
+
+class ConceptsBuildTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_site(self._tmp.name)
+        add_configs(self.root)
+        build.write(self.root)
+        self.page = (self.root / "docs" / "index.html").read_text()
+        self.band = self.page.split('id="building"')[1].split("</section>")[0]
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_band_sits_between_choosing_and_review(self):
+        self.assertLess(self.page.index('id="choosing"'), self.page.index('id="building"'))
+        self.assertLess(self.page.index('id="building"'), self.page.index('id="review"'))
+        self.assertIn("<h2 id=\"building-h\">Building with agents</h2>", self.page)
+        self.assertIn("not measured results", self.band)
+
+    def test_each_concept_has_article_container_source_and_review_date(self):
+        for cid, title, date in (("alpha-rule", "Alpha rule", "2026-12-01"), ("beta-rule", "Beta rule", "2026-12-02")):
+            self.assertIn(f'<article class="concept" id="c-{cid}"><h3>{title}</h3>', self.page)
+            self.assertIn(f'<div class="concept-checks" data-concept="{cid}"></div>', self.page)
+            self.assertIn(
+                f'href="https://github.com/ljammula/agent-configs/blob/0123abcdef456789/claude/skills/{cid}/SKILL.md"',
+                self.page,
+            )
+            self.assertIn(f"Reviewed {date}", self.page)
+        self.assertLess(self.page.index("c-alpha-rule"), self.page.index("c-beta-rule"))
+        self.assertIn("Why the rule exists", self.band)
+
+    def test_nav_filter_stat_and_source_citation(self):
+        self.assertIn('<a href="#building">Building</a>', self.page)
+        self.assertIn('<option value="building">Building with agents</option>', self.page)
+        self.assertIn("<b>9</b> quiz questions", self.page)
+        self.assertIn("<b>2</b> agent-building practices", self.page)
+        self.assertIn(
+            '<a href="https://github.com/ljammula/agent-configs/tree/0123abcdef456789">agent-configs @ 0123abc</a>',
+            self.page,
+        )
+        self.assertEqual(self.page.count("agent-configs @ 0123abc"), 2)
+
+    def test_data_script_carries_concepts_and_commit(self):
+        self.assertIn('"configs_commit":"0123abcdef456789"', self.page)
+        self.assertIn('"configs_repo":"https://github.com/ljammula/agent-configs"', self.page)
+        self.assertIn('"id":"alpha-rule"', self.page)
 
 
 if __name__ == "__main__":

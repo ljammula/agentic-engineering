@@ -5,6 +5,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURE = REPO / "tests" / "fixtures" / "aag"
+CONFIGS_FIXTURE = REPO / "tests" / "fixtures" / "configs"
 
 
 def make_site(tmp):
@@ -18,6 +19,25 @@ def make_site(tmp):
 def edit_bundle(tmp, mutate, rehash=True):
     import hashlib
     path = Path(tmp) / "data" / "aag" / "bundle.json"
+    bundle = json.loads(path.read_text())
+    mutate(bundle)
+    raw = json.dumps(bundle, indent=1).encode()
+    path.write_bytes(raw)
+    if rehash:
+        mpath = path.with_name("manifest.json")
+        manifest = json.loads(mpath.read_text())
+        manifest["bundle_sha256"] = hashlib.sha256(raw).hexdigest()
+        mpath.write_text(json.dumps(manifest))
+
+
+def add_configs(tmp):
+    """Add the two-concept agent-configs fixture to a throwaway site."""
+    shutil.copytree(CONFIGS_FIXTURE, Path(tmp) / "data" / "configs")
+
+
+def edit_configs(tmp, mutate, rehash=True):
+    import hashlib
+    path = Path(tmp) / "data" / "configs" / "bundle.json"
     bundle = json.loads(path.read_text())
     mutate(bundle)
     raw = json.dumps(bundle, indent=1).encode()

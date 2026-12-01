@@ -19,6 +19,12 @@ def load_bundle(data_dir):
     return json.loads((Path(data_dir) / "bundle.json").read_text(encoding="utf-8"))
 
 
+def configs_dir(root):
+    """data/configs when the export is present, else None (older checkouts have none)."""
+    path = Path(root) / "data" / "configs"
+    return path if (path / "bundle.json").is_file() else None
+
+
 def all_questions(bundle):
     """(label, question text, options) for every unit check and choosing scenario."""
     for u in bundle["units"]:
@@ -29,7 +35,8 @@ def all_questions(bundle):
             yield f'scenario {s["id"]}', s.get("text"), s.get("options")
 
 
-def check_manifest(data_dir):
+def check_manifest(data_dir, count_key="units"):
+    """Hash and item count of one export; `count_key` names the bundle list ("units" or "concepts")."""
     base = Path(data_dir)
     manifest = json.loads((base / "manifest.json").read_text(encoding="utf-8"))
     raw = (base / "bundle.json").read_bytes()
@@ -38,9 +45,10 @@ def check_manifest(data_dir):
     digest = hashlib.sha256(raw).hexdigest()
     if manifest.get("bundle_sha256") != digest:
         problems.append("manifest bundle_sha256 does not match bundle.json bytes")
-    if manifest.get("units") != len(bundle["units"]):
-        problems.append(f'manifest units {manifest.get("units")} != {len(bundle["units"])} units in bundle')
-    problems += check_video(base, manifest)
+    if manifest.get(count_key) != len(bundle[count_key]):
+        problems.append(f'manifest {count_key} {manifest.get(count_key)} != {len(bundle[count_key])} {count_key} in bundle')
+    if count_key == "units":
+        problems += check_video(base, manifest)
     return problems
 
 
@@ -74,9 +82,18 @@ def check_trace_sources(data_dir):
     return problems
 
 
-def check_quiz_schema(data_dir):
+def concept_questions(concepts):
+    for c in concepts:
+        for i, q in enumerate(c.get("checks") or []):
+            yield f'cfg {c["id"]} check {i}', q.get("question"), q.get("options")
+
+
+def check_quiz_schema(data_dir, configs=None):
     problems = []
-    for label, text, options in all_questions(load_bundle(data_dir)):
+    questions = list(all_questions(load_bundle(data_dir)))
+    if configs:
+        questions += list(concept_questions(load_bundle(configs)["concepts"]))
+    for label, text, options in questions:
         if not (text or "").strip():
             problems.append(f"{label}: empty question")
         if not options or len(options) < 2:
@@ -143,7 +160,26 @@ def parse_page(docs_dir):
     return parser
 
 
-def check_anchors(docs_dir, data_dir):
+def check_concepts(configs):
+    """Only owner-reviewed, complete concepts may be on the page."""
+    problems, seen = [], set()
+    for c in load_bundle(configs)["concepts"]:
+        cid = c.get("id")
+        if cid in seen:
+            problems.append(f"concept {cid}: duplicate id")
+        seen.add(cid)
+        for key in ("title", "problem", "evidence"):
+            if not (c.get(key) or "").strip():
+                problems.append(f"concept {cid}: empty {key}")
+        if not c.get("practice"):
+            problems.append(f"concept {cid}: empty practice")
+        reviewed = c.get("reviewed")
+        if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
+            problems.append(f"concept {cid}: not reviewed (needs reviewed.by and reviewed.date)")
+    return problems
+
+
+def check_anchors(docs_dir, data_dir, configs=None):
     """Units render client-side into containers that build.py writes server-side,
     so every in-page link target and every u-<id> anchor is checked in the static HTML."""
     page = parse_page(docs_dir)
@@ -151,6 +187,10 @@ def check_anchors(docs_dir, data_dir):
     for u in load_bundle(data_dir)["units"]:
         if "u-" + u["id"] not in page.ids:
             problems.append(f'no container id="u-{u["id"]}" in index.html')
+    if configs:
+        for c in load_bundle(configs)["concepts"]:
+            if "c-" + c["id"] not in page.ids:
+                problems.append(f'no container id="c-{c["id"]}" in index.html')
     app = (Path(docs_dir) / "app.js").read_text(encoding="utf-8")
     if '"#u-"' not in app or '"u-"' not in app:
         problems.append("app.js does not use the u-<id> anchor contract")
@@ -174,11 +214,11 @@ def check_no_external_loads(docs_dir):
     return problems
 
 
-def check_leaks(docs_dir, data_dir, deny_path):
+def check_leaks(docs_dir, data_dir, deny_path, extra_dirs=()):
     problems = []
     words = [ln.strip() for ln in Path(deny_path).read_text(encoding="utf-8").splitlines()]
     words = [(i, w.lower()) for i, w in enumerate(words, 1) if w and not w.startswith("#")]
-    for folder in (docs_dir, data_dir):
+    for folder in (docs_dir, data_dir, *extra_dirs):
         for f in sorted(Path(folder).rglob("*")):
             if not f.is_file():
                 continue
@@ -199,14 +239,20 @@ def run(root=ROOT, deny=None):
     root = Path(root)
     docs, data = root / "docs", root / "data" / "aag"
     deny = deny if deny is not None else os.environ.get("DENY", DEFAULT_DENY)
+    configs = configs_dir(root)
     checks = [
         ("manifest hash and unit count", lambda: check_manifest(data)),
         ("trace sources labelled", lambda: check_trace_sources(data)),
-        ("quiz schema for every check and scenario", lambda: check_quiz_schema(data)),
+        ("quiz schema for every check and scenario", lambda: check_quiz_schema(data, configs)),
         ("references and path membership", lambda: check_references(data)),
-        ("in-page anchors and u-<id> containers", lambda: check_anchors(docs, data)),
+        ("in-page anchors and u-<id>, c-<id> containers", lambda: check_anchors(docs, data, configs)),
         ("no external resource loads", lambda: check_no_external_loads(docs)),
     ]
+    if configs:
+        checks[1:1] = [
+            ("configs manifest hash and concept count", lambda: check_manifest(configs, "concepts")),
+            ("concepts complete and reviewed", lambda: check_concepts(configs)),
+        ]
     failed = 0
     for name, fn in checks:
         problems = fn()
@@ -215,7 +261,7 @@ def run(root=ROOT, deny=None):
             print("     " + p)
         failed += bool(problems)
     if Path(deny).is_file():
-        problems = check_leaks(docs, data, deny)
+        problems = check_leaks(docs, data, deny, [configs] if configs else [])
         print(("FAIL " if problems else "ok   ") + "leak check against the deny list")
         for p in problems:
             print("     " + p)
