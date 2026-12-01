@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import verify  # noqa: E402
-from helpers import REPO, add_configs, edit_bundle, edit_configs, make_site  # noqa: E402
+from helpers import REPO, add_configs, edit_bundle, edit_configs, edit_json, make_site  # noqa: E402
 
 PATTERNS_FIXTURE = REPO / "tests" / "fixtures" / "patterns"
 
@@ -69,15 +69,24 @@ class CheckPatternsTest(unittest.TestCase):
         self.edit(lambda p: p["example"].update(file="../elsewhere.py"))
         self.assertEqual(verify.check_patterns(self.root), ["pattern solo: example file is missing"])
 
-    def test_unknown_confused_with_and_unreviewed_fail(self):
-        def plant(p):
-            p["confused_with"] = [{"id": "ghost", "difference": "x"}]
-            p.pop("reviewed")
-        self.edit(plant)
+    def test_unreviewed_pattern_fails(self):
+        self.edit(lambda p: p.pop("reviewed"))
         self.assertEqual(
             verify.check_patterns(self.root),
-            ["pattern solo: not reviewed (needs reviewed.by and reviewed.date)",
-             "pattern solo: confused_with unknown entry ghost"],
+            ["pattern solo: not reviewed (needs reviewed.by and reviewed.date)"],
+        )
+
+    def test_pattern_without_example_passes(self):
+        self.edit(lambda p: p.pop("example"))
+        self.assertEqual(verify.check_patterns(self.root), [])
+
+    def test_book_reference_kind_is_accepted_and_unknown_kind_is_not(self):
+        self.edit(lambda p: p["references"][0].update(kind="book"))
+        self.assertEqual(verify.check_patterns(self.root), [])
+        self.edit(lambda p: p["references"][0].update(kind="tweet"))
+        self.assertEqual(
+            verify.check_patterns(self.root),
+            ["pattern solo: reference kind must be one of ['book', 'paper', 'post', 'vendor']"],
         )
 
     def test_missing_example_file_fails(self):
@@ -113,52 +122,99 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("units 2 != 1", problems[0])
 
+    def edit_pattern(self, pid, mutate):
+        edit_json(self.root / "patterns" / pid / "pattern.json", mutate)
+
+    def edit_paths(self, mutate):
+        edit_json(self.root / "paths.json", lambda d: mutate(d["paths"]))
+
     def test_two_correct_options(self):
-        def plant(b):
-            b["units"][0]["checks"][0]["options"][1]["correct"] = True
-        edit_bundle(self.root, plant)
-        problems = verify.check_quiz_schema(self.data)
-        self.assertEqual(problems, ["one check 0: 2 correct options, expected 1"])
+        self.edit_pattern("one", lambda p: p["checks"][0]["options"][1].update(correct=True))
+        self.assertEqual(verify.check_quiz_schema(self.root), ["one check 0: 2 correct options, expected 1"])
 
     def test_missing_why(self):
-        def plant(b):
-            b["paths"][2]["scenarios"][0]["options"][0]["why"] = " "
-        edit_bundle(self.root, plant)
-        self.assertEqual(verify.check_quiz_schema(self.data), ["scenario s1: option 0 has no why"])
+        self.edit_paths(lambda ps: ps[2]["scenarios"][0]["options"][0].update(why=" "))
+        self.assertEqual(verify.check_quiz_schema(self.root), ["scenario s1: option 0 has no why"])
 
     def test_no_correct_option_and_single_option(self):
-        def plant(b):
-            b["units"][1]["checks"][0]["options"] = [{"text": "a", "correct": False, "why": "w"}]
-        edit_bundle(self.root, plant)
+        self.edit_pattern("two", lambda p: p["checks"][0].update(options=[{"text": "a", "correct": False, "why": "w"}]))
+        self.assertEqual(verify.check_quiz_schema(self.root), ["two check 0: fewer than 2 options"])
+
+    def test_dangling_requires_and_confused_with(self):
+        self.edit_pattern("two", lambda p: p.update(requires=["ghost"], confused_with=[{"id": "phantom", "difference": "x"}]))
         self.assertEqual(
-            verify.check_quiz_schema(self.data),
-            ["two check 0: fewer than 2 options"],
+            verify.check_references(self.root),
+            ["two: requires unknown unit ghost", "two: confused_with unknown unit phantom"],
         )
 
-    def test_dangling_requires(self):
-        edit_bundle(self.root, lambda b: b["units"][1].update(requires=["ghost"]))
-        self.assertEqual(verify.check_references(self.data), ["two: requires unknown unit ghost"])
+    def test_path_listing_a_non_pattern_fails(self):
+        self.edit_paths(lambda ps: ps[1]["units"].append("ghost"))
+        self.assertEqual(verify.check_references(self.root), ["path beta: lists unknown unit ghost"])
 
     def test_unit_in_no_path(self):
-        edit_bundle(self.root, lambda b: b["paths"][1].update(units=[]))
-        self.assertEqual(verify.check_references(self.data), ["unit two is in 0 content paths, expected 1"])
+        self.edit_paths(lambda ps: ps[1].update(units=[]))
+        self.assertEqual(verify.check_references(self.root), ["unit two is in 0 content paths, expected 1"])
 
     def test_unit_in_two_paths(self):
-        edit_bundle(self.root, lambda b: b["paths"][1].update(units=["two", "one"]))
-        self.assertEqual(verify.check_references(self.data), ["unit one is in 2 content paths, expected 1"])
+        self.edit_paths(lambda ps: ps[1].update(units=["two", "one"]))
+        self.assertEqual(verify.check_references(self.root), ["unit one is in 2 content paths, expected 1"])
+
+    def test_aag_unit_without_a_pattern_fails(self):
+        self.built()
+        shutil.rmtree(self.root / "patterns" / "two")
+        self.assertEqual(verify.check_evidence_has_pattern(self.root), ["AAG unit two has no patterns/two"])
+        self.assertEqual(verify.run(self.root, deny=str(self.root / "none.txt"), require_deny=False), 1)
+
+    def test_every_aag_unit_with_a_pattern_passes(self):
+        self.assertEqual(verify.check_evidence_has_pattern(self.root), [])
+
+    def edit_catalogue(self, mutate):
+        edit_json(self.root / "catalogue.json", lambda d: mutate(d["patterns"]))
+
+    def test_good_catalogue_passes(self):
+        self.assertEqual(verify.check_catalogue(self.root), [])
+
+    def test_written_without_a_folder_fails(self):
+        self.edit_catalogue(lambda ps: ps[2].update(status="written"))
+        self.assertEqual(
+            verify.check_catalogue(self.root), ["catalogue future: status written but patterns/future is missing"]
+        )
+
+    def test_folder_without_a_written_entry_fails(self):
+        self.edit_catalogue(lambda ps: ps[1].update(status="planned"))
+        self.assertEqual(
+            verify.check_catalogue(self.root),
+            ["catalogue two: status planned but patterns/two exists", "pattern two is not written in catalogue.json"],
+        )
+        self.edit_catalogue(lambda ps: ps.pop(1))
+        self.assertEqual(verify.check_catalogue(self.root), ["pattern two is not written in catalogue.json"])
+
+    def test_catalogue_duplicate_status_and_reference_fail(self):
+        def plant(ps):
+            ps[2].update(id="one", status="done")
+            ps[0]["reference"].update(url="http://x", kind="tweet")
+        self.edit_catalogue(plant)
+        problems = verify.check_catalogue(self.root)
+        self.assertIn("catalogue one: duplicate id", problems)
+        self.assertIn("catalogue one: status must be one of ['planned', 'written']", problems)
+        self.assertIn("catalogue one: reference url must start with https://", problems)
+
+    def test_unreadable_catalogue_is_a_problem_not_a_crash(self):
+        (self.root / "catalogue.json").write_text("[not json")
+        self.assertIn("catalogue.json: unreadable", verify.check_catalogue(self.root)[0])
 
     def test_dangling_anchor(self):
         self.built()
         index = self.docs / "index.html"
         index.write_text(index.read_text().replace("<main", '<a href="#nowhere">x</a><main', 1))
-        self.assertEqual(verify.check_anchors(self.docs, self.data), ['href="#nowhere" has no matching id'])
+        self.assertEqual(verify.check_anchors(self.docs, ["one", "two"]), ['href="#nowhere" has no matching id'])
 
     def test_missing_unit_container(self):
         self.built()
         index = self.docs / "index.html"
         index.write_text(index.read_text().replace('id="u-two"', 'id="gone"'))
         self.assertEqual(
-            verify.check_anchors(self.docs, self.data),
+            verify.check_anchors(self.docs, ["one", "two"]),
             ['href="#u-two" has no matching id', 'no container id="u-two" in index.html'],
         )
 
@@ -352,7 +408,7 @@ class ConfigsVerifyTest(unittest.TestCase):
             b["concepts"][1]["checks"][2]["options"][1]["correct"] = True
         edit_configs(self.root, plant)
         self.assertEqual(
-            verify.check_quiz_schema(self.root / "data" / "aag", self.configs),
+            verify.check_quiz_schema(self.root, self.configs),
             ["cfg beta-rule check 2: 2 correct options, expected 1"],
         )
         self.assertEqual(self.run_verify(), 1)
@@ -362,7 +418,7 @@ class ConfigsVerifyTest(unittest.TestCase):
         index = self.docs / "index.html"
         index.write_text(index.read_text().replace('id="c-beta-rule"', 'id="gone"'))
         self.assertEqual(
-            verify.check_anchors(self.docs, self.root / "data" / "aag", self.configs),
+            verify.check_anchors(self.docs, ["one", "two"], self.configs),
             ['no container id="c-beta-rule" in index.html'],
         )
 

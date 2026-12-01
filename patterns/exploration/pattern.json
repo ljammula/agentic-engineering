@@ -1,0 +1,81 @@
+{
+ "id": "exploration",
+ "title": "Exploration and discovery",
+ "aliases": [],
+ "canonical": "Exploration and discovery",
+ "summary": "The agent generates hypotheses or tries novel actions, evaluates them and keeps what works, aiming at new findings rather than a known answer.",
+ "problem": "Some goals have no known answer to retrieve or compute: a research question, a search for new candidates. An agent that only follows a fixed plan returns the first plausible answer and never tries the alternatives that would find a better one.",
+ "flow": [
+  "goal --> open-ended search --> findings"
+ ],
+ "use_when": "The goal is open-ended search or research where the answer is not already known.",
+ "not_for": "tasks with a known correct answer or a fixed procedure, and anything where a wrong trial is costly or irreversible (spending money, changing records)",
+ "cost": "Many model calls per finding (generate, test, rank, repeat), a budget cap to stop it, and an evaluator you must trust: a weak scorer makes the search optimise the wrong thing.",
+ "confused_with": [],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 21: Exploration and Discovery",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Accelerating scientific discovery with Co-Scientist",
+   "url": "https://arxiv.org/abs/2502.18864",
+   "kind": "paper",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "What makes exploration different from planning?",
+   "options": [
+    {
+     "text": "It generates and tests several candidates, keeping what scores best, instead of executing one plan toward a known goal",
+     "correct": true,
+     "why": "Exploration is a search over hypotheses; planning orders the steps to a goal already defined."
+    },
+    {
+     "text": "It uses a larger model",
+     "correct": false,
+     "why": "Model size is unrelated to the pattern."
+    },
+    {
+     "text": "It never calls tools",
+     "correct": false,
+     "why": "Exploration agents usually run experiments or searches through tools."
+    }
+   ]
+  },
+  {
+   "question": "What stops an exploration loop from running forever or drifting?",
+   "options": [
+    {
+     "text": "A budget cap in code and an evaluator that scores each candidate",
+     "correct": true,
+     "why": "Code bounds the search; the evaluator decides what is kept."
+    },
+    {
+     "text": "Asking the model to stop when it feels done",
+     "correct": false,
+     "why": "The model's own sense of done is neither a bound nor a measure."
+    },
+    {
+     "text": "Running it at temperature 0",
+     "correct": false,
+     "why": "That removes the variety exploration needs and still sets no bound."
+    }
+   ]
+  }
+ ],
+ "pitch": null,
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

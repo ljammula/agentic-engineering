@@ -1,0 +1,90 @@
+{
+ "id": "a2a",
+ "title": "Inter-agent communication (A2A)",
+ "aliases": [],
+ "canonical": "Agent2Agent (A2A) protocol",
+ "summary": "Agents built by different teams or vendors discover each other through published capability cards and exchange tasks and results over a common wire protocol.",
+ "problem": "An outside party's agent wants a refund on an order and needs a way in that gives it no right to propose, approve or read anything, and whose free text never reaches a decision.",
+ "flow": [
+  "outside agent --> [1 send request] --> inbox --> ticket for ticket_triage",
+  "ticket_triage --> [2 propose refund] --> person approves or rejects",
+  "outside agent --> [3 poll task] --> working, waiting on approval, then completed or rejected"
+ ],
+ "use_when": "Separately owned agents must collaborate without sharing code, memory or a framework.",
+ "not_for": "agents that already share the ledger, or a request the outside party should decide itself: it picks the claim and amount within bounds, and a person decides",
+ "cost": "A new entry point to secure, a filing and its ticket for each request (capped for each outside party), and a ledger read for each poll.",
+ "confused_with": [],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": true,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 15: Inter-Agent Communication (A2A)",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Agent2Agent (A2A) Protocol specification",
+   "url": "https://a2a-protocol.org/latest/specification/",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "Can the outside agent propose?",
+   "options": [
+    {
+     "text": "No; it files a request and a person decides",
+     "correct": true,
+     "why": "The outside principal has no propose right: /mcp and /v1 refuse its role."
+    },
+    {
+     "text": "Yes, if it asks nicely",
+     "correct": false,
+     "why": "Rights come from the principal's role, not manners."
+    },
+    {
+     "text": "Only after one successful request",
+     "correct": false,
+     "why": "Trust is not earned by volume."
+    }
+   ]
+  },
+  {
+   "question": "While a person has not yet decided, what state does GetTask return?",
+   "options": [
+    {
+     "text": "TASK_STATE_WORKING with a status data part {\"waiting_on\":\"approval\"}",
+     "correct": true,
+     "why": "Input-required would tell the client to send something, and it cannot: only a person can move the task."
+    },
+    {
+     "text": "TASK_STATE_INPUT_REQUIRED",
+     "correct": false,
+     "why": "That state asks the client for input, which this inbox never wants."
+    },
+    {
+     "text": "TASK_STATE_COMPLETED",
+     "correct": false,
+     "why": "Completed means the action ran, which only an approval does."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks how a partner's agent can hand us a refund request without being able to approve or read anything. Answer in 60 seconds.",
+  "rubric": [
+   "says the outside party gets its own role that /v1 and /mcp refuse, and reaches only /a2a: send a request and poll its own task",
+   "says the request becomes a ticket of its own, the agent reads coded fields and a person decides; the state shown is derived from the ledger, never the agent's words",
+   "names the limit: the outside party still chooses the claim and amount within bounds, and a cap on open filings stops a flood"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

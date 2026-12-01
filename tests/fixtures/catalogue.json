@@ -1,0 +1,37 @@
+{
+ "patterns": [
+  {
+   "id": "one",
+   "title": "Native one",
+   "status": "written",
+   "reference": {
+    "title": "Ref One",
+    "url": "https://example.org/one",
+    "kind": "post",
+    "year": 2024
+   }
+  },
+  {
+   "id": "two",
+   "title": "Native two",
+   "status": "written",
+   "reference": {
+    "title": "Ref Two",
+    "url": "https://example.org/two",
+    "kind": "book",
+    "year": 2023
+   }
+  },
+  {
+   "id": "future",
+   "title": "Future pattern",
+   "status": "planned",
+   "reference": {
+    "title": "Ref Future",
+    "url": "https://example.org/future",
+    "kind": "paper",
+    "year": 2025
+   }
+  }
+ ]
+}

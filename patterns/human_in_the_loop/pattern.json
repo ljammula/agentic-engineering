@@ -1,0 +1,100 @@
+{
+ "id": "human_in_the_loop",
+ "title": "Human in the loop",
+ "aliases": [],
+ "canonical": "Human in the loop",
+ "summary": "The agent pauses at defined points so a person can approve, correct or take over before a risky or uncertain action runs.",
+ "problem": "An agent that can refund directly lets a mistaken or injected request move money with nobody looking.",
+ "flow": [
+  "agent --> [1 propose] --> gate",
+  "gate --> [2 person approves] --> [3 re-check] --> executor"
+ ],
+ "use_when": "An action is costly, irreversible or uncertain enough that a person should confirm it.",
+ "not_for": "actions that are harmless and reversible, where a log is enough",
+ "cost": "A person's time on every action, and a delay between proposal and effect.",
+ "confused_with": [
+  {
+   "id": "guardrails",
+   "difference": "a guardrail blocks by rule with no person; here a person decides what the rules allow"
+  }
+ ],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": false,
+ "path": "foundations",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Agentic Design Patterns, ch. 13: Human-in-the-Loop",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "A practical guide to building agents",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "Between the proposal and the approval the ticket was already refunded by someone else. What happens?",
+   "options": [
+    {
+     "text": "The re-check sees the state changed and the action does not run",
+     "correct": true,
+     "why": "Every action is checked against current state at approval, and again by the executor."
+    },
+    {
+     "text": "The refund runs twice",
+     "correct": false,
+     "why": "That is what the re-check exists to prevent."
+    },
+    {
+     "text": "The proposal is silently deleted",
+     "correct": false,
+     "why": "The outcome is recorded; silent deletion would hide it."
+    }
+   ]
+  },
+  {
+   "question": "Why can an agent never approve its own proposal?",
+   "options": [
+    {
+     "text": "Approval needs a person principal, and agents have the agent role",
+     "correct": true,
+     "why": "Auth sets the role; an agent token cannot approve."
+    },
+    {
+     "text": "Agents are too slow",
+     "correct": false,
+     "why": "Speed is not the reason; the role is."
+    },
+    {
+     "text": "The model is asked politely not to",
+     "correct": false,
+     "why": "A request to a model is not a barrier; the gate enforces it in code."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A customer asks why a person approves refunds the agent already figured out. Answer in 60 seconds.",
+  "rubric": [
+   "names what could go wrong with direct action",
+   "says what the person sees and what the re-check does",
+   "names the cost: time and delay"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

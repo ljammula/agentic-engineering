@@ -1,0 +1,52 @@
+{
+ "paths": [
+  {
+   "id": "alpha",
+   "title": "Alpha",
+   "order": 1,
+   "units": [
+    "one"
+   ],
+   "requires": [],
+   "summary": "first"
+  },
+  {
+   "id": "beta",
+   "title": "Beta",
+   "order": 2,
+   "units": [
+    "two"
+   ],
+   "requires": [
+    "alpha"
+   ],
+   "summary": "second"
+  },
+  {
+   "id": "choosing",
+   "title": "Choosing",
+   "order": 3,
+   "units": [],
+   "requires": [],
+   "summary": "pick",
+   "scenarios": [
+    {
+     "id": "s1",
+     "text": "which?",
+     "options": [
+      {
+       "text": "a",
+       "correct": true,
+       "why": "because a"
+      },
+      {
+       "text": "b",
+       "correct": false,
+       "why": "because b"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

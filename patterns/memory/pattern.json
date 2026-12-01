@@ -1,0 +1,95 @@
+{
+ "id": "memory",
+ "title": "Memory management",
+ "aliases": [],
+ "canonical": "Agent memory",
+ "summary": "The agent keeps state beyond one context window, within a session and across sessions, and reads back only what the current step needs.",
+ "problem": "An agent that proposes again on a subject it already proposed on has no way to know the first proposal was rejected, so it asks a person for the same refusal twice.",
+ "flow": [
+  "task --> [1 read ledger] --> earlier proposals on the subject",
+  "ledger --> [2 include] --> prompt"
+ ],
+ "use_when": "The task or the user relationship outlasts the context window.",
+ "not_for": "tasks where past results do not matter",
+ "cost": "More prompt text, and a stale memory can mislead.",
+ "confused_with": [],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Agentic Design Patterns, ch. 8: Memory Management",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "MemGPT: Towards LLMs as Operating Systems",
+   "url": "https://arxiv.org/abs/2310.08560",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "Where does this repo keep what the agent should remember?",
+   "options": [
+    {
+     "text": "In the ledger the gate already writes",
+     "correct": true,
+     "why": "The record of proposals and decisions doubles as memory."
+    },
+    {
+     "text": "In the model's weights",
+     "correct": false,
+     "why": "Weights are not changed by a run."
+    },
+    {
+     "text": "In a free-text note the agent edits",
+     "correct": false,
+     "why": "A self-edited note would escape review."
+    }
+   ]
+  },
+  {
+   "question": "What does the agent put in its prompt as memory of a subject?",
+   "options": [
+    {
+     "text": "The kind, status and date of earlier interventions, from the gate's ledger",
+     "correct": true,
+     "why": "Coded fields only: nothing a past run wrote as free text can steer this one."
+    },
+    {
+     "text": "The reasons and notes earlier runs wrote",
+     "correct": false,
+     "why": "Free text from one run would reach the next as instructions; the ledger view leaves it out."
+    },
+    {
+     "text": "Everything ever proposed, for any subject",
+     "correct": false,
+     "why": "Only the newest few on this subject are shown, so the prompt stays small and relevant."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why the agent reads the ledger before it decides. Answer in 60 seconds.",
+  "rubric": [
+   "says a rejected proposal is otherwise invisible to the next run",
+   "says the history comes from the gate's ledger as coded fields, not free text",
+   "names the cost or the limit (prompt size, a stale history)"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

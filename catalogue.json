@@ -1,0 +1,455 @@
+{
+ "patterns": [
+  {
+   "id": "a2a",
+   "title": "Inter-agent communication (A2A)",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 15: Inter-Agent Communication (A2A)",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "agent_loop",
+   "title": "Agent loop",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "evaluation",
+   "title": "Evaluation and monitoring",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 19: Evaluation and Monitoring",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "exception_handling",
+   "title": "Exception handling and recovery",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 12: Exception Handling and Recovery",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "exploration",
+   "title": "Exploration and discovery",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 21: Exploration and Discovery",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "goal_monitoring",
+   "title": "Goal setting and monitoring",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 11: Goal Setting and Monitoring",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "guardrails",
+   "title": "Guardrails",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 18: Guardrails / Safety Patterns",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "human_in_the_loop",
+   "title": "Human in the loop",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "learning",
+   "title": "Learning and adaptation",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 9: Learning and Adaptation",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "mcp",
+   "title": "Model Context Protocol",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 10: Model Context Protocol (MCP)",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "memory",
+   "title": "Memory management",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "orchestrator_workers",
+   "title": "Orchestrator-workers",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "parallelization",
+   "title": "Parallelization",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "planning",
+   "title": "Planning",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 6: Planning",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "prioritization",
+   "title": "Prioritization",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 20: Prioritization",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "prompt_chain",
+   "title": "Prompt chaining",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "reasoning",
+   "title": "Reasoning techniques",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 17: Reasoning Techniques",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "reflection",
+   "title": "Reflection",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "resource_aware",
+   "title": "Resource-aware optimization",
+   "status": "written",
+   "reference": {
+    "title": "Agentic Design Patterns, ch. 16: Resource-Aware Optimization",
+    "url": "https://doi.org/10.1007/978-3-032-01402-3",
+    "kind": "book",
+    "year": 2025
+   }
+  },
+  {
+   "id": "retrieval",
+   "title": "Knowledge retrieval (RAG)",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "routing",
+   "title": "Routing",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "tool_use",
+   "title": "Tool use",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "context_engineering",
+   "title": "Context engineering",
+   "status": "planned",
+   "reference": {
+    "title": "Effective context engineering for AI agents",
+    "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "reflexion",
+   "title": "Reflexion",
+   "status": "planned",
+   "reference": {
+    "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+    "url": "https://arxiv.org/abs/2303.11366",
+    "kind": "paper",
+    "year": 2023
+   }
+  },
+  {
+   "id": "tree_of_thoughts",
+   "title": "Tree of Thoughts",
+   "status": "planned",
+   "reference": {
+    "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
+    "url": "https://arxiv.org/abs/2305.10601",
+    "kind": "paper",
+    "year": 2023
+   }
+  },
+  {
+   "id": "self_consistency",
+   "title": "Self-consistency",
+   "status": "planned",
+   "reference": {
+    "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+    "url": "https://arxiv.org/abs/2203.11171",
+    "kind": "paper",
+    "year": 2022
+   }
+  },
+  {
+   "id": "self_rag",
+   "title": "Self-RAG",
+   "status": "planned",
+   "reference": {
+    "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+    "url": "https://arxiv.org/abs/2310.11511",
+    "kind": "paper",
+    "year": 2023
+   }
+  },
+  {
+   "id": "handoffs",
+   "title": "Handoffs",
+   "status": "planned",
+   "reference": {
+    "title": "Handoffs - OpenAI Agents SDK",
+    "url": "https://openai.github.io/openai-agents-python/handoffs/",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "agents_as_tools",
+   "title": "Agents as tools (manager pattern)",
+   "status": "planned",
+   "reference": {
+    "title": "Agent orchestration - OpenAI Agents SDK",
+    "url": "https://openai.github.io/openai-agents-python/multi_agent/",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "multi_agent_research",
+   "title": "Multi-agent research system",
+   "status": "planned",
+   "reference": {
+    "title": "How we built our multi-agent research system",
+    "url": "https://www.anthropic.com/research/multi-agent-research-system",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "codeact",
+   "title": "CodeAct (code as actions)",
+   "status": "planned",
+   "reference": {
+    "title": "Executable Code Actions Elicit Better LLM Agents",
+    "url": "https://arxiv.org/abs/2402.01030",
+    "kind": "paper",
+    "year": 2024
+   }
+  },
+  {
+   "id": "agent_skills",
+   "title": "Agent skills",
+   "status": "planned",
+   "reference": {
+    "title": "Equipping agents with Agent Skills",
+    "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "llm_as_judge",
+   "title": "LLM-as-judge",
+   "status": "planned",
+   "reference": {
+    "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+    "url": "https://arxiv.org/abs/2306.05685",
+    "kind": "paper",
+    "year": 2023
+   }
+  },
+  {
+   "id": "prompt_injection_defences",
+   "title": "Prompt-injection defences",
+   "status": "planned",
+   "reference": {
+    "title": "Design Patterns for Securing LLM Agents against Prompt Injections",
+    "url": "https://arxiv.org/abs/2506.08837",
+    "kind": "paper",
+    "year": 2025
+   }
+  },
+  {
+   "id": "prompt_caching_batch",
+   "title": "Prompt caching and batch",
+   "status": "planned",
+   "reference": {
+    "title": "Prompt caching - Claude Platform Docs",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "durable_execution",
+   "title": "Durable execution",
+   "status": "planned",
+   "reference": {
+    "title": "Understanding Temporal",
+    "url": "https://docs.temporal.io/evaluate/understanding-temporal",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "computer_use",
+   "title": "Computer use",
+   "status": "planned",
+   "reference": {
+    "title": "Computer use, Claude 3.5 Sonnet, and Claude 3.5 Haiku",
+    "url": "https://www.anthropic.com/news/3-5-models-and-computer-use",
+    "kind": "vendor",
+    "year": 2024
+   }
+  },
+  {
+   "id": "tracing_observability",
+   "title": "Tracing and observability",
+   "status": "planned",
+   "reference": {
+    "title": "Tracing - OpenAI Agents SDK",
+    "url": "https://openai.github.io/openai-agents-python/tracing/",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "voyager_skill_library",
+   "title": "Voyager skill library",
+   "status": "planned",
+   "reference": {
+    "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+    "url": "https://arxiv.org/abs/2305.16291",
+    "kind": "paper",
+    "year": 2023
+   }
+  },
+  {
+   "id": "structured_outputs",
+   "title": "Structured outputs",
+   "status": "planned",
+   "reference": {
+    "title": "Structured outputs - Claude Platform Docs",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "tool_interface_design",
+   "title": "Tool and agent-computer interface design",
+   "status": "planned",
+   "reference": {
+    "title": "Writing effective tools for AI agents",
+    "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+    "kind": "vendor",
+    "year": 2025
+   }
+  }
+ ]
+}

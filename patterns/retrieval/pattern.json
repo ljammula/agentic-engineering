@@ -1,0 +1,105 @@
+{
+ "id": "retrieval",
+ "title": "Knowledge retrieval (RAG)",
+ "aliases": [
+  "RAG"
+ ],
+ "canonical": "Retrieval-augmented generation (RAG)",
+ "summary": "Fetch relevant documents from an external store at query time and put them in the prompt, so the answer rests on current, citable sources rather than on model weights alone.",
+ "problem": "A refund proposal written from the model's memory of the policy cites sections that do not exist, and nothing checks the citation.",
+ "flow": [
+  "claim code + ticket category + order status --> [1 query] --> search terms",
+  "terms --> [2 retrieve] --> policy sections",
+  "sections --> [3 include] --> prompt (untrusted text) + the ids found",
+  "a refund's evidence --> guardrails check the citation --> a retrieved section: go on | not: person"
+ ],
+ "use_when": "The answer depends on private, changing or very large knowledge the model was not trained on.",
+ "not_for": "facts that live in a system and change (use a read tool), or a corpus too large to keep the terms coded",
+ "cost": "A search read on every task and about 1,800 more prompt characters; a miss returns the wrong sections and the playbook must send it to a person. A citation proves the section was retrieved, not that it supports the decision.",
+ "confused_with": [
+  {
+   "id": "tool_use",
+   "difference": "retrieval fetches text to quote; a tool reads current state"
+  }
+ ],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Agentic Design Patterns, ch. 14: Knowledge Retrieval (RAG)",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "kind": "paper",
+   "year": 2020
+  }
+ ],
+ "checks": [
+  {
+   "question": "What makes an answer from retrieval checkable?",
+   "options": [
+    {
+     "text": "It cites a section that was actually retrieved",
+     "correct": true,
+     "why": "An uncited refund, or a citation of a section the search did not return, is refused by the guardrails."
+    },
+    {
+     "text": "It sounds confident",
+     "correct": false,
+     "why": "Tone is not evidence."
+    },
+    {
+     "text": "It was written by a larger model",
+     "correct": false,
+     "why": "Model size does not make a citation true."
+    }
+   ]
+  },
+  {
+   "question": "What goes into the search query?",
+   "options": [
+    {
+     "text": "Coded values from the typed claim and the record, chosen by code",
+     "correct": true,
+     "why": "A free-text term would let words planted in a ticket choose which policy text the model reads."
+    },
+    {
+     "text": "The ticket text, as the customer wrote it",
+     "correct": false,
+     "why": "Free text from outside would steer the search, and so the sections the model sees."
+    },
+    {
+     "text": "Whatever the model asks for",
+     "correct": false,
+     "why": "A query the model writes is a model decision that no code checked."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why the refund agent searches the policy instead of knowing it. Answer in 60 seconds.",
+  "rubric": [
+   "says a model that answers from memory cites sections that do not exist",
+   "says the query is built from coded values only and the sections are untrusted text",
+   "says a refund must cite a section that was retrieved, and what happens when it does not",
+   "names the limit: a citation proves the section was found, not that it supports the decision"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "id": "reflection",
+ "title": "Reflection",
+ "aliases": [
+  "evaluator-optimizer (Anthropic)"
+ ],
+ "canonical": "Reflection (evaluator-optimizer)",
+ "summary": "One model call produces a draft and another critiques it against criteria, and the draft is revised until the critique passes or a limit is reached.",
+ "problem": "A refund proposal that cites a rule no read returned reaches a person looking as sound as one that does, because the model that wrote it is the only one that read it.",
+ "flow": [
+  "draft --> [1 evaluate] --> grounded | ungrounded",
+  "ungrounded --> [2 optimize] --> redraft (once)",
+  "redraft --> [3 escalate] --> still ungrounded: person"
+ ],
+ "use_when": "There are clear quality criteria and a revision measurably improves the output.",
+ "not_for": "tasks with no clear test for a good answer",
+ "cost": "One more model call on every proposal, two when it is redone, three when the redraft is checked; a critic that is too lenient adds the cost and catches nothing.",
+ "confused_with": [
+  {
+   "id": "evaluation",
+   "difference": "reflection checks one draft inside the run; evaluation scores the whole agent across cases"
+  }
+ ],
+ "requires": [
+  "tool_use"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Agentic Design Patterns, ch. 4: Reflection",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Self-Refine: Iterative Refinement with Self-Feedback",
+   "url": "https://arxiv.org/abs/2303.17651",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "What does the loop do when the revised draft still fails?",
+   "options": [
+    {
+     "text": "Escalates to a person",
+     "correct": true,
+     "why": "The plan allows one revision; the second failure escalates."
+    },
+    {
+     "text": "Revises again until it passes",
+     "correct": false,
+     "why": "An open loop has no cost bound and may never end."
+    },
+    {
+     "text": "Sends the draft anyway",
+     "correct": false,
+     "why": "A failed check must not reach the customer unflagged."
+    }
+   ]
+  },
+  {
+   "question": "When is reflection a poor fit?",
+   "options": [
+    {
+     "text": "When there is no clear test for a good answer",
+     "correct": true,
+     "why": "A critic with no criterion has nothing to enforce."
+    },
+    {
+     "text": "When answers must be grounded in a document",
+     "correct": false,
+     "why": "Grounding gives the critic a concrete test."
+    },
+    {
+     "text": "When a wrong answer is costly",
+     "correct": false,
+     "why": "Cost of error is a reason to add a check."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a customer why an answer is read a second time before a person sees it. 60 seconds.",
+  "rubric": [
+   "names the failure it catches",
+   "says what happens after a second failure",
+   "names the cost"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

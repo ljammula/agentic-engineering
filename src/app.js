@@ -130,13 +130,6 @@
     return box;
   }
 
-  function sourcesText(u) {
-    var out = [];
-    if (u.sources.gulli != null) out.push("Gulli, Agentic Design Patterns, ch. " + u.sources.gulli);
-    if (u.sources.anthropic) out.push("Anthropic, Building effective agents: " + u.sources.anthropic);
-    return out;
-  }
-
   var HARNESS_HREF = "https://github.com/ljammula/agentic-engineering/blob/main/harness/model.py";
 
   function selectText(node) {
@@ -259,8 +252,6 @@
     }
     if (u.example) root.appendChild(section("Copy the example", exampleBlock(u.example)));
     if (u.references && u.references.length) root.appendChild(section("References", referencesList(u.references)));
-    var src = sourcesText(u);
-    if (src.length) root.appendChild(section("Sources", h("ul", {}, src.map(function (s) { return h("li", { text: s }); }))));
 
     if (u.checks.length) {
       var quiz = h("div", { class: "inline-quiz" });

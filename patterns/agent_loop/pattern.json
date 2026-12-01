@@ -1,0 +1,99 @@
+{
+ "id": "agent_loop",
+ "title": "Agent loop",
+ "aliases": [
+  "autonomous agent (Anthropic)",
+  "ReAct"
+ ],
+ "canonical": "Agent loop (ReAct)",
+ "summary": "The model repeatedly chooses an action, observes the result and decides the next step until it judges the task done, so the path is not fixed in advance.",
+ "problem": "A stuck order does not say whether the courier or the store is the cause, and which read to make next depends on what the last one returned. A fixed list reads everything, and a loop with no limit never has to stop.",
+ "flow": [
+  "state + reads left --> [1 choose] --> the next reads, by name (a plan, checked before any runs)",
+  "names --> [2 call] --> results, read with the arguments the spec binds",
+  "results --> [3 observe] --> prompt (untrusted text) + values, then choose again or stop (capped)"
+ ],
+ "use_when": "The steps cannot be predicted ahead of time and a wrong step can be seen and corrected from feedback.",
+ "not_for": "tasks with a fixed set of steps (use gather or a chain), or a read whose arguments depend on a previous read's result",
+ "cost": "Up to max_steps + 1 more model calls and max_steps more reads on every stuck task. The step cap is the only thing that ends a model that keeps asking, and it ends it by sending the task to a person.",
+ "confused_with": [
+  {
+   "id": "prompt_chain",
+   "difference": "here the model picks the next step; in a chain code fixes the steps"
+  }
+ ],
+ "requires": [
+  "prompt_chain"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+   "url": "https://arxiv.org/abs/2210.03629",
+   "kind": "paper",
+   "year": 2022
+  }
+ ],
+ "checks": [
+  {
+   "question": "What ends the loop if the model never finishes?",
+   "options": [
+    {
+     "text": "A step cap that escalates the task",
+     "correct": true,
+     "why": "The loop is bounded by code, not by the model; a read past the cap is a step_cap fault with a person looking next, and the token cap can end it first."
+    },
+    {
+     "text": "The model deciding it is tired",
+     "correct": false,
+     "why": "That is not a bound."
+    },
+    {
+     "text": "A timeout that hides the cause",
+     "correct": false,
+     "why": "The cap escalates with the reason on record."
+    }
+   ]
+  },
+  {
+   "question": "Why does the stuck-store case end with no proposal when the loop is on?",
+   "options": [
+    {
+     "text": "The model read the store state, saw it was still preparing, and the playbook says wait",
+     "correct": true,
+     "why": "Without the loop the decide prompt has no store state, and the same order is proposed for unassignment."
+    },
+    {
+     "text": "The loop blocks every proposal",
+     "correct": false,
+     "why": "The loop only adds reads; the decision and the guardrails after it are unchanged."
+    },
+    {
+     "text": "The gate refused it",
+     "correct": false,
+     "why": "Nothing was sent to the gate; the agent answered wait."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why the agent may read more than the reads it gathers up front. Answer in 60 seconds.",
+  "rubric": [
+   "says the cause of a stuck order is not known in advance: the next read depends on the last",
+   "says the model names reads from a list and the spec binds the arguments, so it cannot choose a subject",
+   "says the loop is capped in reads and in tokens, and either cap sends the task to a person",
+   "names the cost: more model calls on every stuck task, and a plan can be wrong"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

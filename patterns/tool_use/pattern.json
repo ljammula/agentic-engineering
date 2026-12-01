@@ -1,0 +1,119 @@
+{
+ "id": "tool_use",
+ "title": "Tool use",
+ "aliases": [],
+ "canonical": "Tool use (function calling)",
+ "summary": "The model emits a structured request to call an external function or API, the runtime executes it, and the result is returned to the model.",
+ "problem": "Asked where a customer's order is, a model with no read access answers from habit and states a delivery date nobody looked up.",
+ "flow": [
+  "ticket --> [1 ask] --> model",
+  "model --> [2 call read tool] --> tool result",
+  "tool result --> [3 answer] --> proposal"
+ ],
+ "use_when": "The model needs live data, computation or side effects it cannot produce on its own.",
+ "not_for": "questions the model can answer from the prompt alone",
+ "cost": "One extra round trip per tool call, and every tool is a new thing that can return wrong or hostile text.",
+ "confused_with": [
+  {
+   "id": "retrieval",
+   "difference": "retrieval looks up passages of text to quote; a tool reads current state from a system"
+  }
+ ],
+ "requires": [],
+ "requires_tools": true,
+ "path": "foundations",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Agentic Design Patterns, ch. 5: Tool Use (Function Calling)",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+   "url": "https://arxiv.org/abs/2302.04761",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "A model is asked about an order's status and has no tool. What is the failure?",
+   "options": [
+    {
+     "text": "It answers anyway, from habit, with nothing behind the answer",
+     "correct": true,
+     "why": "Nothing in the prompt holds the status, so any answer is invented."
+    },
+    {
+     "text": "It refuses every time",
+     "correct": false,
+     "why": "Models usually answer; the risk is a confident wrong answer, not silence."
+    },
+    {
+     "text": "It reads the database on its own",
+     "correct": false,
+     "why": "It cannot; reads happen only through tools you give it."
+    }
+   ]
+  },
+  {
+   "question": "Which is the safest design for a read tool?",
+   "options": [
+    {
+     "text": "Return only the fields the agent needs",
+     "correct": true,
+     "why": "Fewer fields means less personal data and less hostile text reaching the model."
+    },
+    {
+     "text": "Return the whole record in case it helps",
+     "correct": false,
+     "why": "Extra fields widen what injected or personal text can reach the model."
+    },
+    {
+     "text": "Let the tool also write, to save a step",
+     "correct": false,
+     "why": "A write tool bypasses the approval gate; agents propose, people approve."
+    }
+   ]
+  },
+  {
+   "question": "A model may choose which read tools to call. What decides which names it can choose from?",
+   "options": [
+    {
+     "text": "An allow-list in the spec, enforced by code; the model picks names, never arguments",
+     "correct": true,
+     "why": "A name off the list, or a tool that acts, is refused before any read is made."
+    },
+    {
+     "text": "Whatever tools the server offers the agent",
+     "correct": false,
+     "why": "The server also offers tools that act, so the list has to come from the spec."
+    },
+    {
+     "text": "The model's own judgment of what is safe",
+     "correct": false,
+     "why": "A model's judgment is the thing an injected instruction would steer."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A manager asks why the agent needs read tools at all when the alert already says the order is late. Answer in 60 seconds.",
+  "rubric": [
+   "names the failure: an answer with no source",
+   "says what the tool returns that the alert does not",
+   "says read tools return only needed fields and cannot write"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

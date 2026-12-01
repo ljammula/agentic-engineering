@@ -1,0 +1,107 @@
+{
+ "id": "orchestrator_workers",
+ "title": "Orchestrator-workers",
+ "aliases": [
+  "multi-agent collaboration"
+ ],
+ "canonical": "Orchestrator-workers",
+ "summary": "A central model breaks a task into subtasks that are not known beforehand, delegates them to worker agents and combines their results.",
+ "problem": "A daily brief needs several different looks at the ledger and the outcomes, one prompt over all of them gets a thin answer, and nothing stops a model that writes a number from writing a wrong one.",
+ "flow": [
+  "period payload + reads --> [1 slice] --> fact tables with ids, counted by code",
+  "tables --> [2 plan] --> slice names from a schema enum, never numbers",
+  "names --> [3 assign] --> at most three, listed, no repeats, or the whole plan is refused before any worker runs",
+  "slices --> [4 work] --> one finding each, run at once, at most three short lines of words and placeholders",
+  "surviving findings --> [5 combine] --> at most five lines",
+  "lines --> [6 ground] --> code checks them, fills in the counts and writes the report; a bad line is ungrounded"
+ ],
+ "use_when": "Subtasks depend on the input and cannot be listed in advance.",
+ "not_for": "work one model call does in a pass, a task whose pieces the spec already fixes, or one that proposes an action (a brief proposes nothing)",
+ "cost": "A plan call, up to three worker calls and a combine call in place of one decide call, and a combine that can leave out or blur what a worker found. The figures rule proves every number is a count code made, not that the words are true.",
+ "confused_with": [
+  {
+   "id": "parallelization",
+   "difference": "there code fixes the pieces; here a model decides them per task"
+  }
+ ],
+ "requires": [
+  "parallelization"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Agentic Design Patterns, ch. 7: Multi-Agent Collaboration",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "A practical guide to building agents",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "What caps the fan-out?",
+   "options": [
+    {
+     "text": "A limit in code and in the spec: at most three workers, checked before any runs",
+     "correct": true,
+     "why": "The model only names slices. A plan of four, a repeat or an unknown name is refused whole, before a worker is started."
+    },
+    {
+     "text": "Whatever the orchestrator wants",
+     "correct": false,
+     "why": "An unbounded fan-out is unbounded cost."
+    },
+    {
+     "text": "One worker per ledger row",
+     "correct": false,
+     "why": "That would grow with the data."
+    }
+   ]
+  },
+  {
+   "question": "A worker writes \"about 3 were denied\". What happens to the brief?",
+   "options": [
+    {
+     "text": "That finding is dropped, the report still goes out and says how many findings were dropped",
+     "correct": true,
+     "why": "Prose may hold no digit or number word; a count is a placeholder that code fills from its own tables. One bad line drops the finding, not the brief."
+    },
+    {
+     "text": "The number is trusted because the worker read the table",
+     "correct": false,
+     "why": "A model can misread or invent a count; only code's count is in the report."
+    },
+    {
+     "text": "The task is sent to a person with no report",
+     "correct": false,
+     "why": "That is what happens when no finding survives, or the combined summary breaks the rule (ungrounded)."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why the daily brief uses workers and not one prompt, and how you know its numbers are right. Answer in 60 seconds.",
+  "rubric": [
+   "says the brief has separate looks (what was decided, whether goals were met, why they were missed) and a worker gives each a focused read",
+   "says the model only names slices and writes words; code counts the records and fills every number from a placeholder",
+   "says a digit, a number word or an unknown placeholder in a worker's line drops that finding, and a bad summary escalates as ungrounded",
+   "names the cost and the gap: more model calls, and words can still mislead without a number in them"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

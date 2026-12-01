@@ -1,0 +1,73 @@
+{
+ "id": "guardrails",
+ "title": "Guardrails",
+ "aliases": [],
+ "canonical": "Guardrails",
+ "summary": "Independent checks on inputs, outputs and actions block or reroute content that is unsafe, off-topic or out of policy, whatever the main model decided.",
+ "problem": "A proposal for an action kind nobody registered would run if nothing refuses it by default.",
+ "flow": [
+  "proposal --> [1 look up kind] --> registered? allow-listed?",
+  "no --> [2 deny and record]"
+ ],
+ "use_when": "Model output or user input can cause harm or policy violations that must be stopped before they take effect.",
+ "not_for": "judgement calls that a rule cannot express",
+ "cost": "A rule someone must keep current; a rule that is too tight blocks real work.",
+ "confused_with": [
+  {
+   "id": "human_in_the_loop",
+   "difference": "a guardrail refuses by rule with no person; approval asks a person"
+  }
+ ],
+ "requires": [
+  "human_in_the_loop"
+ ],
+ "requires_tools": false,
+ "path": "control",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 18: Guardrails / Safety Patterns",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "A practical guide to building agents",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations",
+   "url": "https://arxiv.org/abs/2312.06674",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why does the gate deny a kind that is not registered?",
+   "options": [
+    {
+     "text": "Default deny: nothing runs unless it was allowed on purpose",
+     "correct": true,
+     "why": "A forgotten kind should fail closed, and the denial is recorded."
+    },
+    {
+     "text": "Unknown kinds are assumed harmless",
+     "correct": false,
+     "why": "Assuming harmless fails open; an unlisted kind could be anything."
+    },
+    {
+     "text": "The model is trusted to stay within its job",
+     "correct": false,
+     "why": "A model's behaviour is not a barrier; the allow-list is."
+    }
+   ]
+  }
+ ],
+ "pitch": null,
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

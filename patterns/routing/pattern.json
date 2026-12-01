@@ -1,0 +1,100 @@
+{
+ "id": "routing",
+ "title": "Routing",
+ "aliases": [],
+ "canonical": "Routing",
+ "summary": "A classifier step sorts each input into a category and sends it to a handler, prompt or model specialised for that category.",
+ "problem": "One prompt that handles every kind of ticket carries every rule at once, so the refund rules and the escalation rules interfere with each other.",
+ "flow": [
+  "ticket --> [1 classify] --> kind",
+  "kind --> [2 dispatch] --> refund handler | escalation handler"
+ ],
+ "use_when": "Inputs fall into distinct categories that are better handled separately.",
+ "not_for": "inputs that all need the same handling; category-to-alert routing is fixed in code",
+ "cost": "A classification call or rule up front, and a misrouted ticket gets the wrong handler.",
+ "confused_with": [
+  {
+   "id": "prioritization",
+   "difference": "routing picks which handler runs; prioritization picks which task runs first"
+  }
+ ],
+ "requires": [
+  "prompt_chain"
+ ],
+ "requires_tools": false,
+ "path": "foundations",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Agentic Design Patterns, ch. 2: Routing",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "RouteLLM: Learning to Route LLMs with Preference Data",
+   "url": "https://arxiv.org/abs/2406.18665",
+   "kind": "paper",
+   "year": 2024
+  }
+ ],
+ "checks": [
+  {
+   "question": "Where should the dispatch decision live once the label is known?",
+   "options": [
+    {
+     "text": "In code, as a lookup from label to handler",
+     "correct": true,
+     "why": "A fixed table cannot be argued with by ticket text."
+    },
+    {
+     "text": "In a second prompt that picks a handler",
+     "correct": false,
+     "why": "That adds a model call and a new place to be steered."
+    },
+    {
+     "text": "In the handler, which decides whether it applies",
+     "correct": false,
+     "why": "Then every handler reads every ticket and the rules mix again."
+    }
+   ]
+  },
+  {
+   "question": "Which input is a poor fit for routing?",
+   "options": [
+    {
+     "text": "Inputs that all need the same handling",
+     "correct": true,
+     "why": "There is nothing to separate, so routing adds a step for no gain."
+    },
+    {
+     "text": "Tickets of clearly different kinds",
+     "correct": false,
+     "why": "That is what routing is for."
+    },
+    {
+     "text": "Alerts for different parts of the business",
+     "correct": false,
+     "why": "Different handling per kind is the good case."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a customer why a ticket is sorted first instead of one agent reading everything. 60 seconds.",
+  "rubric": [
+   "names what goes wrong with one prompt for every kind",
+   "says code, not the ticket, chooses the handler",
+   "names the cost of a misroute"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

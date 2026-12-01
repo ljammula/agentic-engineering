@@ -1,0 +1,90 @@
+{
+ "id": "learning",
+ "title": "Learning and adaptation",
+ "aliases": [],
+ "canonical": "Learning and adaptation",
+ "summary": "The agent improves from experience by storing feedback, successful behaviour or revised instructions and reusing them on later tasks.",
+ "problem": "A rejected proposal teaches something, but a prompt that rewrites itself would bypass the gate, and a model that writes its own rule could copy hostile text into it.",
+ "flow": [
+  "rejected proposals --> [1 select] --> [2 draft case] --> [3 draft rule] --> [4 write drafts]",
+  "drafts --> [5 person commits]"
+ ],
+ "use_when": "The same kind of task recurs and past outcomes can make later runs better.",
+ "not_for": "systems that need no review of changes",
+ "cost": "A person reviews every draft, and a rule is only as narrow as the coded fields it is built from.",
+ "confused_with": [],
+ "requires": [
+  "memory",
+  "human_in_the_loop"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 9: Learning and Adaptation",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
+   "url": "https://arxiv.org/abs/2305.16291",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "Who changes a playbook after a rejection?",
+   "options": [
+    {
+     "text": "A person commits the draft",
+     "correct": true,
+     "why": "Learning is offline and person-reviewed."
+    },
+    {
+     "text": "The agent edits its own prompt",
+     "correct": false,
+     "why": "A self-modifying prompt would bypass the gate."
+    },
+    {
+     "text": "Nobody; it never changes",
+     "correct": false,
+     "why": "Then nothing is learned."
+    }
+   ]
+  },
+  {
+   "question": "Which text may reach a playbook rule line?",
+   "options": [
+    {
+     "text": "Coded fields of the rejected proposal: its kind and the state it expected",
+     "correct": true,
+     "why": "Coded values cannot carry instructions; the rule line is built from them only."
+    },
+    {
+     "text": "The person's rejection note",
+     "correct": false,
+     "why": "A note is free text; it appears only as one quoted line in REVIEW.md."
+    },
+    {
+     "text": "The model's reason for the proposal",
+     "correct": false,
+     "why": "The model's words are never copied: they could repeat hostile tool text."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why rejected proposals do not edit the agent's playbook on their own. Answer in 60 seconds.",
+  "rubric": [
+   "says the command is offline and writes drafts a person reviews, so the gate is not bypassed",
+   "says the rule line is built from coded fields and the note and the model's words are never copied into it",
+   "names the cost or the limit (a person reviews every draft; a person can still paste a hostile note into a playbook)"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

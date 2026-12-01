@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catalogue  # noqa: E402
-from helpers import FIXTURE, REPO  # noqa: E402
+from helpers import FIXTURE, REPO, edit_json  # noqa: E402
 
 PATTERNS = REPO / "tests" / "fixtures" / "patterns"
 
@@ -27,13 +27,15 @@ class CatalogueTest(unittest.TestCase):
     def add_aag(self):
         shutil.copytree(FIXTURE, self.root / "data" / "aag")
 
-    def test_native_only_without_aag_data(self):
+    def add_paths(self):
+        shutil.copy(FIXTURE.parent / "paths.json", self.root / "paths.json")
+
+    def test_pattern_alone_has_no_evidence_and_keeps_its_example(self):
         self.add_patterns("solo")
         entries = catalogue.load_entries(self.root)
         self.assertEqual([e["id"] for e in entries], ["solo"])
         e = entries[0]
         self.assertIsNone(e["evidence"])
-        self.assertEqual(e["origin"], "native")
         self.assertEqual(e["canonical"], "Solo native canonical")
         self.assertEqual(e["example"]["code"], 'print("example of solo")\n')
         self.assertEqual(
@@ -41,16 +43,15 @@ class CatalogueTest(unittest.TestCase):
             "https://github.com/ljammula/agentic-engineering/blob/main/patterns/solo/example.py",
         )
         self.assertEqual(e["example"]["run"], "python3 patterns/solo/example.py")
-        self.assertEqual(e["sources"], {})
+        self.assertNotIn("sources", e)
         self.assertEqual(e["references"][0]["url"], "https://example.org/one")
 
-    def test_native_wins_a_clash_and_aag_becomes_evidence(self):
+    def test_aag_unit_of_the_same_id_becomes_evidence(self):
         self.add_aag()
         self.add_patterns("one")
         entries = {e["id"]: e for e in catalogue.load_entries(self.root)}
-        self.assertEqual(sorted(entries), ["one", "two"])
+        self.assertEqual(sorted(entries), ["one"])
         one = entries["one"]
-        self.assertEqual(one["origin"], "native")
         self.assertEqual(one["title"], "Native one")
         self.assertEqual(one["problem"], "Native problem of one.")
         self.assertEqual(one["evidence"]["state"], "measured")
@@ -58,18 +59,35 @@ class CatalogueTest(unittest.TestCase):
         self.assertEqual(sorted(one["evidence"]["traces"]), ["with", "without"])
         self.assertEqual(one["evidence"]["code_label"], "x/one.py")
 
-    def test_aag_only_unit_keeps_concept_fields_and_sources(self):
+    def test_aag_unit_without_a_pattern_is_ignored(self):
         self.add_aag()
-        two = {e["id"]: e for e in catalogue.load_entries(self.root)}["two"]
-        self.assertEqual(two["origin"], "aag")
-        self.assertIsNone(two["example"])
-        self.assertEqual(two["references"], [])
-        self.assertEqual(two["canonical"], two["title"])
-        self.assertEqual(two["evidence"]["state"], "concept")
+        self.add_patterns("one")
+        self.assertEqual([e["id"] for e in catalogue.load_entries(self.root)], ["one"])
 
-    def test_native_only_entries_follow_aag_units(self):
+    def test_pattern_without_example_has_example_none(self):
+        self.add_patterns("two")
+        self.assertIsNone(catalogue.load_entries(self.root)[0]["example"])
+
+    def test_entries_follow_paths_json_order(self):
+        self.add_paths()
+        self.add_patterns("one", "two")
+        self.assertEqual([e["id"] for e in catalogue.load_entries(self.root)], ["one", "two"])
+        edit_json(self.root / "paths.json", lambda d: d["paths"][0].update(order=9))
+        self.assertEqual([e["id"] for e in catalogue.load_entries(self.root)], ["two", "one"])
+
+    def test_pattern_without_an_aag_unit_is_placed_where_its_path_lists_it(self):
         self.add_aag()
-        self.add_patterns("solo")
+        self.add_paths()
+        self.add_patterns("one", "two", "solo")
+        edit_json(self.root / "paths.json", lambda d: d["paths"][0]["units"].insert(0, "solo"))
+        entries = catalogue.load_entries(self.root)
+        self.assertEqual([e["id"] for e in entries], ["solo", "one", "two"])
+        self.assertIsNone(entries[0]["evidence"])
+        self.assertEqual(entries[1]["evidence"]["state"], "measured")
+
+    def test_unplaced_patterns_follow_placed_ones(self):
+        self.add_paths()
+        self.add_patterns("solo", "two", "one")
         self.assertEqual([e["id"] for e in catalogue.load_entries(self.root)], ["one", "two", "solo"])
 
     def test_practices_absent_folder_is_empty(self):

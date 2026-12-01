@@ -1,0 +1,89 @@
+{
+ "id": "goal_monitoring",
+ "title": "Goal setting and monitoring",
+ "aliases": [],
+ "canonical": "Goal setting and monitoring",
+ "summary": "State explicit goals and success criteria, then track progress against them and replan or stop when the run drifts or the goal is met.",
+ "problem": "An executed action is recorded as done, but nobody records whether it worked: an unassigned order may still have no courier ten minutes later.",
+ "flow": [
+  "action executed --> [1 set goal and deadline]",
+  "deadline --> [2 read order] --> [3 record met | missed]"
+ ],
+ "use_when": "A long-running task needs a checkable definition of done and a way to notice drift.",
+ "not_for": "actions with no goal a later read of the subject can answer, such as a refund that settles at once",
+ "cost": "A goal and a deadline per action kind, one outcome row per executed action, and one read of the subject at the deadline.",
+ "confused_with": [],
+ "requires": [
+  "human_in_the_loop"
+ ],
+ "requires_tools": false,
+ "path": "control",
+ "references": [
+  {
+   "title": "Agentic Design Patterns, ch. 11: Goal Setting and Monitoring",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "Effective harnesses for long-running agents",
+   "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "What does the outcome record at the deadline?",
+   "options": [
+    {
+     "text": "Met or missed, for the executed action",
+     "correct": true,
+     "why": "It answers whether the action reached its goal."
+    },
+    {
+     "text": "Only that the action ran",
+     "correct": false,
+     "why": "Running is not the same as working."
+    },
+    {
+     "text": "A score out of ten",
+     "correct": false,
+     "why": "The record is met or missed, not a rating."
+    }
+   ]
+  },
+  {
+   "question": "Why does cancel_order have no goal?",
+   "options": [
+    {
+     "text": "Nothing later can be read to tell whether a cancellation worked, so it is recorded as no_goal",
+     "correct": true,
+     "why": "A goal needs a later state to read; without one it would be met trivially."
+    },
+    {
+     "text": "A cancelled order is always met",
+     "correct": false,
+     "why": "That would record a success nobody checked."
+    },
+    {
+     "text": "The sweep skips it and records nothing",
+     "correct": false,
+     "why": "It is still recorded, as no_goal, so every executed action has an outcome row."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why the gate records a goal and a deadline for an executed action instead of trusting that it ran. Answer in 60 seconds.",
+  "rubric": [
+   "says executed only means the action ran, not that the order got a courier",
+   "says the sweep reads the subject at the deadline and records met or missed once, with a coded reason when it cannot tell",
+   "names the cost or the limit (a goal per kind; refund has none because it settles at once)"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}
