@@ -71,3 +71,35 @@ test("score counts, rounds and lists missed ids", () => {
   assert.deepEqual(r, { correct: 2, total: 3, percent: 67, missed: ["b"] });
   assert.deepEqual(score([]), { correct: 0, total: 0, percent: 0, missed: [] });
 });
+
+const conceptBundle = {
+  ...bundle,
+  concepts: [{ id: "c1", title: "Brief well", checks: [
+    { question: "cq1", options: [opt("r", true), opt("w", false)] },
+    { question: "cq2", options: [opt("r", true), opt("w", false)] },
+  ] }],
+};
+
+test("concept checks join the deck after units and scenarios, with unchanged ids before them", () => {
+  const deck = buildDeck(conceptBundle);
+  assert.deepEqual(deck.map((q) => q.id), ["u1:0", "u1:1", "u2:0", "scenario:s1", "cfg:c1:0", "cfg:c1:1"]);
+  assert.deepEqual(deck.slice(0, 4).map((q) => q.id), buildDeck(bundle).map((q) => q.id));
+  const card = deck[4];
+  assert.equal(card.kind, "practice");
+  assert.equal(card.unit, null);
+  assert.equal(card.concept, "c1");
+  assert.equal(card.path, "building");
+  assert.equal(card.question, "cq1");
+});
+
+test("filter by the building path returns only concept checks", () => {
+  const deck = buildDeck(conceptBundle);
+  assert.deepEqual(filterDeck(deck, "building").map((q) => q.id), ["cfg:c1:0", "cfg:c1:1"]);
+  assert.equal(filterDeck(deck, "all").length, 6);
+});
+
+test("an empty or absent concepts list leaves the deck as it was", () => {
+  assert.equal(buildDeck(bundle).length, 4);
+  assert.deepEqual(buildDeck({ ...bundle, concepts: [] }), buildDeck(bundle));
+  assert.equal(filterDeck(buildDeck(bundle), "building").length, 0);
+});

@@ -1,0 +1,160 @@
+{
+ "schema": 1,
+ "source": "agent-configs",
+ "concepts": [
+  {
+   "id": "alpha-rule",
+   "title": "Alpha rule",
+   "skill": "claude/skills/alpha-rule/SKILL.md",
+   "problem": "Alpha rule problem text.",
+   "practice": [
+    "Alpha rule step one.",
+    "Alpha rule step two."
+   ],
+   "evidence": "Alpha rule evidence text.",
+   "checks": [
+    {
+     "question": "alpha-rule question 0?",
+     "options": [
+      {
+       "text": "alpha-rule0 right",
+       "correct": true,
+       "why": "alpha-rule0 right because it holds"
+      },
+      {
+       "text": "alpha-rule0 wrong a",
+       "correct": false,
+       "why": "alpha-rule0 a fails"
+      },
+      {
+       "text": "alpha-rule0 wrong b",
+       "correct": false,
+       "why": "alpha-rule0 b fails"
+      }
+     ]
+    },
+    {
+     "question": "alpha-rule question 1?",
+     "options": [
+      {
+       "text": "alpha-rule1 right",
+       "correct": true,
+       "why": "alpha-rule1 right because it holds"
+      },
+      {
+       "text": "alpha-rule1 wrong a",
+       "correct": false,
+       "why": "alpha-rule1 a fails"
+      },
+      {
+       "text": "alpha-rule1 wrong b",
+       "correct": false,
+       "why": "alpha-rule1 b fails"
+      }
+     ]
+    },
+    {
+     "question": "alpha-rule question 2?",
+     "options": [
+      {
+       "text": "alpha-rule2 right",
+       "correct": true,
+       "why": "alpha-rule2 right because it holds"
+      },
+      {
+       "text": "alpha-rule2 wrong a",
+       "correct": false,
+       "why": "alpha-rule2 a fails"
+      },
+      {
+       "text": "alpha-rule2 wrong b",
+       "correct": false,
+       "why": "alpha-rule2 b fails"
+      }
+     ]
+    }
+   ],
+   "reviewed": {
+    "by": "owner",
+    "date": "2026-12-01"
+   }
+  },
+  {
+   "id": "beta-rule",
+   "title": "Beta rule",
+   "skill": "claude/skills/beta-rule/SKILL.md",
+   "problem": "Beta rule problem text.",
+   "practice": [
+    "Beta rule step one.",
+    "Beta rule step two."
+   ],
+   "evidence": "Beta rule evidence text.",
+   "checks": [
+    {
+     "question": "beta-rule question 0?",
+     "options": [
+      {
+       "text": "beta-rule0 right",
+       "correct": true,
+       "why": "beta-rule0 right because it holds"
+      },
+      {
+       "text": "beta-rule0 wrong a",
+       "correct": false,
+       "why": "beta-rule0 a fails"
+      },
+      {
+       "text": "beta-rule0 wrong b",
+       "correct": false,
+       "why": "beta-rule0 b fails"
+      }
+     ]
+    },
+    {
+     "question": "beta-rule question 1?",
+     "options": [
+      {
+       "text": "beta-rule1 right",
+       "correct": true,
+       "why": "beta-rule1 right because it holds"
+      },
+      {
+       "text": "beta-rule1 wrong a",
+       "correct": false,
+       "why": "beta-rule1 a fails"
+      },
+      {
+       "text": "beta-rule1 wrong b",
+       "correct": false,
+       "why": "beta-rule1 b fails"
+      }
+     ]
+    },
+    {
+     "question": "beta-rule question 2?",
+     "options": [
+      {
+       "text": "beta-rule2 right",
+       "correct": true,
+       "why": "beta-rule2 right because it holds"
+      },
+      {
+       "text": "beta-rule2 wrong a",
+       "correct": false,
+       "why": "beta-rule2 a fails"
+      },
+      {
+       "text": "beta-rule2 wrong b",
+       "correct": false,
+       "why": "beta-rule2 b fails"
+      }
+     ]
+    }
+   ],
+   "reviewed": {
+    "by": "owner",
+    "date": "2026-12-02"
+   }
+  }
+ ]
+}

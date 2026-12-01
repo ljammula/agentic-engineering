@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import verify  # noqa: E402
-from helpers import edit_bundle, make_site  # noqa: E402
+from helpers import add_configs, edit_bundle, edit_configs, make_site  # noqa: E402
 
 
 class VerifyTest(unittest.TestCase):
@@ -176,6 +176,103 @@ class VerifyTest(unittest.TestCase):
         deny = self.root / "deny.txt"
         deny.write_text("zzz\n")
         self.assertEqual(verify.check_leaks(self.docs, self.data, deny), [f"{self.docs / 'blob.bin'} is binary, not scanned"])
+
+
+class ConfigsVerifyTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_site(self._tmp.name)
+        add_configs(self.root)
+        self.docs = self.root / "docs"
+        self.configs = self.root / "data" / "configs"
+        self.deny_path = str(self.root / "none.txt")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def run_verify(self):
+        build.write(self.root)
+        return verify.run(self.root, deny=self.deny_path)
+
+    def test_good_configs_pass_every_check(self):
+        self.assertEqual(self.run_verify(), 0)
+
+    def test_zero_concept_export_passes(self):
+        edit_configs(self.root, lambda b: b.update(concepts=[]))
+        manifest = self.configs / "manifest.json"
+        manifest.write_text(manifest.read_text().replace('"concepts": 2', '"concepts": 0'))
+        self.assertEqual(self.run_verify(), 0)
+
+    def test_missing_configs_folder_passes(self):
+        import shutil
+        shutil.rmtree(self.configs)
+        self.assertEqual(self.run_verify(), 0)
+
+    def test_hash_mismatch(self):
+        edit_configs(self.root, lambda b: b.update(source="changed"), rehash=False)
+        problems = verify.check_manifest(self.configs, "concepts")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("bundle_sha256", problems[0])
+        self.assertEqual(self.run_verify(), 1)
+
+    def test_concept_count_mismatch(self):
+        edit_configs(self.root, lambda b: b["concepts"].pop())
+        self.assertEqual(verify.check_manifest(self.configs, "concepts"), ["manifest concepts 2 != 1 concepts in bundle"])
+
+    def test_unreviewed_concept_fails(self):
+        edit_configs(self.root, lambda b: b["concepts"][0].update(reviewed=None))
+        self.assertEqual(
+            verify.check_concepts(self.configs),
+            ["concept alpha-rule: not reviewed (needs reviewed.by and reviewed.date)"],
+        )
+        with self.assertRaises(ValueError):
+            build.write(self.root)
+
+    def test_missing_reviewed_key_fails(self):
+        edit_configs(self.root, lambda b: b["concepts"][1].pop("reviewed"))
+        self.assertEqual(len(verify.check_concepts(self.configs)), 1)
+
+    def test_incomplete_and_duplicate_concepts_fail(self):
+        def plant(b):
+            b["concepts"][0].update(title=" ", practice=[])
+            b["concepts"][1]["id"] = "alpha-rule"
+        edit_configs(self.root, plant)
+        problems = verify.check_concepts(self.configs)
+        self.assertIn("concept alpha-rule: empty title", problems)
+        self.assertIn("concept alpha-rule: empty practice", problems)
+        self.assertIn("concept alpha-rule: duplicate id", problems)
+
+    def test_bad_concept_check_two_correct(self):
+        def plant(b):
+            b["concepts"][1]["checks"][2]["options"][1]["correct"] = True
+        edit_configs(self.root, plant)
+        self.assertEqual(
+            verify.check_quiz_schema(self.root / "data" / "aag", self.configs),
+            ["cfg beta-rule check 2: 2 correct options, expected 1"],
+        )
+        self.assertEqual(self.run_verify(), 1)
+
+    def test_missing_concept_container(self):
+        build.write(self.root)
+        index = self.docs / "index.html"
+        index.write_text(index.read_text().replace('id="c-beta-rule"', 'id="gone"'))
+        self.assertEqual(
+            verify.check_anchors(self.docs, self.root / "data" / "aag", self.configs),
+            ['no container id="c-beta-rule" in index.html'],
+        )
+
+    def test_leak_word_in_configs_fails_without_naming_it(self):
+        deny = self.root / "deny.txt"
+        deny.write_text("zzz-never-present\n")
+        build.write(self.root)
+        self.assertEqual(verify.check_leaks(self.docs, self.root / "data" / "aag", deny, [self.configs]), [])
+        edit_configs(self.root, lambda b: b["concepts"][0].update(evidence="has sentinelword inside"))
+        deny.write_text("sentinelword\n")
+        problems = verify.check_leaks(self.docs, self.root / "data" / "aag", deny, [self.configs])
+        self.assertEqual(len(problems), 1)
+        self.assertIn("configs", problems[0])
+        self.assertNotIn("sentinelword", problems[0])
+        self.assertEqual(verify.run(self.root, deny=str(deny)), 1)
 
 
 if __name__ == "__main__":
