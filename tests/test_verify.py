@@ -182,7 +182,7 @@ class VerifyTest(unittest.TestCase):
         good.write_text("zzz-never-present\n")
         self.assertEqual(verify.run(self.root, deny=str(good), require_deny=True), 0)
 
-    def test_leak_check_scans_hand_written_public_dirs(self):
+    def test_leak_check_scans_the_whole_tree_but_git_and_caches(self):
         self.built()
         (self.root / "patterns" / "p" / "__pycache__").mkdir(parents=True)
         (self.root / "patterns" / "p" / "__pycache__" / "x.pyc").write_bytes(b"\xff\xfe\x00")
@@ -193,6 +193,12 @@ class VerifyTest(unittest.TestCase):
         out = verify.run(self.root, deny=str(deny), require_deny=True)
         self.assertEqual(out, 1)
         (self.root / "harness" / "model.py").write_text("# clean\n")
+        self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 0)
+        (self.root / "README.md").write_text("root file naming sentinelword\n")
+        self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 1)
+        (self.root / "README.md").write_text("clean\n")
+        (self.root / ".git").mkdir()
+        (self.root / ".git" / "HEAD").write_text("sentinelword\n")
         self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 0)
 
     def edit_manifest(self, mutate):

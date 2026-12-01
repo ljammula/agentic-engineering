@@ -42,7 +42,7 @@ make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
 | `AAG` | `../agent-approval-gate` |
 | `CONFIGS` | `../agent-configs` |
 | `VIDEO` | `$(AAG)-notes/release/aag-v2.mp4` |
-| `DENY` | `../agent-approval-gate-notes/leak-words.txt` (exported to `verify.py`) |
+| `DENY` | `~/.config/agentic-engineering/leak-words.txt` (exported to `verify.py`; keep the list outside the repo) |
 
 `data/aag/` and `data/configs/` are generated; never edit them by hand. A missing `data/configs/` is treated as zero concepts.
 
@@ -81,8 +81,8 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                    practice non-empty, `reviewed` has by and date: an unreviewed concept fails)
                    2 trace sources labelled           3 quiz schema, units, scenarios and concept checks
                    4 references and path membership   5 in-page anchors, u-<id> and c-<id> containers
-                   6 no external resource loads       7 leak check against $DENY over docs/, data/aag,
-                                                        data/configs, patterns/, harness/, notes/ (mp4 not read)
+                   6 no external resource loads       7 leak check against $DENY over every file in
+                                                        the repo but .git/ and caches (mp4 not read)
                    native patterns complete: every patterns/*/pattern.json has all fields, id equal to its
                    folder, >=1 reference (title, https url, kind paper|vendor|post, int year), an existing
                    example file, `reviewed`, valid checks and requires/confused_with ids that exist
@@ -90,8 +90,8 @@ unittest + node    build, catalogue, verify, harness, pattern examples and quiz 
 ```
 
 The leak check reads the deny list named by `DENY` (default
-`../agent-approval-gate-notes/leak-words.txt`) and never stores its words here. It also scans `patterns/`,
-`harness/` and `notes/`. Without a deny list it prints `SKIPPED`; with `REQUIRE_DENY=1` a missing or empty list fails.
+`~/.config/agentic-engineering/leak-words.txt`) and never stores its words here. It scans every file in the repo
+except `.git/`, caches and `.mp4` video, since all of it is public. Without a deny list it prints `SKIPPED`; with `REQUIRE_DENY=1` a missing or empty list fails.
 CI runs the same `make verify` (`.github/workflows/verify.yml`) with the list from the `LEAK_WORDS` secret and
 `REQUIRE_DENY=1`; only fork pull requests, which get no secrets, skip it with a warning.
 

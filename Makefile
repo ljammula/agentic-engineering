@@ -2,7 +2,7 @@ PYTHON ?= python3
 AAG ?= ../agent-approval-gate
 CONFIGS ?= ../agent-configs
 VIDEO ?= $(AAG)-notes/release/aag-v2.mp4
-DENY ?= ../agent-approval-gate-notes/leak-words.txt
+DENY ?= $(HOME)/.config/agentic-engineering/leak-words.txt
 export DENY
 
 .PHONY: verify build sync

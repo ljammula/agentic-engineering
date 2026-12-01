@@ -9,8 +9,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_DENY = "../agent-approval-gate-notes/leak-words.txt"
-PUBLIC_DIRS = ("patterns", "harness", "notes")  # hand-written public content, scanned too
+DEFAULT_DENY = os.path.expanduser("~/.config/agentic-engineering/leak-words.txt")
+SKIPPED_PARTS = {".git", "__pycache__", "node_modules"}  # not published, or compiled from scanned files
 LOADING_TAGS = {"script": "src", "img": "src", "iframe": "src", "source": "src",
                 "audio": "src", "video": "src", "track": "src", "link": "href"}
 EXTRA_LOADS = {("video", "poster")}
@@ -219,27 +219,40 @@ def check_no_external_loads(docs_dir):
     return problems
 
 
+def deny_words(deny_path):
+    """(line number, lowercased word) for each non-blank, non-comment line of the deny list."""
+    lines = [ln.strip() for ln in Path(deny_path).read_text(encoding="utf-8").splitlines()]
+    return [(i, w.lower()) for i, w in enumerate(lines, 1) if w and not w.startswith("#")]
+
+
+def tree_files(folder, skip=None):
+    """Every file under folder except .git, caches and the `skip` file."""
+    skip = Path(skip).resolve() if skip else None
+    for f in sorted(Path(folder).rglob("*")):
+        if f.is_file() and not SKIPPED_PARTS.intersection(f.relative_to(folder).parts) and f.resolve() != skip:
+            yield f
+
+
 def check_leaks(docs_dir, data_dir, deny_path, extra_dirs=()):
-    problems = []
-    words = [ln.strip() for ln in Path(deny_path).read_text(encoding="utf-8").splitlines()]
-    words = [(i, w.lower()) for i, w in enumerate(words, 1) if w and not w.startswith("#")]
-    for folder in (docs_dir, data_dir, *extra_dirs):
-        for f in sorted(Path(folder).rglob("*")):
-            if not f.is_file():
-                continue
-            if "__pycache__" in f.parts:
-                continue  # compiled from the scanned .py files
-            if f.suffix.lower() == ".mp4":
-                continue  # binary video: its captions file is scanned instead
-            try:
-                text = f.read_text(encoding="utf-8").lower()
-            except UnicodeDecodeError:
-                problems.append(f"{f} is binary, not scanned")
-                continue
-            for line_no, w in words:
-                if w in text:
-                    problems.append(f"{f} matches deny-list line {line_no}")
-    return problems
+    words = deny_words(deny_path)
+    return [p for folder in (docs_dir, data_dir, *extra_dirs) for f in tree_files(folder) for p in scan_file(f, words)]
+
+
+def check_tree_leaks(root, deny_path):
+    """The whole tree, not only the generated site: every file in this repo is public. The deny list is
+    skipped when it sits inside the tree (tests); a real one lives outside the repo."""
+    words = deny_words(deny_path)
+    return [p for f in tree_files(root, skip=deny_path) for p in scan_file(f, words)]
+
+
+def scan_file(f, words):
+    if f.suffix.lower() == ".mp4":
+        return []  # binary video: its captions file is scanned instead
+    try:
+        text = f.read_text(encoding="utf-8").lower()
+    except UnicodeDecodeError:
+        return [f"{f} is binary, not scanned"]
+    return [f"{f} matches deny-list line {line_no}" for line_no, w in words if w in text]
 
 
 PATTERN_FIELDS = (
@@ -343,19 +356,15 @@ def run(root=ROOT, deny=None, require_deny=None):
         for p in problems:
             print("     " + p)
         failed += bool(problems)
-    failed += leak_step(root, deny, configs, require_deny)
+    failed += leak_step(root, deny, require_deny)
     return 1 if failed else 0
 
 
 def deny_words_present(deny):
-    path = Path(deny)
-    if not path.is_file():
-        return False
-    lines = (ln.strip() for ln in path.read_text(encoding="utf-8").splitlines())
-    return any(ln and not ln.startswith("#") for ln in lines)
+    return Path(deny).is_file() and bool(deny_words(deny))
 
 
-def leak_step(root, deny, configs, require_deny):
+def leak_step(root, deny, require_deny):
     """Run the leak check; 1 when it fails. Without a deny list it is skipped, unless it is required (CI)."""
     if not deny_words_present(deny):
         if require_deny:
@@ -363,9 +372,7 @@ def leak_step(root, deny, configs, require_deny):
             return 1
         print("leak check SKIPPED: no deny list, nothing was scanned for private words")
         return 0
-    extra = [configs] if configs else []
-    extra += [root / d for d in PUBLIC_DIRS if (root / d).is_dir()]
-    problems = check_leaks(root / "docs", root / "data" / "aag", deny, extra)
+    problems = check_tree_leaks(root, deny)
     print(("FAIL " if problems else "ok   ") + "leak check against the deny list")
     for p in problems:
         print("     " + p)
