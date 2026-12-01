@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DENY = "../agent-approval-gate-notes/leak-words.txt"
+PUBLIC_DIRS = ("patterns", "harness", "notes")  # hand-written public content, scanned too
 LOADING_TAGS = {"script": "src", "img": "src", "iframe": "src", "source": "src",
                 "audio": "src", "video": "src", "track": "src", "link": "href"}
 EXTRA_LOADS = {("video", "poster")}
@@ -222,6 +223,8 @@ def check_leaks(docs_dir, data_dir, deny_path, extra_dirs=()):
         for f in sorted(Path(folder).rglob("*")):
             if not f.is_file():
                 continue
+            if "__pycache__" in f.parts:
+                continue  # compiled from the scanned .py files
             if f.suffix.lower() == ".mp4":
                 continue  # binary video: its captions file is scanned instead
             try:
@@ -235,8 +238,10 @@ def check_leaks(docs_dir, data_dir, deny_path, extra_dirs=()):
     return problems
 
 
-def run(root=ROOT, deny=None):
+def run(root=ROOT, deny=None, require_deny=None):
     root = Path(root)
+    if require_deny is None:
+        require_deny = os.environ.get("REQUIRE_DENY") == "1"
     docs, data = root / "docs", root / "data" / "aag"
     deny = deny if deny is not None else os.environ.get("DENY", DEFAULT_DENY)
     configs = configs_dir(root)
@@ -260,15 +265,33 @@ def run(root=ROOT, deny=None):
         for p in problems:
             print("     " + p)
         failed += bool(problems)
-    if Path(deny).is_file():
-        problems = check_leaks(docs, data, deny, [configs] if configs else [])
-        print(("FAIL " if problems else "ok   ") + "leak check against the deny list")
-        for p in problems:
-            print("     " + p)
-        failed += bool(problems)
-    else:
-        print("leak check skipped (no deny list)")
+    failed += leak_step(root, deny, configs, require_deny)
     return 1 if failed else 0
+
+
+def deny_words_present(deny):
+    path = Path(deny)
+    if not path.is_file():
+        return False
+    lines = (ln.strip() for ln in path.read_text(encoding="utf-8").splitlines())
+    return any(ln and not ln.startswith("#") for ln in lines)
+
+
+def leak_step(root, deny, configs, require_deny):
+    """Run the leak check; 1 when it fails. Without a deny list it is skipped, unless it is required (CI)."""
+    if not deny_words_present(deny):
+        if require_deny:
+            print("FAIL leak check: REQUIRE_DENY=1 but the deny list is missing or empty")
+            return 1
+        print("leak check SKIPPED: no deny list, nothing was scanned for private words")
+        return 0
+    extra = [configs] if configs else []
+    extra += [root / d for d in PUBLIC_DIRS if (root / d).is_dir()]
+    problems = check_leaks(root / "docs", root / "data" / "aag", deny, extra)
+    print(("FAIL " if problems else "ok   ") + "leak check against the deny list")
+    for p in problems:
+        print("     " + p)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

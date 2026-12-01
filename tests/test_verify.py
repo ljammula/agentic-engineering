@@ -25,7 +25,7 @@ class VerifyTest(unittest.TestCase):
 
     def test_good_fixture_passes_every_check(self):
         self.built()
-        self.assertEqual(verify.run(self.root, deny=str(self.root / "none.txt")), 0)
+        self.assertEqual(verify.run(self.root, deny=str(self.root / "none.txt"), require_deny=False), 0)
 
     def test_hash_mismatch(self):
         edit_bundle(self.root, lambda b: b.update(source="changed"), rehash=False)
@@ -115,7 +115,31 @@ class VerifyTest(unittest.TestCase):
 
     def test_leak_check_skipped_without_deny_list(self):
         self.built()
-        self.assertEqual(verify.run(self.root, deny=str(self.root / "absent.txt")), 0)
+        self.assertEqual(verify.run(self.root, deny=str(self.root / "absent.txt"), require_deny=False), 0)
+
+    def test_leak_check_fails_closed_when_required(self):
+        self.built()
+        empty = self.root / "empty.txt"
+        empty.write_text("# only a comment\n\n")
+        for deny in (self.root / "absent.txt", empty):
+            with self.subTest(deny=deny.name):
+                self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 1)
+        good = self.root / "deny.txt"
+        good.write_text("zzz-never-present\n")
+        self.assertEqual(verify.run(self.root, deny=str(good), require_deny=True), 0)
+
+    def test_leak_check_scans_hand_written_public_dirs(self):
+        self.built()
+        (self.root / "patterns" / "p" / "__pycache__").mkdir(parents=True)
+        (self.root / "patterns" / "p" / "__pycache__" / "x.pyc").write_bytes(b"\xff\xfe\x00")
+        (self.root / "harness").mkdir()
+        (self.root / "harness" / "model.py").write_text("# mentions sentinelword here\n")
+        deny = self.root / "deny.txt"
+        deny.write_text("sentinelword\n")
+        out = verify.run(self.root, deny=str(deny), require_deny=True)
+        self.assertEqual(out, 1)
+        (self.root / "harness" / "model.py").write_text("# clean\n")
+        self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 0)
 
     def edit_manifest(self, mutate):
         import json
@@ -192,7 +216,7 @@ class ConfigsVerifyTest(unittest.TestCase):
 
     def run_verify(self):
         build.write(self.root)
-        return verify.run(self.root, deny=self.deny_path)
+        return verify.run(self.root, deny=self.deny_path, require_deny=False)
 
     def test_good_configs_pass_every_check(self):
         self.assertEqual(self.run_verify(), 0)
