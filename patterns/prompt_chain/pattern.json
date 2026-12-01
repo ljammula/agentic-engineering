@@ -27,7 +27,8 @@
  "path": "foundations",
  "example": {
   "file": "example.py",
-  "run": "AE_MODEL=claude-cli python3 patterns/prompt_chain/example.py"
+  "run": "AE_MODEL=claude-cli python3 patterns/prompt_chain/example.py",
+  "expect": "(?s)^(?=.*\\b(3|three)\\b)(?=.*oak desk lamp)(?=.*leeds)"
  },
  "references": [
   {

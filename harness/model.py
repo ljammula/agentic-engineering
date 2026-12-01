@@ -4,8 +4,11 @@ Copy this file next to an example and pick the model with `AE_MODEL`:
 
     AE_MODEL=scripted:<answers.json>   canned answers, in order (tests, offline runs)
     AE_MODEL=claude-cli[:<model>]      `claude -p` on your own login (default model: sonnet)
+    AE_MODEL=codex-cli[:<model>]       `codex exec` on your own login (default: Codex's own default model)
     AE_MODEL=openai:<model>            any OpenAI-compatible chat endpoint: OPENAI_BASE_URL
                                        (default https://api.openai.com/v1) and optional OPENAI_API_KEY
+
+Tool-calling patterns need a `ToolModel` (`complete_tools`); only `openai:<model>` is one.
 
 Stdlib only, Python 3.10+. A rewrite of the model port in agent-approval-gate
 (https://github.com/ljammula/agent-approval-gate, Apache-2.0); the claude-cli isolation flags are
@@ -17,6 +20,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import tempfile
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -49,6 +53,43 @@ class Reply:
 
 class Model(Protocol):
     def complete(self, request: Request) -> Reply: ...
+
+
+@dataclass(frozen=True)
+class Tool:
+    name: str
+    description: str
+    parameters: dict[str, Any]  # JSON schema of the arguments
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    id: str
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ToolTurn:
+    """One assistant turn: either text (the final answer) or tool calls to run, and the message to append."""
+
+    text: str
+    calls: list[ToolCall]
+    message: dict[str, Any]
+    model: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+class ToolModel(Model, Protocol):
+    """A model with native tool calling. `messages` are OpenAI chat messages; append `turn.message`, then
+    one `{"role": "tool", "tool_call_id": call.id, "content": result}` per call, and ask again."""
+
+    def complete_tools(self, messages: list[dict[str, Any]], tools: list[Tool], timeout_s: float = 180.0) -> ToolTurn: ...
+
+
+def supports_tools(model: Model) -> bool:
+    return callable(getattr(model, "complete_tools", None))
 
 
 class ScriptedModel:
@@ -158,6 +199,84 @@ class ClaudeCli:
         )
 
 
+# ---- codex exec ------------------------------------------------------------------------------
+
+
+class CodexCli:
+    """`codex exec` on the user's own login, read-only sandbox, no user config or rules, no saved session,
+    in an empty temporary directory. API-key variables are removed from its environment.
+
+    Per-call overhead: one process start and Codex's own agent prompt, about 18k input tokens a call
+    (mostly served from its cache after the first). Schemas go in the prompt, not `--output-schema`,
+    which accepts only the strict subset.
+    """
+
+    STRIPPED = ("OPENAI_API_KEY", "CODEX_API_KEY")
+
+    def __init__(
+        self,
+        model: str = "",
+        *,
+        binary: str = "codex",
+        runner: Runner = subprocess_runner,
+        environ: Mapping[str, str] | None = None,
+    ) -> None:
+        self.model, self.binary, self._runner, self._environ = model, binary, runner, environ
+
+    def argv(self, workdir: str) -> list[str]:
+        model = ["-m", self.model] if self.model else []
+        return [
+            self.binary, "exec", *model, "-s", "read-only", "--skip-git-repo-check", "--ephemeral",
+            "--ignore-user-config", "--ignore-rules", "--json", "-C", workdir, "-",
+        ]  # fmt: skip
+
+    def complete(self, request: Request) -> Reply:
+        stdin = request.system
+        if request.schema is not None:
+            stdin += "\n\nThe answer must be JSON matching this schema:\n" + json.dumps(request.schema)
+        stdin += "\n\n" + request.prompt
+        source = os.environ if self._environ is None else self._environ
+        env = {k: v for k, v in source.items() if k not in self.STRIPPED}
+        with tempfile.TemporaryDirectory() as workdir:
+            out = self._runner(self.argv(workdir), stdin, env, request.timeout_s)
+        return self._reply(out)
+
+    def _reply(self, out: RunOutput) -> Reply:
+        if out.returncode != 0:
+            raise ModelError(f"codex exited {out.returncode}: {(out.stderr or out.stdout).strip()[:500]}")
+        text, usage = None, {}
+        for event in _json_lines(out.stdout):
+            kind = event.get("type")
+            if kind in ("turn.failed", "error"):
+                raise ModelError(f"codex reported an error: {json.dumps(event)[:500]}")
+            item = event.get("item") if isinstance(event.get("item"), dict) else {}
+            if kind == "item.completed" and item.get("type") == "agent_message":
+                text = str(item.get("text") or "")
+            if kind == "turn.completed" and isinstance(event.get("usage"), dict):
+                usage = event["usage"]
+        if text is None:
+            raise ModelError("codex returned no agent message")
+        spent = int(usage.get("input_tokens") or 0) - int(usage.get("cached_input_tokens") or 0)
+        return Reply(
+            text=text,
+            model=f"codex-cli:{self.model or 'default'}",
+            input_tokens=spent + int(usage.get("cache_write_input_tokens") or 0),
+            output_tokens=int(usage.get("output_tokens") or 0),
+        )
+
+
+def _json_lines(stdout: str) -> list[dict[str, Any]]:
+    events = []
+    for line in stdout.splitlines():
+        try:
+            value = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict):
+            events.append(value)
+    return events
+
+
 # ---- OpenAI-compatible chat completions -------------------------------------------------------
 
 
@@ -230,12 +349,37 @@ class OpenAiCompatible:
         payload = self._transport(url, self.headers(), self.body(request), request.timeout_s)
         return self._reply(payload)
 
+    def complete_tools(self, messages: list[dict[str, Any]], tools: list[Tool], timeout_s: float = 180.0) -> ToolTurn:
+        body = {
+            "model": self.model,
+            "messages": messages,
+            "max_tokens": MAX_TOKENS,
+            "tools": [
+                {"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}}
+                for t in tools
+            ],
+        }
+        payload = self._transport(self.base_url + "/chat/completions", self.headers(), body, timeout_s)
+        message = _first_message(payload)
+        calls = [_tool_call(raw) for raw in message.get("tool_calls") or []]
+        text = message.get("content") if isinstance(message.get("content"), str) else ""
+        if not calls and not text:
+            raise ModelError(f"{self.base_url} returned neither text nor tool calls")
+        usage = payload.get("usage") if isinstance(payload.get("usage"), dict) else {}
+        kept = {"role": "assistant", "content": text or None}
+        if message.get("tool_calls"):
+            kept["tool_calls"] = message["tool_calls"]
+        return ToolTurn(
+            text=text,
+            calls=calls,
+            message=kept,
+            model=f"openai:{self.model}",
+            input_tokens=int(usage.get("prompt_tokens") or 0),
+            output_tokens=int(usage.get("completion_tokens") or 0),
+        )
+
     def _reply(self, payload: dict[str, Any]) -> Reply:
-        choices = payload.get("choices")
-        first = choices[0] if isinstance(choices, list) and choices and isinstance(choices[0], dict) else {}
-        message = first.get("message") if isinstance(first.get("message"), dict) else {}
-        if message.get("refusal"):
-            raise ModelError(f"the model refused to answer: {str(message['refusal'])[:200]}")
+        message = _first_message(payload)
         text = message.get("content")
         if not isinstance(text, str) or not text:
             raise ModelError(f"{self.base_url} returned no content")
@@ -246,6 +390,26 @@ class OpenAiCompatible:
             input_tokens=int(usage.get("prompt_tokens") or 0),
             output_tokens=int(usage.get("completion_tokens") or 0),
         )
+
+
+def _first_message(payload: dict[str, Any]) -> dict[str, Any]:
+    choices = payload.get("choices")
+    first = choices[0] if isinstance(choices, list) and choices and isinstance(choices[0], dict) else {}
+    message = first.get("message") if isinstance(first.get("message"), dict) else {}
+    if message.get("refusal"):
+        raise ModelError(f"the model refused to answer: {str(message['refusal'])[:200]}")
+    return message
+
+
+def _tool_call(raw: Any) -> ToolCall:
+    fn = raw.get("function") if isinstance(raw, dict) and isinstance(raw.get("function"), dict) else {}
+    try:
+        arguments = json.loads(fn.get("arguments") or "{}")
+    except json.JSONDecodeError as exc:
+        raise ModelError(f"tool call {fn.get('name')!r} has arguments that are not JSON") from exc
+    if not isinstance(arguments, dict) or not fn.get("name"):
+        raise ModelError(f"malformed tool call: {str(raw)[:200]}")
+    return ToolCall(id=str(raw.get("id") or ""), name=str(fn["name"]), arguments=arguments)
 
 
 # ---- choosing a model -------------------------------------------------------------------------
@@ -260,6 +424,8 @@ def model_from_env(environ: Mapping[str, str] | None = None) -> Model:
         return ScriptedModel.from_file(arg)
     if kind == "claude-cli":
         return ClaudeCli(arg or "sonnet")
+    if kind == "codex-cli":
+        return CodexCli(arg)
     if kind == "openai" and arg:
         return OpenAiCompatible(
             arg,
@@ -267,5 +433,5 @@ def model_from_env(environ: Mapping[str, str] | None = None) -> Model:
             api_key=env.get("OPENAI_API_KEY") or None,
         )
     raise ValueError(
-        f"{ENV_MODEL}={setting!r}: use scripted:<answers.json>, claude-cli[:<model>] or openai:<model>"
+        f"{ENV_MODEL}={setting!r}: use scripted:<answers.json>, claude-cli[:<model>], codex-cli[:<model>] or openai:<model>"
     )

@@ -103,5 +103,10 @@
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/orchestrator_workers/example.py",
+  "expect": "(?s)^(?=.*postgres)(?=.*sqlite)(?=.*redis)"
  }
 }

@@ -19,7 +19,8 @@
  "path": "alpha",
  "example": {
   "file": "example.py",
-  "run": "python3 patterns/one/example.py"
+  "run": "python3 patterns/one/example.py",
+  "expect": "example of one"
  },
  "references": [
   {

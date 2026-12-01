@@ -221,11 +221,13 @@
     var badges = h("p", { class: "badges" }, h("span", { class: "badge state-" + state, text: STATE_LABEL[state] }));
     if (ev.result) badges.appendChild(h("span", { class: "badge verdict-" + ev.result.verdict, text: VERDICT_LABEL[ev.result.verdict] }));
     root.appendChild(h("h3", { class: "unit-title", text: u.title }));
+    if (u.summary) root.appendChild(h("p", { class: "unit-summary", text: u.summary }));
     root.appendChild(badges);
     if (u.aliases.length) root.appendChild(h("p", { class: "aliases", text: "Also called: " + u.aliases.join(", ") }));
     root.appendChild(section("The problem", para(u.problem)));
     root.appendChild(section("How it flows", h("pre", { class: "flow", tabindex: "0" }, u.flow.join("\n"))));
     root.appendChild(section("What it costs", para(u.cost)));
+    if (u.use_when) root.appendChild(section("Use it when", para(u.use_when)));
     root.appendChild(section("Not for", para(u.not_for)));
     if (ev.out_of_scope) root.appendChild(section("Why it is not built here", para(ev.out_of_scope)));
     if (ev.scenario) root.appendChild(section("Example (" + ev.scenario.example + ")", para(ev.scenario.text)));

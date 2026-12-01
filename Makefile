@@ -5,7 +5,7 @@ VIDEO ?= $(AAG)-notes/release/aag-v2.mp4
 DENY ?= $(HOME)/.config/agentic-engineering/leak-words.txt
 export DENY
 
-.PHONY: verify build sync
+.PHONY: verify build sync new live
 
 verify:
 	$(PYTHON) build.py --check && $(PYTHON) verify.py && $(PYTHON) -m unittest discover -s tests && $(PYTHON) -m unittest discover -s patterns -t . && node --test src/*.test.js
@@ -18,3 +18,9 @@ sync:
 	mkdir -p $(CURDIR)/data/configs
 	$(PYTHON) $(CONFIGS)/learn/export.py --out $(CURDIR)/data/configs --deny $(DENY) --commit $$(git -C $(CONFIGS) rev-parse HEAD)
 	$(PYTHON) build.py
+
+new:
+	$(PYTHON) new_pattern.py $(P)
+
+live:
+	$(PYTHON) live.py $(P)
