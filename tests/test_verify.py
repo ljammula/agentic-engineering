@@ -80,16 +80,6 @@ class CheckPatternsTest(unittest.TestCase):
         self.edit(lambda p: p.pop("example"))
         self.assertEqual(verify.check_patterns(self.root), [])
 
-    def test_stub_exempts_only_problem_cost_not_for_and_checks(self):
-        def stub(p):
-            p.update(problem="", not_for="", cost="", checks=[])
-        self.edit(stub)
-        self.assertEqual(len(verify.check_patterns(self.root)), 4)
-        self.edit(lambda p: p.update(stub=True))
-        self.assertEqual(verify.check_patterns(self.root), [])
-        self.edit(lambda p: p.update(summary=""))
-        self.assertEqual(verify.check_patterns(self.root), ["pattern solo: empty summary"])
-
     def test_book_reference_kind_is_accepted_and_unknown_kind_is_not(self):
         self.edit(lambda p: p["references"][0].update(kind="book"))
         self.assertEqual(verify.check_patterns(self.root), [])

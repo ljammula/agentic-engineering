@@ -288,8 +288,6 @@ PATTERN_FIELDS = (
     "id", "title", "canonical", "summary", "problem", "flow", "use_when", "not_for", "cost",
     "path", "references", "checks",
 )
-# A stub pattern (`"stub": true`) has no problem, cost, not_for or checks yet; every other field is still required.
-STUB_EXEMPT = ("problem", "not_for", "cost", "checks")
 REFERENCE_KINDS = {"paper", "vendor", "post", "book"}
 
 
@@ -323,8 +321,7 @@ def check_example(path, label, example):
 
 def check_pattern_fields(path, pattern):
     label = f"pattern {path.parent.name}"
-    exempt = STUB_EXEMPT if pattern.get("stub") is True else ()
-    problems = [f"{label}: empty {k}" for k in PATTERN_FIELDS if not pattern.get(k) and k not in exempt]
+    problems = [f"{label}: empty {k}" for k in PATTERN_FIELDS if not pattern.get(k)]
     if pattern.get("id") != path.parent.name:
         problems.append(f'{label}: id {pattern.get("id")} does not match its folder')
     if not isinstance(pattern.get("requires_tools"), bool):
