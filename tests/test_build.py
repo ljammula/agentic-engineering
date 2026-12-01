@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
-from helpers import add_configs, make_site  # noqa: E402
+from helpers import GOOD_CHECKS, add_configs, add_note, make_site  # noqa: E402
 
 
 class BuildTest(unittest.TestCase):
@@ -201,3 +201,65 @@ class ConceptsBuildTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NotesAndCoverageTest(unittest.TestCase):
+    def page(self, with_notes):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_site(tmp)
+            if with_notes:
+                add_note(root, "old", "title: Old lesson\ndate: 2026-11-01\n", "Older text.\n")
+                add_note(
+                    root, "new-one",
+                    "title: New lesson\ndate: 2026-12-01\nrelated: one\nref: Docs | https://example.org/d\n",
+                    "Para.\n\n- a\n- b\n", checks=GOOD_CHECKS,
+                )
+            return build.build_files(root)["index.html"].decode()
+
+    def test_no_notes_means_no_band_nav_or_filter(self):
+        page = self.page(False)
+        self.assertNotIn('id="notes"', page)
+        self.assertNotIn('href="#notes"', page)
+        self.assertNotIn('<option value="notes">', page)
+        self.assertIn('"notes":[]', page)
+
+    def test_notes_band_nav_filter_and_data(self):
+        page = self.page(True)
+        self.assertIn('<a href="#notes">Notes</a>', page)
+        self.assertIn('<option value="notes">Notes</option>', page)
+        band = page.split('id="notes"')[1].split("</section>")[0]
+        self.assertLess(band.index("New lesson"), band.index("Old lesson"))
+        self.assertIn('<article class="note" id="n-new-one">', band)
+        self.assertIn("<ul><li>a</li><li>b</li></ul>", band)
+        self.assertIn('<a href="#u-one">one</a>', band)
+        self.assertIn('<a href="https://example.org/d" rel="noopener">Docs</a>', band)
+        self.assertIn('"notes":[{"id":"new-one","title":"New lesson"', page)
+        self.assertIn("<b>4</b> quiz questions", page)
+
+    def test_note_without_checks_has_no_filter_option(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_site(tmp)
+            add_note(root, "plain", "title: P\ndate: 2026-12-01\n")
+            page = build.build_files(root)["index.html"].decode()
+        self.assertIn('id="n-plain"', page)
+        self.assertNotIn('<option value="notes">', page)
+
+    def test_notes_band_follows_choosing_without_concepts(self):
+        page = self.page(True)
+        self.assertLess(page.index('id="choosing"'), page.index('id="notes"'))
+        self.assertLess(page.index('id="notes"'), page.index('id="review"'))
+
+    def test_coverage_band_counts_from_the_catalogue(self):
+        page = self.page(False)
+        self.assertIn('<a href="#coverage">Coverage</a>', page)
+        band = page.split('id="coverage"')[1].split("</section>")[0]
+        self.assertIn("2 of 3 patterns written", band)
+        self.assertIn('<li><a href="#u-one">Native one</a></li>', band)
+        self.assertIn('<li><a href="#u-two">Native two</a></li>', band)
+        self.assertIn(
+            '<li>Future pattern <a href="https://example.org/future" rel="noopener">Ref Future</a> '
+            '<span class="badge state-planned">planned</span></li>',
+            band,
+        )
+        self.assertLess(page.index('id="map"'), page.index('id="coverage"'))
+        self.assertLess(page.index('id="coverage"'), page.index('id="runs"'))

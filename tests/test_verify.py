@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import verify  # noqa: E402
-from helpers import REPO, add_configs, edit_bundle, edit_configs, edit_json, make_site  # noqa: E402
+from helpers import GOOD_CHECKS, REPO, add_note, add_configs, edit_bundle, edit_configs, edit_json, make_site  # noqa: E402
 
 PATTERNS_FIXTURE = REPO / "tests" / "fixtures" / "patterns"
 
@@ -214,6 +214,48 @@ class VerifyTest(unittest.TestCase):
         (self.root / "catalogue.json").write_text("[not json")
         self.assertIn("catalogue.json: unreadable", verify.check_catalogue(self.root)[0])
 
+    def test_good_notes_pass(self):
+        add_note(self.root, "ok", "title: T\ndate: 2026-12-01\nrelated: one\nref: D | https://example.org/d\n",
+                 checks=GOOD_CHECKS)
+        self.assertEqual(verify.check_notes(self.root), [])
+
+    def test_note_parse_errors_are_problems_not_crashes(self):
+        add_note(self.root, "nodate", "title: T\n")
+        add_note(self.root, "badref", "title: T\ndate: 2026-12-01\nref: X | http://e.org\n")
+        add_note(self.root, "empty-title", "title:\ndate: 2026-12-01\n")
+        self.assertEqual(verify.check_notes(self.root), [
+            "note badref.md: ref url 'http://e.org' must start with https://",
+            "note empty-title.md: title is required exactly once and must not be empty",
+            "note nodate.md: date is required exactly once and must not be empty",
+        ])
+
+    def test_note_related_must_be_a_pattern(self):
+        add_note(self.root, "rel", "title: T\ndate: 2026-12-01\nrelated: one, ghost\n")
+        self.assertEqual(verify.check_notes(self.root), ["note rel.md: related unknown pattern ghost"])
+
+    def test_note_checks_use_the_quiz_schema(self):
+        bad = [{"question": "q?", "options": [{"text": "a", "correct": True, "why": "w"},
+                                              {"text": "b", "correct": True, "why": ""}]}]
+        add_note(self.root, "q", "title: T\ndate: 2026-12-01\n", checks=bad)
+        self.assertEqual(verify.check_notes(self.root), [
+            "note q check 0: 2 correct options, expected 1",
+            "note q check 0: option 1 has no why",
+        ])
+
+    def test_stray_checks_file_without_its_note(self):
+        add_note(self.root, "has", "title: T\ndate: 2026-12-01\n")
+        (self.root / "notes" / "orphan.checks.json").write_text("[]")
+        self.assertEqual(verify.check_notes(self.root), ["note orphan.checks.json: no matching orphan.md"])
+
+    def test_note_container_must_be_on_the_page(self):
+        add_note(self.root, "lesson", "title: T\ndate: 2026-12-01\n")
+        self.built()
+        self.assertEqual(verify.check_anchors(self.docs, ["one", "two"], notes=["lesson"]), [])
+        index = self.docs / "index.html"
+        index.write_text(index.read_text().replace('id="n-lesson"', 'id="gone"'))
+        self.assertEqual(verify.check_anchors(self.docs, ["one", "two"], notes=["lesson"]),
+                         ['no container id="n-lesson" in index.html'])
+
     def test_dangling_anchor(self):
         self.built()
         index = self.docs / "index.html"
@@ -226,7 +268,8 @@ class VerifyTest(unittest.TestCase):
         index.write_text(index.read_text().replace('id="u-two"', 'id="gone"'))
         self.assertEqual(
             verify.check_anchors(self.docs, ["one", "two"]),
-            ['href="#u-two" has no matching id', 'no container id="u-two" in index.html'],
+            ['href="#u-two" has no matching id', 'href="#u-two" has no matching id',
+             'no container id="u-two" in index.html'],
         )
 
     def test_external_script_src(self):

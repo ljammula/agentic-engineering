@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from catalogue import load_paths
+from notes import checks_path, note_files, parse_note
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DENY = os.path.expanduser("~/.config/agentic-engineering/leak-words.txt")
@@ -213,7 +214,34 @@ def check_concepts(configs):
     return problems
 
 
-def check_anchors(docs_dir, unit_ids, configs=None):
+def check_notes(root):
+    """Every notes/*.md parses (title, date, refs, checks file), relates to real patterns and has valid checks;
+    no <id>.checks.json is left without its <id>.md."""
+    problems = []
+    ids = {p.parent.name for p in pattern_files(root)}
+    files = note_files(root)
+    for path in files:
+        try:
+            note = parse_note(path)
+        except ValueError as err:
+            problems.append(f"note {err}")
+            continue
+        problems += [f"note {path.name}: related unknown pattern {r}" for r in note["related"] if r not in ids]
+        problems += quiz_problems(
+            (f'note {note["id"]} check {i}', q.get("question"), q.get("options")) for i, q in enumerate(note["checks"])
+        )
+    stems = {p.stem for p in files}
+    for stray in sorted((Path(root) / "notes").glob("*.checks.json")):
+        if stray.name[: -len(".checks.json")] not in stems:
+            problems.append(f"note {stray.name}: no matching {stray.name[: -len('.checks.json')]}.md")
+    return problems
+
+
+def note_ids(root):
+    return [p.stem for p in note_files(root)]
+
+
+def check_anchors(docs_dir, unit_ids, configs=None, notes=()):
     """Units render client-side into containers that build.py writes server-side,
     so every in-page link target and every u-<id> anchor is checked in the static HTML."""
     page = parse_page(docs_dir)
@@ -225,6 +253,9 @@ def check_anchors(docs_dir, unit_ids, configs=None):
         for c in load_bundle(configs)["concepts"]:
             if "c-" + c["id"] not in page.ids:
                 problems.append(f'no container id="c-{c["id"]}" in index.html')
+    for nid in notes:
+        if "n-" + nid not in page.ids:
+            problems.append(f'no container id="n-{nid}" in index.html')
     app = (Path(docs_dir) / "app.js").read_text(encoding="utf-8")
     if '"#u-"' not in app or '"u-"' not in app:
         problems.append("app.js does not use the u-<id> anchor contract")
@@ -421,7 +452,8 @@ def run(root=ROOT, deny=None, require_deny=None):
         ("references and path membership", lambda: check_references(root)),
         ("every AAG unit has a pattern", lambda: check_evidence_has_pattern(root)),
         ("catalogue.json matches patterns/", lambda: check_catalogue(root)),
-        ("in-page anchors and u-<id>, c-<id> containers", lambda: check_anchors(docs, raw_patterns(root), configs)),
+        ("notes valid", lambda: check_notes(root)),
+        ("in-page anchors and u-, c-, n-<id> containers", lambda: check_anchors(docs, raw_patterns(root), configs, note_ids(root))),
         ("no external resource loads", lambda: check_no_external_loads(docs)),
         ("patterns complete", lambda: check_patterns(root)),
     ]

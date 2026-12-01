@@ -6,7 +6,8 @@ import re
 import sys
 from pathlib import Path
 
-from catalogue import load_entries, load_paths, load_practices
+from catalogue import load_catalogue, load_entries, load_paths, load_practices
+from notes import load_notes
 
 ROOT = Path(__file__).resolve().parent
 PURPOSE = (
@@ -38,10 +39,10 @@ def content_paths(bundle):
     return [p for p in sorted(bundle["paths"], key=lambda p: p["order"]) if p["units"]]
 
 
-def question_count(bundle, concepts=()):
+def question_count(bundle, concepts=(), notes=()):
     checks = sum(len(u["checks"]) for u in bundle["units"])
     scenarios = sum(len(p.get("scenarios", [])) for p in bundle["paths"])
-    return checks + scenarios + sum(len(c["checks"]) for c in concepts)
+    return checks + scenarios + sum(len(c["checks"]) for c in concepts) + sum(len(n["checks"]) for n in notes)
 
 
 def measured(bundle):
@@ -53,11 +54,11 @@ def ordered_units(bundle):
     return [by_id[i] for p in content_paths(bundle) for i in p["units"]]
 
 
-def render_stats(bundle, concepts=()):
+def render_stats(bundle, concepts=(), notes=()):
     items = [
         (len(bundle["units"]), "patterns"),
         (len(measured(bundle)), "measured with and without"),
-        (question_count(bundle, concepts), "quiz questions"),
+        (question_count(bundle, concepts, notes), "quiz questions"),
     ]
     if concepts:
         items.append((len(concepts), "agent-building practices"))
@@ -192,7 +193,57 @@ def render_building(concepts, configs_manifest):
     )
 
 
-def render_filters(bundle, concepts=()):
+def render_note(n):
+    blocks = []
+    for b in n["blocks"]:
+        if b["kind"] == "ul":
+            blocks.append("<ul>" + "".join(f"<li>{esc(i)}</li>" for i in b["items"]) + "</ul>")
+        else:
+            blocks.append(f'<p>{esc(b["text"])}</p>')
+    links = [f'<a href="#u-{esc(i)}">{esc(i)}</a>' for i in n["related"]]
+    links += [f'<a href="{esc(r["url"])}" rel="noopener">{esc(r["title"])}</a>' for r in n["refs"]]
+    meta = f'<p class="note-links">{" ".join(links)}</p>' if links else ""
+    return (
+        f'<article class="note" id="n-{esc(n["id"])}">'
+        f'<h3>{esc(n["title"])}</h3><p class="muted">{esc(n["date"])}</p>'
+        + "".join(blocks) + meta + "</article>"
+    )
+
+
+def render_notes(notes):
+    """The Notes band, placed after Building with agents; empty when there are no notes."""
+    if not notes:
+        return ""
+    return (
+        '\n\n<section class="band" id="notes" aria-labelledby="notes-h">'
+        '<h2 id="notes-h">Notes</h2>'
+        '<p class="lede">' + esc("Short lessons from running agents, newest first.") + "</p>"
+        '<div class="notes">' + "".join(render_note(n) for n in notes) + "</div></section>"
+    )
+
+
+def render_coverage(catalogue):
+    """The Coverage band: how many catalogue patterns are written, then the written and planned lists."""
+    written = [i for i in catalogue if i["status"] == "written"]
+    planned = [i for i in catalogue if i["status"] != "written"]
+    done = "".join(
+        f'<li><a href="#u-{esc(i["id"])}">{esc(i["title"])}</a></li>' for i in written
+    )
+    todo = "".join(
+        f'<li>{esc(i["title"])} <a href="{esc(i["reference"]["url"])}" rel="noopener">'
+        f'{esc(i["reference"]["title"])}</a> <span class="badge state-planned">planned</span></li>'
+        for i in planned
+    )
+    return (
+        '\n\n<section class="band" id="coverage" aria-labelledby="coverage-h">'
+        '<h2 id="coverage-h">Coverage</h2>'
+        f'<p class="lede">{len(written)} of {len(catalogue)} patterns written</p>'
+        '<h3 class="runs-sub">Written</h3><ul class="linklist coverage-written">' + done + "</ul>"
+        '<h3 class="runs-sub">Planned</h3><ul class="linklist coverage-planned">' + todo + "</ul></section>"
+    )
+
+
+def render_filters(bundle, concepts=(), notes=()):
     opts = ['<option value="all">All paths</option>']
     for p in content_paths(bundle):
         opts.append(f'<option value="{esc(p["id"])}">{esc(p["title"])}</option>')
@@ -201,10 +252,12 @@ def render_filters(bundle, concepts=()):
         opts.append(f'<option value="{esc(p["id"])}">{esc(p["title"])}</option>')
     if concepts:
         opts.append('<option value="building">Building with agents</option>')
+    if any(n["checks"] for n in notes):
+        opts.append('<option value="notes">Notes</option>')
     return "".join(opts)
 
 
-def client_data(bundle, manifest, concepts=(), configs_manifest=None):
+def client_data(bundle, manifest, concepts=(), configs_manifest=None, notes=()):
     """The bundle data the page script reads, as JSON safe inside a script element."""
     data = {
         "paths": bundle["paths"],
@@ -213,6 +266,7 @@ def client_data(bundle, manifest, concepts=(), configs_manifest=None):
         "commit": manifest["commit"],
         "repo": AAG_REPO,
         "concepts": list(concepts),
+        "notes": [{"id": n["id"], "title": n["title"], "checks": n["checks"]} for n in notes if n["checks"]],
         "configs_commit": configs_manifest["commit"] if concepts else "",
         "configs_repo": CONFIGS_REPO if concepts else "",
     }
@@ -283,17 +337,21 @@ def classic_script(source, global_name):
     )
 
 
-def render_page(template, bundle, manifest, concepts=(), configs_manifest=None):
+def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, notes=(), catalogue=()):
     choosing = next((p for p in bundle["paths"] if p.get("scenarios")), None) or {
         "title": "Choosing",
         "summary": "",
     }
     values = {
         "PURPOSE": esc(PURPOSE),
-        "STATS": render_stats(bundle, concepts),
+        "STATS": render_stats(bundle, concepts, notes),
         "SOURCE": render_source(manifest, configs_manifest if concepts else None),
         "NAV_BUILDING": '\n    <a href="#building">Building</a>' if concepts else "",
         "BUILDING": render_building(concepts, configs_manifest),
+        "NAV_NOTES": '\n    <a href="#notes">Notes</a>' if notes else "",
+        "NOTES": render_notes(notes),
+        "NAV_COVERAGE": '\n    <a href="#coverage">Coverage</a>' if catalogue else "",
+        "COVERAGE": render_coverage(catalogue) if catalogue else "",
         "LEDGER": render_ledger(bundle),
         "VERDICT_TALLY": esc(verdict_tally(bundle)),
         "MAP": render_map(bundle),
@@ -301,8 +359,8 @@ def render_page(template, bundle, manifest, concepts=(), configs_manifest=None):
         "RUNS": render_runs(bundle, manifest),
         "CHOOSING_TITLE": esc(choosing["title"]),
         "CHOOSING_SUMMARY": esc(choosing["summary"]),
-        "FILTERS": render_filters(bundle, concepts),
-        "DATA": client_data(bundle, manifest, concepts, configs_manifest),
+        "FILTERS": render_filters(bundle, concepts, notes),
+        "DATA": client_data(bundle, manifest, concepts, configs_manifest, notes),
     }
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
 
@@ -313,10 +371,12 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
     bundle, manifest = load(root, data_dir)
     bundle["units"] = load_entries(root, data_dir, patterns_dir)
     concepts, configs_manifest = load_practices(root, configs_dir)
+    notes = load_notes(root)
+    catalogue = load_catalogue(root)
     src = root / "src"
     template = (src / "page.html").read_text(encoding="utf-8")
     files = {
-        "index.html": render_page(template, bundle, manifest, concepts, configs_manifest).encode("utf-8"),
+        "index.html": render_page(template, bundle, manifest, concepts, configs_manifest, notes, catalogue).encode("utf-8"),
         "app.js": (src / "app.js").read_bytes(),
         "quiz.js": classic_script((src / "quiz.js").read_text(encoding="utf-8"), "Quiz").encode("utf-8"),
         "review.js": classic_script((src / "review.js").read_text(encoding="utf-8"), "Review").encode("utf-8"),

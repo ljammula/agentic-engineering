@@ -103,3 +103,24 @@ test("an empty or absent concepts list leaves the deck as it was", () => {
   assert.deepEqual(buildDeck({ ...bundle, concepts: [] }), buildDeck(bundle));
   assert.equal(filterDeck(buildDeck(bundle), "building").length, 0);
 });
+
+const noteBundle = {
+  ...conceptBundle,
+  notes: [{ id: "n1", title: "A note", checks: [{ question: "nq1", options: [opt("r", true), opt("w", false)] }] }],
+};
+
+test("note checks join the deck last, as note:<id>:<i> cards on the notes path", () => {
+  const deck = buildDeck(noteBundle);
+  assert.deepEqual(deck.map((q) => q.id), ["u1:0", "u1:1", "u2:0", "scenario:s1", "cfg:c1:0", "cfg:c1:1", "note:n1:0"]);
+  const card = deck[6];
+  assert.equal(card.kind, "note");
+  assert.equal(card.unit, null);
+  assert.equal(card.note, "n1");
+  assert.equal(card.path, "notes");
+  assert.equal(card.question, "nq1");
+  assert.deepEqual(filterDeck(deck, "notes").map((q) => q.id), ["note:n1:0"]);
+});
+
+test("an absent notes list leaves the deck as it was", () => {
+  assert.deepEqual(buildDeck({ ...conceptBundle, notes: [] }), buildDeck(conceptBundle));
+});
