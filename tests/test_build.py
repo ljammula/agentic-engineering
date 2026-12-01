@@ -51,7 +51,7 @@ class BuildTest(unittest.TestCase):
         page = (self.root / "docs" / "index.html").read_text()
         self.assertIn('class="badge verdict-win">win<', page)
         self.assertIn('<script type="application/json" id="data">', page)
-        self.assertNotIn("traces", page)
+        self.assertIn('"trace_sources":{', page)
 
     def test_quiz_script_is_classic_and_exposes_window_quiz(self):
         js = (self.root / "docs" / "quiz.js").read_text()
@@ -70,6 +70,41 @@ class BuildTest(unittest.TestCase):
         self.assertLess(page.index('src="review.js"'), page.index('src="app.js"'))
         self.assertIn('<a href="#review">Review</a>', page)
         self.assertIn('id="review"', page)
+
+    def test_build_copies_video_and_captions(self):
+        self.assertEqual((self.root / "docs/video/aag-demo.mp4").read_bytes(), (self.root / "data/aag/video/aag-demo.mp4").read_bytes())
+        self.assertIn("Caption one", (self.root / "docs/video/captions.vtt").read_text())
+
+    def test_check_flags_a_changed_mp4(self):
+        (self.root / "docs/video/aag-demo.mp4").write_bytes(b"other")
+        self.assertEqual(build.stale(self.root), ["video/aag-demo.mp4"])
+
+    def test_runs_band_has_video_track_caption_and_trace_links(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertIn('<a href="#runs">Runs</a>', page)
+        self.assertIn('<video controls preload="none" src="video/aag-demo.mp4">', page)
+        self.assertIn('<track kind="captions" src="video/captions.vtt" srclang="en" label="English" default>', page)
+        self.assertIn("about 3 minutes long", page)
+        self.assertIn('<a href="#u-one">One</a> <span class="muted">recorded from a run with the scripted model</span>', page)
+        self.assertNotIn('href="#u-two"><', page.split('id="runs"')[1].split("</section>")[0])
+
+    def test_no_video_key_means_no_video_files_or_markup(self):
+        import json
+        import shutil
+        shutil.rmtree(self.root / "data/aag/video")
+        mpath = self.root / "data/aag/manifest.json"
+        manifest = json.loads(mpath.read_text())
+        del manifest["video"]
+        mpath.write_text(json.dumps(manifest))
+        files = build.build_files(self.root)
+        self.assertEqual(sorted(k for k in files if k.startswith("video")), [])
+        self.assertNotIn("<video", files["index.html"].decode())
+        self.assertNotIn("<track", files["index.html"].decode())
+
+    def test_trace_text_is_escaped_in_page_data(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertNotIn("<untrusted>", page)
+        self.assertIn("\\u003cuntrusted\\u003e", page)
 
 
 if __name__ == "__main__":

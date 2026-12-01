@@ -146,11 +146,70 @@ def render_filters(bundle):
 
 
 def client_data(bundle, manifest):
-    """The bundle minus traces (phase 2), as JSON safe inside a script element."""
-    units = [{k: v for k, v in u.items() if k != "traces"} for u in bundle["units"]]
-    data = {"paths": bundle["paths"], "units": units, "commit": manifest["commit"], "repo": AAG_REPO}
+    """The bundle data the page script reads, as JSON safe inside a script element."""
+    data = {
+        "paths": bundle["paths"],
+        "units": bundle["units"],
+        "trace_sources": bundle["trace_sources"],
+        "commit": manifest["commit"],
+        "repo": AAG_REPO,
+    }
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+def traced_units(bundle):
+    return [u for u in ordered_units(bundle) if u.get("traces")]
+
+
+def video_minutes(seconds):
+    minutes = max(1, round(seconds / 60))
+    return f"about {minutes} minute" + ("" if minutes == 1 else "s")
+
+
+def render_trace_links(bundle):
+    items = []
+    for u in traced_units(bundle):
+        label = bundle["trace_sources"][u["traces"]["with"]["source"]]
+        items.append(
+            f'<li><a href="#u-{esc(u["id"])}">{esc(u["title"])}</a> <span class="muted">{esc(label)}</span></li>'
+        )
+    return "".join(items)
+
+
+def render_video(video):
+    return (
+        '<figure class="demo">'
+        f'<video controls preload="none" src="{esc(video["file"])}">'
+        f'<track kind="captions" src="{esc(video["captions"])}" srclang="en" label="English" default>'
+        f'<a href="{esc(video["file"])}">Download the demo video</a>'
+        "</video>"
+        "<figcaption>"
+        + esc(
+            "A silent screen recording of the agent-approval-gate demos, "
+            + video_minutes(video["seconds"])
+            + " long. The captions are the on-screen text."
+        )
+        + "</figcaption></figure>"
+    )
+
+
+def render_runs(bundle, manifest):
+    """The Recorded runs band: the demo video (when exported) and the patterns that have traces."""
+    video = manifest.get("video")
+    traced = render_trace_links(bundle)
+    parts = [
+        '<section class="band wide" id="runs" aria-labelledby="runs-h">',
+        '<h2 id="runs-h">Recorded runs</h2>',
+        '<p class="lede">' + esc("Watch the agent-approval-gate demos, then open a pattern to read what a run did "
+                                 "without and with it.") + "</p>",
+    ]
+    if video:
+        parts.append(render_video(video))
+    if traced:
+        parts.append('<h3 class="runs-sub">Patterns with run traces</h3><ul class="linklist trace-links">' + traced + "</ul>")
+    parts.append("</section>")
+    return "".join(parts)
 
 
 def classic_script(source, global_name):
@@ -175,6 +234,7 @@ def render_page(template, bundle, manifest):
         "VERDICT_TALLY": esc(verdict_tally(bundle)),
         "MAP": render_map(bundle),
         "UNITS": render_unit_shells(bundle),
+        "RUNS": render_runs(bundle, manifest),
         "CHOOSING_TITLE": esc(choosing["title"]),
         "CHOOSING_SUMMARY": esc(choosing["summary"]),
         "FILTERS": render_filters(bundle),
@@ -189,13 +249,26 @@ def build_files(root=ROOT, data_dir="data/aag"):
     bundle, manifest = load(root, data_dir)
     src = root / "src"
     template = (src / "page.html").read_text(encoding="utf-8")
-    return {
+    files = {
         "index.html": render_page(template, bundle, manifest).encode("utf-8"),
         "app.js": (src / "app.js").read_bytes(),
         "quiz.js": classic_script((src / "quiz.js").read_text(encoding="utf-8"), "Quiz").encode("utf-8"),
         "review.js": classic_script((src / "review.js").read_text(encoding="utf-8"), "Review").encode("utf-8"),
         "style.css": (src / "style.css").read_bytes(),
         ".nojekyll": b"",
+    }
+    files.update(video_files(root, data_dir, manifest))
+    return files
+
+
+def video_files(root, data_dir, manifest):
+    """The demo video and its captions, copied as bytes, when the export has them."""
+    video = manifest.get("video")
+    if not video:
+        return {}
+    base = Path(root) / data_dir
+    return {
+        Path(video[key]).as_posix(): (base / video[key]).read_bytes() for key in ("file", "captions")
     }
 
 
@@ -204,6 +277,7 @@ def write(root=ROOT, data_dir="data/aag"):
     docs.mkdir(exist_ok=True)
     files = build_files(root, data_dir)
     for name, content in files.items():
+        (docs / name).parent.mkdir(parents=True, exist_ok=True)
         (docs / name).write_bytes(content)
     return sorted(files)
 

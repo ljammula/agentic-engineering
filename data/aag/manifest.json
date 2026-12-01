@@ -1,7 +1,15 @@
 {
   "schema": 1,
   "source": "agent-approval-gate",
-  "commit": "785f5e250aa6088e401eec5820cb16920e03359e",
-  "bundle_sha256": "693daded078dc75b4e06b627b0ca0e48debb1fdb0e3fa80c0a7703993fe6ba5a",
-  "units": 22
+  "commit": "c173880256ddb35e06731272718c811778616a39",
+  "bundle_sha256": "d15329d8ad7a3fc1bfa884e56d8ad4217ab30a820d88765c9d3c4c0312c92444",
+  "units": 22,
+  "video": {
+    "file": "video/aag-demo.mp4",
+    "sha256": "ac3ef4e7451aa8e540440945590e07dd2d073febd5ad01979bdf684ee0960b82",
+    "bytes": 3652524,
+    "captions": "video/captions.vtt",
+    "captions_sha256": "30d027ef5bd05621c4c531efc17c8c2f189ae7ede4584f4b337073f38ede3573",
+    "seconds": 181
+  }
 }

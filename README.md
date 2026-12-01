@@ -9,37 +9,39 @@ Open `docs/index.html` directly (works from `file://`) or serve `docs/` with Git
 ## Refresh the content
 
 ```text
-make sync   # runs `make -C $(AAG) learn-export OUT=data/aag`, then build
+make sync   # runs `make -C $(AAG) learn-export OUT=data/aag VIDEO=$(VIDEO)`, then build
 make build  # rebuild docs/ from data/aag and src/
 ```
 
-`AAG` defaults to `../agent-approval-gate`. `data/aag/` is generated; never edit it by hand.
+`AAG` defaults to `../agent-approval-gate`; `VIDEO` to `$(AAG)-notes/release/aag-v2.mp4`. `data/aag/` is generated; never edit it by hand.
 
 ## Layout
 
 | Path | Role |
 |------|------|
-| `data/aag/` | `bundle.json` and `manifest.json` (commit, sha256, unit count) from the export |
-| `src/page.html` | page template; build fills the hero, ledger, cards, unit containers and data |
-| `src/app.js` | DOM rendering and events |
+| `data/aag/` | `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export |
+| `src/page.html` | page template; build fills the hero, ledger, cards, unit containers, Recorded runs band and data |
+| `src/app.js` | DOM rendering and events, including the without/with run traces per pattern |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
 | `src/review.js` | pure spaced-repetition logic (Leitner boxes, due queue, stats, progress file parse); ES module, tested under node |
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
 | `build.py` | writes `docs/`; `--check` exits 1 naming stale files |
 | `verify.py` | data and site checks |
 | `tests/`, `src/*.test.js` | unittest for build and verify; `node --test src/*.test.js` for quiz logic |
-| `docs/` | generated site (committed) |
+| `docs/` | generated site (committed), including `video/aag-demo.mp4` and `video/captions.vtt` |
 
 Build turns `src/quiz.js` and `src/review.js` into classic scripts exposing `window.Quiz` and `window.Review`, because browsers
-block ES modules on `file://`. Trace data is left out of the page.
+block ES modules on `file://`. Each pattern with traces shows them side by side (without, with), labelled by source (`trace_sources`: scripted, recorded, live, illustrative); illustrative traces are hand-written and drawn dashed. The Recorded runs band plays the captioned demo video.
 
 ## Checks (`make verify`)
 
 ```text
 build.py --check   docs/ matches a fresh build
-verify.py          1 manifest sha256 and unit count   2 quiz schema (one correct, a why on every option)
-                   3 references and path membership   4 in-page anchors and u-<id> containers
-                   5 no external resource loads       6 leak check against $DENY (skipped if absent)
+verify.py          1 manifest sha256, unit count, video and captions sha256 and bytes
+                   2 trace sources labelled           3 quiz schema (one correct, a why on every option)
+                   4 references and path membership   5 in-page anchors and u-<id> containers
+                   6 no external resource loads       7 leak check against $DENY (skipped if absent;
+                                                        mp4 not read, captions scanned)
 unittest + node    build, verify and quiz logic
 ```
 

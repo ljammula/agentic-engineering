@@ -71,7 +71,44 @@
    "confused_with": [],
    "switch": "s",
    "scenario": null,
-   "traces": {},
+   "traces": {
+    "without": {
+     "source": "illustrative",
+     "steps": [
+      {
+       "n": 1,
+       "actor": "model",
+       "name": "act",
+       "input": "do it",
+       "output": "done",
+       "note": ""
+      }
+     ],
+     "outcome": "it went wrong"
+    },
+    "with": {
+     "source": "scripted",
+     "steps": [
+      {
+       "n": 1,
+       "actor": "tool",
+       "name": "read",
+       "input": "get({})",
+       "output": "<untrusted>{\"a\":1}</untrusted>",
+       "note": "a note"
+      },
+      {
+       "n": 2,
+       "actor": "model",
+       "name": "decide",
+       "input": "x",
+       "output": "y",
+       "note": ""
+      }
+     ],
+     "outcome": "it went right"
+    }
+   },
    "checks": [
     {
      "question": "q one",
@@ -131,7 +168,7 @@
    "confused_with": [],
    "switch": "s",
    "scenario": null,
-   "traces": {},
+   "traces": null,
    "checks": [
     {
      "question": "q two",
@@ -157,5 +194,9 @@
    "result": null,
    "loss": false
   }
- ]
+ ],
+ "trace_sources": {
+  "illustrative": "hand-written, not a run",
+  "scripted": "recorded from a run with the scripted model"
+ }
 }
