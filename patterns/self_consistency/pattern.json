@@ -1,0 +1,131 @@
+{
+ "id": "self_consistency",
+ "title": "Self-consistency",
+ "aliases": [
+  "majority-vote sampling",
+  "voting (Anthropic)"
+ ],
+ "canonical": "Self-consistency",
+ "summary": "Sample several independent reasoning paths for one question, extract each final answer in code, and take the majority answer.",
+ "problem": "A single chain of thought can slip on one step and still end with a confident answer, and nothing in that one reply shows the slip.",
+ "flow": [
+  "question --> [1 sample] --> N independent reasoning paths, each ending in 'Answer: <value>'",
+  "paths --> [2 extract] --> N answers (unparseable ones dropped and counted)",
+  "answers --> [3 vote] --> majority answer | error on a tie or too few valid"
+ ],
+ "use_when": "The question has one short, checkable final answer (a number, a label) and a single reasoning path is sometimes wrong.",
+ "not_for": "open-ended writing, or answers with no single value to compare",
+ "cost": "N model calls instead of one, plus the tokens of N full reasoning paths; if the paths make the same mistake, the vote agrees on the wrong answer.",
+ "confused_with": [
+  {
+   "id": "parallelization",
+   "difference": "parallelization runs calls at the same time for speed or coverage; self-consistency is its voting form, with a fixed question, an extracted answer and a majority rule"
+  },
+  {
+   "id": "reflection",
+   "difference": "reflection critiques and revises one draft in sequence; self-consistency never revises, it compares independent answers"
+  },
+  {
+   "id": "llm_as_judge",
+   "difference": "a judge model picks between answers; self-consistency picks by counting, with no model deciding"
+  }
+ ],
+ "requires": [
+  "parallelization"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/self_consistency/example.py",
+  "expect": "answer=14 votes=\\d/5"
+ },
+ "references": [
+  {
+   "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+   "url": "https://arxiv.org/abs/2203.11171",
+   "kind": "paper",
+   "year": 2022
+  },
+  {
+   "title": "Building effective AI agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  }
+ ],
+ "checks": [
+  {
+   "question": "Five samples give 14, 14, 12, 14 and an unparseable reply. What does the code return?",
+   "options": [
+    {
+     "text": "14, with 3 votes, and 1 sample counted as dropped",
+     "correct": true,
+     "why": "Unparseable samples are dropped and counted; 3 of 4 valid is a clear majority."
+    },
+    {
+     "text": "An error, because the samples disagreed",
+     "correct": false,
+     "why": "Some disagreement is expected; only a tie or too few valid samples is an error."
+    },
+    {
+     "text": "12, because the model should re-check the odd one out",
+     "correct": false,
+     "why": "No model decides the vote; code counts."
+    }
+   ]
+  },
+  {
+   "question": "Why is the final answer taken from a required 'Answer:' line?",
+   "options": [
+    {
+     "text": "So code can compare answers without reading the reasoning",
+     "correct": true,
+     "why": "Free text cannot be counted; one parseable line can."
+    },
+    {
+     "text": "So the model can skip showing its work",
+     "correct": false,
+     "why": "The reasoning is what makes the paths independent."
+    },
+    {
+     "text": "So the model can choose the winner",
+     "correct": false,
+     "why": "Code takes the majority; the model never votes on votes."
+    }
+   ]
+  },
+  {
+   "question": "When does self-consistency add cost without helping?",
+   "options": [
+    {
+     "text": "When every path shares the same mistake",
+     "correct": true,
+     "why": "Agreement on a shared error is still wrong, and you paid N times."
+    },
+    {
+     "text": "When the answer is a single number",
+     "correct": false,
+     "why": "A single checkable value is the case it suits."
+    },
+    {
+     "text": "When samples run concurrently",
+     "correct": false,
+     "why": "Concurrency changes latency, not the result."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a colleague why you ask the model the same question five times and count. 60 seconds.",
+  "rubric": [
+   "names the failure it catches: one confident wrong path",
+   "says how answers are compared and what makes it an error (tie, too few valid)",
+   "names the cost: N calls, and shared mistakes survive the vote"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}
