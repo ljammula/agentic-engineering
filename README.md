@@ -19,6 +19,7 @@ anywhere. `harness/model.py` (one stdlib file, Python 3.10+) supplies that funct
 | `AE_MODEL` | Model | Also set |
 |------------|-------|----------|
 | `claude-cli[:<model>]` | `claude -p` on your login, no tools, MCP or settings (default `sonnet`) | — |
+| `codex-cli[:<model>]` | `codex exec` on your login (default: Codex's own default model) | — |
 | `openai:<model>` | any OpenAI-compatible `/chat/completions` endpoint, hosted or local | `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), `OPENAI_API_KEY` (optional) |
 | `scripted:<answers.json>` | canned answers in order | — |
 
@@ -26,6 +27,9 @@ anywhere. `harness/model.py` (one stdlib file, Python 3.10+) supplies that funct
 AE_MODEL=claude-cli python3 patterns/prompt_chain/example.py
 OPENAI_BASE_URL=http://localhost:8080/v1 AE_MODEL=openai:<model> python3 patterns/prompt_chain/example.py
 ```
+
+Patterns with `requires_tools: true` (`tool_use`) take a `ToolModel` with native tool calling: only `openai:<model>` is one.
+On the other adapters their example prints `SKIP: ...` and exits 0.
 
 To use one elsewhere, copy `example.py` and `harness/model.py` into the same folder.
 
@@ -36,7 +40,14 @@ make sync   # patterns: `make -C $(AAG) learn-export OUT=data/aag VIDEO=$(VIDEO)
             # concepts: `$(CONFIGS)/learn/export.py --out data/configs --deny $(DENY) --commit <HEAD>`; then build
 make build  # rebuild docs/ from patterns/, paths.json, data/aag (evidence), data/configs and src/
 make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
+make new P=<id>                 # start patterns/<id>/ from templates/pattern/ and mark it written in catalogue.json
+make live [P=<id>]              # run each example on the model in AE_MODEL and check stdout against `example.expect`
 ```
+
+`make live` is an integration target, outside `make verify`: one `PASS|FAIL|SKIP <id> (<s>s)` line per example (600 s
+timeout each, the first 400 characters of output on FAIL, exit 1 on any FAIL; a `requires_tools` pattern that prints `SKIP:`
+is skipped). `LIVE_LOG=<path>` also writes each run's output to that file. `make new` leaves `pattern.json` without
+`reviewed` and `expect` empty, so `make verify` fails until the pattern is filled and reviewed.
 
 | Variable | Default |
 |----------|---------|
@@ -55,17 +66,20 @@ make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
 | `catalogue.json` | every pattern the hub covers or plans: `id`, `title`, `status` (`written` = a `patterns/<id>` folder, `planned` = none), one `reference`; not rendered on the page |
 | `data/aag/` | evidence only: `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export; each unit attaches to the pattern of the same id |
 | `data/configs/` | `bundle.json` (reviewed concepts), `manifest.json` (commit, sha256, concept count) from agent-configs |
-| `patterns/<id>/` | one folder per pattern: `pattern.json` (concept, references, checks, reviewed; `example` optional), and for patterns with an example `example.py` (stdlib only, takes `complete(system, prompt)`) and `test_example.py` |
-| `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `OpenAiCompatible`, `model_from_env` |
+| `patterns/<id>/` | one folder per pattern: `pattern.json` (concept, references, checks, reviewed; `example` optional: `file`, `run`, `expect`), and for patterns with an example `example.py` (stdlib only, takes `complete(system, prompt)`) and `test_example.py` |
+| `templates/pattern/` | the skeleton `make new` copies (`pattern.json`, `example.py`, `test_example.py`, `__init__.py`); not a pattern, never built or verified |
+| `new_pattern.py` | `make new`: creates `patterns/<id>/`, flips `<id>` to `written` in `catalogue.json` (or adds it with an empty reference); refuses an existing or non-`[a-z][a-z0-9_]*` id |
+| `live.py` | `make live`: runs each `example.py` and matches stdout to `example.expect`; the subprocess call sits behind a runner interface |
+| `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `CodexCli`, `OpenAiCompatible`, `model_from_env` |
 | `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/` |
 | `src/page.html` | page template; build fills the hero, ledger, cards, unit containers, Recorded runs band, Building with agents band (only with concepts) and data |
-| `src/app.js` | DOM rendering and events, including the without/with run traces per pattern and the inline questions under each concept |
+| `src/app.js` | DOM rendering and events (each unit shows its `summary` under the title and `use_when` before Not for), including the without/with run traces per pattern and the inline questions under each concept |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
 | `src/review.js` | pure spaced-repetition logic (Leitner boxes, due queue, stats, progress file parse); ES module, tested under node |
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
 | `build.py` | writes `docs/`; `--check` exits 1 naming stale files |
 | `verify.py` | data and site checks |
-| `tests/`, `src/*.test.js` | unittest for build, catalogue and verify (pattern tests run with `python3 -m unittest discover -s patterns -t .`); `node --test src/*.test.js` for quiz logic |
+| `tests/`, `src/*.test.js` | unittest for build, catalogue, verify, `new_pattern.py` and `live.py` (pattern tests run with `python3 -m unittest discover -s patterns -t .`); `node --test src/*.test.js` for quiz logic |
 | `docs/` | generated site (committed), including `video/aag-demo.mp4` and `video/captions.vtt` |
 
 Build turns `src/quiz.js` and `src/review.js` into classic scripts exposing `window.Quiz` and `window.Review`, because browsers
@@ -92,7 +106,7 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                    9 leak check against $DENY over every file in the repo but .git/ and caches (mp4 not read)
                    patterns complete: every patterns/*/pattern.json has all fields, id equal to its folder,
                    >=1 reference (title, https url, kind paper|vendor|post|book, int year), `reviewed`, valid
-                   checks; `example`, when present, has a run command and a file inside the folder
+                   checks; `example`, when present, has a run command, an `expect` that compiles as a regex, and a file inside the folder
 unittest + node    build, catalogue, verify, harness, pattern examples and quiz logic
 ```
 

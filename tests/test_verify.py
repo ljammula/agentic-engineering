@@ -69,6 +69,17 @@ class CheckPatternsTest(unittest.TestCase):
         self.edit(lambda p: p["example"].update(file="../elsewhere.py"))
         self.assertEqual(verify.check_patterns(self.root), ["pattern solo: example file is missing"])
 
+    def test_example_without_expect_fails(self):
+        for value in (None, "", "  ", 5):
+            self.edit(lambda p: p["example"].update(expect=value))
+            self.assertEqual(verify.check_patterns(self.root), ["pattern solo: example has no expect pattern"])
+
+    def test_example_expect_that_is_not_a_regex_fails(self):
+        self.edit(lambda p: p["example"].update(expect="(unclosed"))
+        problems = verify.check_patterns(self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith("pattern solo: example expect is not a valid regex"))
+
     def test_unreviewed_pattern_fails(self):
         self.edit(lambda p: p.pop("reviewed"))
         self.assertEqual(

@@ -22,6 +22,13 @@ class BuildTest(unittest.TestCase):
     def test_fresh_build_is_not_stale(self):
         self.assertEqual(build.stale(self.root), [])
 
+    def test_page_script_renders_summary_and_use_when_as_text(self):
+        app = (self.root / "docs" / "app.js").read_text()
+        self.assertIn('h("p", { class: "unit-summary", text: u.summary })', app)
+        self.assertIn('section("Use it when", para(u.use_when))', app)
+        self.assertLess(app.index("u.summary"), app.index('class: "badges"') + 400)
+        self.assertNotIn("innerHTML", app)
+
     def test_check_names_a_stale_file(self):
         (self.root / "docs" / "style.css").write_text("body{}")
         self.assertEqual(build.stale(self.root), ["style.css"])

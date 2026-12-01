@@ -1,0 +1,27 @@
+{
+ "id": "__ID__",
+ "title": "",
+ "aliases": [],
+ "canonical": "",
+ "summary": "",
+ "problem": "",
+ "flow": [],
+ "use_when": "",
+ "not_for": "",
+ "cost": "",
+ "confused_with": [],
+ "requires": [],
+ "requires_tools": false,
+ "path": "",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/__ID__/example.py",
+  "expect": ""
+ },
+ "references": [],
+ "checks": [],
+ "pitch": {
+  "prompt": "",
+  "rubric": []
+ }
+}

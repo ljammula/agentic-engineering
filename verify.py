@@ -308,11 +308,23 @@ def check_reference(label, ref):
     return problems
 
 
+def check_expect(label, expect):
+    """`expect` is the regex a correct live run's stdout must match; it must be present and compile."""
+    if not isinstance(expect, str) or not expect.strip():
+        return [f"{label}: example has no expect pattern"]
+    try:
+        re.compile(expect, re.IGNORECASE)
+    except re.error as err:
+        return [f"{label}: example expect is not a valid regex ({err})"]
+    return []
+
+
 def check_example(path, label, example):
-    """An example is optional; when present it has a run command and a file inside the pattern folder."""
+    """An example is optional; when present it has a run command, an expect regex and a file inside the pattern folder."""
     if not isinstance(example, dict):
         return [f"{label}: example must be an object with file and run"]
     problems = [] if example.get("run") else [f"{label}: example has no run command"]
+    problems += check_expect(label, example.get("expect"))
     file = example.get("file")
     if not (file and (path.parent / file).is_file() and (path.parent / file).resolve().parent == path.parent.resolve()):
         problems.append(f"{label}: example file is missing")
