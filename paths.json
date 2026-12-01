@@ -38,7 +38,9 @@
     "reflection",
     "retrieval",
     "reasoning",
-    "evaluation"
+    "evaluation",
+    "self_consistency",
+    "llm_as_judge"
    ],
    "requires": [
     "foundations"

@@ -278,7 +278,7 @@
   {
    "id": "self_consistency",
    "title": "Self-consistency",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
     "url": "https://arxiv.org/abs/2203.11171",
@@ -355,7 +355,7 @@
   {
    "id": "llm_as_judge",
    "title": "LLM-as-judge",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
     "url": "https://arxiv.org/abs/2306.05685",
