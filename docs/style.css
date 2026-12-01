@@ -100,6 +100,7 @@ h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.02em; max-width: 14c
   display: inline-block; font-size: .78rem; font-weight: 600; line-height: 1.4;
   padding: .05rem .5rem; border-radius: 99px; border: 1px solid currentColor;
 }
+.state-planned { color: var(--muted); border-style: dashed; }
 .state-concept { color: var(--muted); border-style: dashed; }
 .state-implemented { color: var(--accent); }
 .state-measured { color: var(--ink); background: var(--tie-bg); border-color: var(--tie-bg); }
@@ -275,3 +276,6 @@ select { font: inherit; padding: .5rem .6rem; color: var(--ink); background: var
 .concept-meta { font-size: .9rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .75rem 0 1rem; }
 .concept-checks { border-top: 1px solid var(--line); padding-top: 1rem; }
 .concept-checks:empty { display: none; }
+
+.notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; max-width: 46rem; }
+.note-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }

@@ -8,6 +8,8 @@
   data.units.forEach(function (u) { unitsById[u.id] = u; });
   var conceptsById = {};
   (data.concepts || []).forEach(function (c) { conceptsById[c.id] = c; });
+  var notesById = {};
+  (data.notes || []).forEach(function (n) { notesById[n.id] = n; });
   var pathTitle = {};
   data.paths.forEach(function (p) { pathTitle[p.id] = p.title; });
   var pageSeed = (Date.now() % 2147483647) + 1;
@@ -41,6 +43,7 @@
   function cardOrigin(q) {
     if (q.unit) return { href: "#u-" + q.unit, title: unitsById[q.unit].title };
     if (q.kind === "practice") return { href: "#c-" + q.concept, title: conceptsById[q.concept].title };
+    if (q.kind === "note") return { href: "#n-" + q.note, title: notesById[q.note].title };
     return { href: "#choosing", title: null };
   }
   function cardFrom(q) {

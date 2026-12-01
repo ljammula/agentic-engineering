@@ -1,0 +1,18 @@
+[
+ {
+  "question": "A pattern fans out 20 one-line judge calls. Which setup keeps the input-token cost lowest?",
+  "options": [
+   {"text": "An API endpoint, one request per judge", "correct": true, "why": "An API call carried 24 input tokens for the probe, with no harness prompt around it."},
+   {"text": "A CLI harness, one process per judge", "correct": false, "why": "Each CLI call carried hundreds to thousands of harness tokens (851 and 18,025 in the probe), so 20 calls repeat that overhead 20 times."},
+   {"text": "A CLI harness, because its output is shorter", "correct": false, "why": "The probe's output was 3 tokens on both claude-cli and the API; the difference was on the input side."}
+  ]
+ },
+ {
+  "question": "The first codex-cli call reported 18,025 input tokens, 13,696 of them cached. How many were not cached?",
+  "options": [
+   {"text": "4,329", "correct": true, "why": "18,025 minus 13,696 is 4,329 tokens at full price."},
+   {"text": "13,696", "correct": false, "why": "That is the cached part, not the uncached part."},
+   {"text": "18,025", "correct": false, "why": "That is the total input, cached tokens included."}
+  ]
+ }
+]

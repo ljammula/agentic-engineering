@@ -59,3 +59,20 @@ def edit_configs(tmp, mutate, rehash=True):
         manifest = json.loads(mpath.read_text())
         manifest["bundle_sha256"] = hashlib.sha256(raw).hexdigest()
         mpath.write_text(json.dumps(manifest))
+
+
+GOOD_CHECKS = [
+    {"question": "q?", "options": [
+        {"text": "right", "correct": True, "why": "because"},
+        {"text": "wrong", "correct": False, "why": "no"},
+    ]},
+]
+
+
+def add_note(tmp, note_id, front="title: A note\ndate: 2026-12-01\n", body="Body text.\n", checks=None):
+    """Write notes/<id>.md (front matter text and body) and, when given, notes/<id>.checks.json."""
+    folder = Path(tmp) / "notes"
+    folder.mkdir(exist_ok=True)
+    (folder / f"{note_id}.md").write_text(f"---\n{front}---\n{body}", encoding="utf-8")
+    if checks is not None:
+        (folder / f"{note_id}.checks.json").write_text(json.dumps(checks), encoding="utf-8")

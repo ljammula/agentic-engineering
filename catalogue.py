@@ -78,3 +78,9 @@ def load_practices(root, data_dir="data/configs"):
     bundle = _read_json(base / "bundle.json")
     manifest = _read_json(base / "manifest.json")
     return sorted(bundle["concepts"], key=lambda c: c["id"]), manifest
+
+
+def load_catalogue(root):
+    """The catalogue.json pattern list (written and planned); empty when the file is absent."""
+    path = Path(root) / "catalogue.json"
+    return _read_json(path)["patterns"] if path.is_file() else []

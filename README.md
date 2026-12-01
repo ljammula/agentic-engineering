@@ -58,12 +58,32 @@ is skipped). `LIVE_LOG=<path>` also writes each run's output to that file. `make
 
 `data/aag/` and `data/configs/` are generated; never edit them by hand. A missing `data/configs/` is treated as zero concepts.
 
+## Add a note
+
+A note is one lesson: `notes/<id>.md`, with `<id>` matching `[a-z0-9][a-z0-9-]*`, then `make build`.
+
+```text
+---
+title: <required>
+date: YYYY-MM-DD            (required)
+related: prompt_chain, ...  (optional, pattern ids)
+ref: <title> | https://...  (optional, repeatable)
+---
+Paragraphs separated by blank lines.
+
+- a run of lines starting with "- " is a bullet list
+```
+
+The body is plain text only: no links, bold or HTML. An optional `notes/<id>.checks.json` holds a JSON list of checks
+in the pattern quiz schema; they join the Review and Quiz decks as `note:<id>:<i>` cards (Quiz path "Notes"). The page
+shows a Notes band, newest date first, only when notes exist.
+
 ## Layout
 
 | Path | Role |
 |------|------|
 | `paths.json` | the content paths, owned here: ids, titles, order, units, requires, summary, choosing scenarios; build and verify read paths from it |
-| `catalogue.json` | every pattern the hub covers or plans: `id`, `title`, `status` (`written` = a `patterns/<id>` folder, `planned` = none), one `reference`; not rendered on the page |
+| `catalogue.json` | every pattern the hub covers or plans: `id`, `title`, `status` (`written` = a `patterns/<id>` folder, `planned` = none), one `reference`; rendered as the Coverage band |
 | `data/aag/` | evidence only: `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export; each unit attaches to the pattern of the same id |
 | `data/configs/` | `bundle.json` (reviewed concepts), `manifest.json` (commit, sha256, concept count) from agent-configs |
 | `patterns/<id>/` | one folder per pattern: `pattern.json` (concept, references, checks, reviewed; `example` optional: `file`, `run`, `expect`), and for patterns with an example `example.py` (stdlib only, takes `complete(system, prompt)`) and `test_example.py` |
@@ -71,7 +91,9 @@ is skipped). `LIVE_LOG=<path>` also writes each run's output to that file. `make
 | `new_pattern.py` | `make new`: creates `patterns/<id>/`, flips `<id>` to `written` in `catalogue.json` (or adds it with an empty reference); refuses an existing or non-`[a-z][a-z0-9_]*` id |
 | `live.py` | `make live`: runs each `example.py` and matches stdout to `example.expect`; the subprocess call sits behind a runner interface |
 | `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `CodexCli`, `OpenAiCompatible`, `model_from_env` |
-| `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/` |
+| `notes.py` | `load_notes` reads `notes/*.md` (and `<id>.checks.json`) into note dicts, newest first; a bad file raises `ValueError` naming it |
+| `notes/` | one lesson per `<id>.md` plus optional `<id>.checks.json`; rendered as the Notes band |
+| `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/`; `load_catalogue` reads `catalogue.json` |
 | `src/page.html` | page template; build fills the hero, ledger, cards, unit containers, Recorded runs band, Building with agents band (only with concepts) and data |
 | `src/app.js` | DOM rendering and events (each unit shows its `summary` under the title and `use_when` before Not for), including the without/with run traces per pattern and the inline questions under each concept |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
@@ -102,12 +124,14 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                    5 every AAG unit has a patterns/<id> (evidence never drops silently)
                    6 catalogue.json: ids unique, status written|planned, written <-> patterns/<id> folder
                      both ways, valid reference
-                   7 in-page anchors, u-<id> and c-<id> containers   8 no external resource loads
-                   9 leak check against $DENY over every file in the repo but .git/ and caches (mp4 not read)
+                   7 notes valid: every notes/*.md parses (title, ISO date, https refs), `related` ids are patterns,
+                     checks pass the quiz schema, no `<id>.checks.json` without its `.md`
+                   8 in-page anchors, u-<id>, c-<id> and n-<id> containers   9 no external resource loads
+                   10 leak check against $DENY over every file in the repo but .git/ and caches (mp4 not read)
                    patterns complete: every patterns/*/pattern.json has all fields, id equal to its folder,
                    >=1 reference (title, https url, kind paper|vendor|post|book, int year), `reviewed`, valid
                    checks; `example`, when present, has a run command, an `expect` that compiles as a regex, and a file inside the folder
-unittest + node    build, catalogue, verify, harness, pattern examples and quiz logic
+unittest + node    build, catalogue, notes, verify, harness, pattern examples and quiz logic
 ```
 
 The leak check reads the deny list named by `DENY` (default

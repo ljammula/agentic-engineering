@@ -23,7 +23,7 @@ function shuffle(items, seed) {
   return out;
 }
 
-// Every unit check, every choosing scenario, then every concept check, in data order.
+// Every unit check, every choosing scenario, then every concept check, then every note check, in data order.
 function buildDeck(bundle) {
   const deck = [];
   for (const unit of bundle.units) {
@@ -58,6 +58,19 @@ function buildDeck(bundle) {
         unit: null,
         concept: concept.id,
         path: "building",
+        question: c.question,
+        options: c.options,
+      });
+    });
+  }
+  for (const note of bundle.notes || []) {
+    note.checks.forEach((c, i) => {
+      deck.push({
+        id: "note:" + note.id + ":" + i,
+        kind: "note",
+        unit: null,
+        note: note.id,
+        path: "notes",
         question: c.question,
         options: c.options,
       });
