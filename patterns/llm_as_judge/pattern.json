@@ -1,0 +1,131 @@
+{
+ "id": "llm_as_judge",
+ "title": "LLM-as-judge",
+ "aliases": [
+  "model-graded evaluation",
+  "pairwise judge"
+ ],
+ "canonical": "LLM-as-judge",
+ "summary": "A model compares two answers against a question and names the better one; code runs the comparison in both orders and accepts only a verdict that survives the swap.",
+ "problem": "Open-ended answers have no exact string to test against, and a judge model tends to favour whichever answer it sees first, so one verdict can reflect position rather than quality.",
+ "flow": [
+  "question + answer A + answer B --> [1 judge] --> winner in order (A,B)",
+  "question + answer B + answer A --> [2 judge swapped] --> winner in order (B,A), mapped back",
+  "both verdicts --> [3 accept] --> winner if they agree | tie"
+ ],
+ "use_when": "You need to rank or grade free-text outputs at a scale a person cannot read, and there is no exact answer to compare with.",
+ "not_for": "answers code can check exactly (a number, a schema), or decisions where a wrong grade is costly and no person samples the judge's work",
+ "cost": "Two judge calls per comparison, a judge that still shares the biases of the model it grades (such as favouring longer answers), and a tie rate that rises when the judge is unsure.",
+ "confused_with": [
+  {
+   "id": "evaluation",
+   "difference": "evaluation is the whole practice of running cases and scoring an agent; LLM-as-judge is one way to do the scoring step when answers are free text"
+  },
+  {
+   "id": "reflection",
+   "difference": "reflection uses a critic inside the run to improve one draft; a judge sits outside the run and ranks finished answers"
+  },
+  {
+   "id": "parallelization",
+   "difference": "parallelization may run a model several times and merge; a judge runs twice on purpose, in swapped order, to cancel one known bias"
+  }
+ ],
+ "requires": [
+  "evaluation"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/llm_as_judge/example.py",
+  "expect": "winner=B"
+ },
+ "references": [
+  {
+   "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+   "url": "https://arxiv.org/abs/2306.05685",
+   "kind": "paper",
+   "year": 2023
+  },
+  {
+   "title": "Define success criteria and build evaluations",
+   "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "The judge picks the first-listed answer in both orders. What is the result?",
+   "options": [
+    {
+     "text": "tie",
+     "correct": true,
+     "why": "After mapping back, the two verdicts name different answers, so they disagree: position, not quality, drove the choice."
+    },
+    {
+     "text": "The answer shown first in the original order wins",
+     "correct": false,
+     "why": "That is exactly the position bias the swap exists to expose."
+    },
+    {
+     "text": "An error",
+     "correct": false,
+     "why": "Disagreement is a valid outcome and becomes a tie."
+    }
+   ]
+  },
+  {
+   "question": "Why does code, not the model, decide whether a verdict is accepted?",
+   "options": [
+    {
+     "text": "The model's verdict is one noisy vote; code checks it is well formed and survives the swap",
+     "correct": true,
+     "why": "Code validates the JSON and compares the two orders before anything is trusted."
+    },
+    {
+     "text": "The model cannot output JSON",
+     "correct": false,
+     "why": "It can; the code still has to check it did."
+    },
+    {
+     "text": "Judges are always right but slow",
+     "correct": false,
+     "why": "Judges have known biases, which is why they are controlled."
+    }
+   ]
+  },
+  {
+   "question": "When is a judge a poor fit?",
+   "options": [
+    {
+     "text": "When code can check the answer exactly",
+     "correct": true,
+     "why": "An exact check is cheaper and has no bias."
+    },
+    {
+     "text": "When answers are free-text summaries",
+     "correct": false,
+     "why": "This is the case judges are used for."
+    },
+    {
+     "text": "When you need to compare two prompt versions at scale",
+     "correct": false,
+     "why": "Pairwise comparison across many cases is the common use."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a product owner why every comparison is judged twice. 60 seconds.",
+  "rubric": [
+   "names the failure: position bias in a single verdict",
+   "says what happens when the two orders disagree",
+   "names the cost: two calls, and the judge's own biases remain"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

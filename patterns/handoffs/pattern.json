@@ -1,0 +1,139 @@
+{
+ "id": "handoffs",
+ "title": "Handoffs",
+ "aliases": [
+  "decentralized multi-agent",
+  "agent delegation (transfer of control)"
+ ],
+ "canonical": "Handoffs",
+ "summary": "The agent holding a conversation can pass it, with its context, to another agent that then owns the rest of the answer.",
+ "problem": "One agent with the rules of every domain gets them mixed up, and a front agent that keeps control and relays everything adds a hop to each turn and can distort what the specialist said.",
+ "flow": [
+  "message --> [1 ask] --> active agent replies {answer} or {handoff, reason}",
+  "reply --> [2 validate] --> handoff target must be a known agent, not the current one",
+  "message + notes --> [3 carry] --> the target becomes the active agent and sees the user message plus earlier agents' notes",
+  "[4 cap] --> more than 3 handoffs is an error; the active agent's answer is the final answer"
+ ],
+ "use_when": "A conversation moves between distinct areas of expertise and the specialist should talk to the user directly.",
+ "not_for": "a task where one agent must combine several specialists' results (the manager has to stay in control); inputs that always need the same agent",
+ "cost": "An extra model call per handoff, a triage step that can pick the wrong specialist, and context the next agent may not get in full. Without the cap, agents can pass a question back and forth.",
+ "confused_with": [
+  {
+   "id": "agents_as_tools",
+   "difference": "in handoffs control moves to the specialist, which answers; in agents-as-tools the manager keeps control and only borrows a result"
+  },
+  {
+   "id": "orchestrator_workers",
+   "difference": "there a central model plans subtasks and combines the workers' results; here no one combines, the conversation just moves on"
+  },
+  {
+   "id": "routing",
+   "difference": "routing classifies once before any agent runs; a handoff is decided by the running agent mid-conversation and can happen again"
+  }
+ ],
+ "requires": [
+  "routing"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "Handoffs - OpenAI Agents SDK",
+   "url": "https://openai.github.io/openai-agents-python/handoffs/",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "A practical guide to building agents",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Agent orchestration - OpenAI Agents SDK",
+   "url": "https://openai.github.io/openai-agents-python/multi_agent/",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "Who may a handoff go to?",
+   "options": [
+    {
+     "text": "Only a known agent that is not the one holding the conversation",
+     "correct": true,
+     "why": "Code checks the model's named target against the agent list, so a made-up or self target is refused."
+    },
+    {
+     "text": "Any name the model writes",
+     "correct": false,
+     "why": "An unknown name has nobody to run, and the conversation would stall."
+    },
+    {
+     "text": "The agent that last spoke, always",
+     "correct": false,
+     "why": "That would bounce the conversation back; the target is chosen per case."
+    }
+   ]
+  },
+  {
+   "question": "Two agents keep passing a question to each other. What stops it?",
+   "options": [
+    {
+     "text": "A cap on handoffs in code; over it is an error",
+     "correct": true,
+     "why": "The loop is bounded by code, not by the agents agreeing."
+    },
+    {
+     "text": "The agents notice the loop themselves",
+     "correct": false,
+     "why": "Nothing in a prompt guarantees that."
+    },
+    {
+     "text": "The user message is shortened each time",
+     "correct": false,
+     "why": "That changes the input but does not bound the loop."
+    }
+   ]
+  },
+  {
+   "question": "After a handoff, who writes the final answer?",
+   "options": [
+    {
+     "text": "The agent that received the conversation",
+     "correct": true,
+     "why": "Control moved with the handoff; the receiving agent owns the reply."
+    },
+    {
+     "text": "The triage agent, which rewrites it",
+     "correct": false,
+     "why": "That is the manager pattern (agents as tools), not a handoff."
+    },
+    {
+     "text": "A separate combining agent",
+     "correct": false,
+     "why": "Handoffs have no combine step."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why the support bot passes a conversation to a specialist instead of one big agent or a manager that relays. Answer in 60 seconds.",
+  "rubric": [
+   "says the receiving agent takes over and answers the user directly, with the earlier context carried along",
+   "says code validates the target and caps the number of handoffs",
+   "contrasts it with a manager that keeps control and combines results",
+   "names the cost: an extra call per handoff and a wrong specialist if triage misjudges"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/handoffs/example.py",
+  "expect": "(?s)^path=triage->cooking\\n(?=.*(6|7|six|seven))(?=.*(minute|min))"
+ }
+}

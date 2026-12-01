@@ -38,7 +38,9 @@
     "reflection",
     "retrieval",
     "reasoning",
-    "evaluation"
+    "evaluation",
+    "self_consistency",
+    "llm_as_judge"
    ],
    "requires": [
     "foundations"
@@ -57,7 +59,9 @@
     "orchestrator_workers",
     "a2a",
     "learning",
-    "exploration"
+    "exploration",
+    "handoffs",
+    "agents_as_tools"
    ],
    "requires": [
     "foundations"
