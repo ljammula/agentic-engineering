@@ -48,6 +48,27 @@ class CheckPatternsTest(unittest.TestCase):
             verify.check_patterns(self.root), ["pattern solo: reference url must start with https://"]
         )
 
+    def test_malformed_pattern_is_a_problem_not_a_crash(self):
+        bad = [
+            lambda p: p.update(references=["a"]),
+            lambda p: p.update(example="a"),
+            lambda p: p["references"][0].update(url=5),
+            lambda p: p.update(requires=[{}]),
+        ]
+        for mutate in bad:
+            shutil.copy(PATTERNS_FIXTURE / "solo" / "pattern.json", self.path)
+            self.edit(mutate)
+            problems = verify.check_patterns(self.root)
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn("pattern solo: ", problems[0])
+        self.path.write_text("[not json")
+        self.assertIn("malformed pattern.json", verify.check_patterns(self.root)[0])
+
+    def test_example_file_outside_the_pattern_folder_fails(self):
+        (self.root / "patterns" / "elsewhere.py").write_text("x = 1\n")
+        self.edit(lambda p: p["example"].update(file="../elsewhere.py"))
+        self.assertEqual(verify.check_patterns(self.root), ["pattern solo: example file is missing"])
+
     def test_unknown_confused_with_and_unreviewed_fail(self):
         def plant(p):
             p["confused_with"] = [{"id": "ghost", "difference": "x"}]

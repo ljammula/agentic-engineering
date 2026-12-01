@@ -292,7 +292,8 @@ def check_pattern_fields(path, pattern):
     example = pattern.get("example") or {}
     if not example.get("run"):
         problems.append(f"{label}: example has no run command")
-    if not (example.get("file") and (path.parent / example["file"]).is_file()):
+    if not (example.get("file") and (path.parent / example["file"]).is_file()
+            and (path.parent / example["file"]).resolve().parent == path.parent.resolve()):
         problems.append(f"{label}: example file is missing")
     for ref in pattern.get("references") or []:
         problems += check_reference(label, ref)
@@ -312,19 +313,28 @@ def check_patterns(root):
     ids = known_ids(root, root / "data" / "aag")
     problems = []
     for path in pattern_files(root):
-        pattern = json.loads(path.read_text(encoding="utf-8"))
-        label = f"pattern {path.parent.name}"
-        problems += check_pattern_fields(path, pattern)
-        problems += quiz_problems(
-            (f"{label} check {i}", q.get("question"), q.get("options"))
-            for i, q in enumerate(pattern.get("checks") or [])
-        )
-        for r in pattern.get("requires") or []:
-            if r not in ids:
-                problems.append(f"{label}: requires unknown entry {r}")
-        for c in pattern.get("confused_with") or []:
-            if c.get("id") not in ids:
-                problems.append(f'{label}: confused_with unknown entry {c.get("id")}')
+        try:
+            problems += check_one_pattern(path, ids)
+        except (ValueError, AttributeError, TypeError, KeyError) as exc:  # wrong JSON or wrong types
+            problems.append(f"pattern {path.parent.name}: malformed pattern.json ({type(exc).__name__}: {exc})")
+    return problems
+
+
+def check_one_pattern(path, ids):
+    pattern = json.loads(path.read_text(encoding="utf-8"))
+    label = f"pattern {path.parent.name}"
+    problems = check_pattern_fields(path, pattern)
+    problems += quiz_problems(
+        (f"{label} check {i}", q.get("question"), q.get("options"))
+        for i, q in enumerate(pattern.get("checks") or [])
+    )
+    requires = pattern.get("requires") or []
+    if not (isinstance(requires, list) and all(isinstance(r, str) for r in requires)):
+        return problems + [f"{label}: requires must be a list of ids"]
+    problems += [f"{label}: requires unknown entry {r}" for r in requires if r not in ids]
+    for c in pattern.get("confused_with") or []:
+        if c.get("id") not in ids:
+            problems.append(f'{label}: confused_with unknown entry {c.get("id")}')
     return problems
 
 
