@@ -73,7 +73,14 @@
    ]
   }
  ],
- "pitch": null,
+ "pitch": {
+  "prompt": "Explain to a colleague when an agent should search open-endedly instead of following a fixed plan. 60 seconds.",
+  "rubric": [
+   "names the fit: goals with no known answer, where the first plausible result is rarely the best",
+   "says candidates are generated, tested and ranked, under a budget cap that stops the search",
+   "names the risk: a weak scorer makes the search optimise the wrong thing, and it is unfit for costly or irreversible trials"
+  ]
+ },
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"

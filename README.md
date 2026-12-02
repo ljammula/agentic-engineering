@@ -1,7 +1,7 @@
 # Agentic engineering, measured
 
 A static learning page: refresh agentic-engineering concepts with a self-quiz, and see
-measured evidence for each pattern. It covers 22 agent design patterns. This repo owns every pattern (concept, paths,
+measured evidence for each pattern. It covers 41 agent design patterns. This repo owns every pattern (concept, paths,
 references, questions); [agent-approval-gate](https://github.com/ljammula/agent-approval-gate) supplies only the evidence
 (state, result, traces, code label, scenario, out of scope, loss), and code paths link to the exported commit.
 
@@ -123,6 +123,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `compare_load.py`, `compare_check.py` | load `patterns/<id>/compare.py` from any repo root; the "comparisons valid" check |
 | `live.py` | `make live`: runs each `example.py` and matches stdout to `example.expect`; the subprocess call sits behind a runner interface |
 | `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `CodexCli`, `OpenAiCompatible`, `model_from_env`; a `Reply` has `input_tokens` (full-price input, cache writes included), `cached_input_tokens` (input read from the cache, never counted in `input_tokens`; Claude `cache_read_input_tokens`, Codex `cached_input_tokens`, OpenAI `prompt_tokens_details.cached_tokens` taken out of `prompt_tokens`) and `output_tokens` |
+| `explain.py` | per pattern: `walkthrough` (timed steps: spoken text at 130 words a minute, example 3, result 1, 0.75 a check, pitch 1; each step rounded to 0.5), `explain_minutes` and `learn_prompt` (a tutoring prompt built from the pattern's facts and references); `catalogue.py` adds `explain` and `learn_prompt` to each Entry |
 | `notes.py` | `load_notes` reads `notes/*.md` (and `<id>.checks.json`) into note dicts, newest first; a bad file raises `ValueError` naming it |
 | `notes/` | one lesson per `<id>.md` plus optional `<id>.checks.json`; rendered as the Notes band |
 | `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/`; `load_catalogue` reads `catalogue.json`; `load_comparison` reads a pattern's arm descriptions (without running `compare.py`) and its results |
@@ -130,6 +131,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `src/app.js` | DOM rendering and events (each unit shows its `summary` under the title and `use_when` before Not for), including the without/with run traces per pattern and the inline questions under each concept |
 | `src/compare.js` | the unit's "With and without" tables (text nodes only; takes the element factory); ES module, tested under node |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
+| `src/explain.js` | the unit's first section "Explain it in 10 minutes" and last section "Learn more with an LLM" (copy button); ES module, tested under node |
 | `src/review.js` | pure spaced-repetition logic (Leitner boxes, due queue, stats, progress file parse); ES module, tested under node |
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
 | `build.py` | writes `docs/` (the Measured band after Coverage, with one row per pattern and result label); `--check` exits 1 naming stale files |
@@ -163,9 +165,11 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                    10 comparisons valid: each compare.py imports and has the six names, case ids unique; each results/<label>.json
                       has the schema, label = file stem, a non-empty `runs` list where each run has per_case ids = CASES ids in order and arm totals = per_case sums
                    11 leak check against $DENY over every file in the repo but .git/ and caches (mp4 not read)
+                   12 explain: every pattern's walkthrough is at most 10 minutes; its learn prompt is at most 700 words,
+                      has the title and every reference url, no `None`, no empty section
                    patterns complete: every patterns/*/pattern.json has all fields, id equal to its folder,
                    >=1 reference (title, https url, kind paper|vendor|post|book, int year), `reviewed`, valid
-                   checks; `example`, when present, has a run command, an `expect` that compiles as a regex, and a file inside the folder
+                   checks and a `pitch` (prompt, >=2 rubric lines); `example`, when present, has a run command, an `expect` that compiles as a regex, and a file inside the folder
 unittest + node    build, catalogue, notes, verify, harness, pattern examples and quiz logic
 ```
 

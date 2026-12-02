@@ -8,8 +8,9 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-from catalogue import load_paths
+from catalogue import load_entries, load_paths
 from compare_check import check_comparisons
+from explain import BUDGET_MINUTES, HEADINGS, PROMPT_MAX_WORDS, explain_minutes, learn_prompt
 from notes import checks_path, note_files, parse_note
 
 ROOT = Path(__file__).resolve().parent
@@ -363,6 +364,17 @@ def check_example(path, label, example):
     return problems
 
 
+def check_pitch(label, pitch):
+    """The 60-second pitch: a prompt and at least two rubric lines, none empty."""
+    if not isinstance(pitch, dict):
+        return [f"{label}: no pitch"]
+    problems = [] if (pitch.get("prompt") or "").strip() else [f"{label}: pitch has no prompt"]
+    rubric = pitch.get("rubric")
+    if not (isinstance(rubric, list) and len(rubric) >= 2 and all(isinstance(r, str) and r.strip() for r in rubric)):
+        problems.append(f"{label}: pitch rubric needs at least 2 non-empty lines")
+    return problems
+
+
 def check_pattern_fields(path, pattern):
     label = f"pattern {path.parent.name}"
     problems = [f"{label}: empty {k}" for k in PATTERN_FIELDS if not pattern.get(k)]
@@ -373,6 +385,7 @@ def check_pattern_fields(path, pattern):
     reviewed = pattern.get("reviewed")
     if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
         problems.append(f"{label}: not reviewed (needs reviewed.by and reviewed.date)")
+    problems += check_pitch(label, pattern.get("pitch"))
     if pattern.get("example") is not None:
         problems += check_example(path, label, pattern["example"])
     for ref in pattern.get("references") or []:
@@ -402,6 +415,43 @@ def check_one_pattern(path):
     requires = pattern.get("requires") or []
     if not (isinstance(requires, list) and all(isinstance(r, str) for r in requires)):
         problems.append(f"{label}: requires must be a list of ids")
+    return problems
+
+
+def empty_sections(prompt):
+    """Headings of the prompt that are followed by nothing, a blank line or another heading."""
+    lines = prompt.splitlines()
+    follow = lines[1:] + [""]
+    return [h for h, nxt in zip(lines, follow) if h in HEADINGS and (not nxt.strip() or nxt in HEADINGS)]
+
+
+def prompt_problems(entry):
+    label = f'pattern {entry["id"]}'
+    prompt = learn_prompt(entry)
+    problems = []
+    if len(prompt.split()) > PROMPT_MAX_WORDS:
+        problems.append(f"{label}: learn prompt is {len(prompt.split())} words, over {PROMPT_MAX_WORDS}")
+    if entry["title"] not in prompt:
+        problems.append(f"{label}: learn prompt lacks the title")
+    problems += [f'{label}: learn prompt lacks {r["url"]}' for r in entry["references"] if r["url"] not in prompt]
+    if re.search(r"\bNone\b", prompt):
+        problems.append(f"{label}: learn prompt contains None")
+    problems += [f"{label}: learn prompt has an empty section {h}" for h in empty_sections(prompt)]
+    return problems
+
+
+def check_explain(root):
+    """Every pattern's walkthrough fits the time budget and its learn prompt is short, complete and clean."""
+    try:
+        entries = load_entries(root)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return []  # a malformed pattern.json is reported by "patterns complete"
+    problems = []
+    for entry in entries:
+        minutes = explain_minutes(entry)
+        if minutes > BUDGET_MINUTES:
+            problems.append(f'pattern {entry["id"]}: walkthrough is {minutes} min, over {BUDGET_MINUTES}')
+        problems += prompt_problems(entry)
     return problems
 
 
@@ -458,6 +508,7 @@ def run(root=ROOT, deny=None, require_deny=None):
         ("no external resource loads", lambda: check_no_external_loads(docs)),
         ("patterns complete", lambda: check_patterns(root)),
         ("comparisons valid", lambda: check_comparisons(root)),
+        ("explain walkthrough within budget, learn prompt complete", lambda: check_explain(root)),
     ]
     if configs:
         checks[1:1] = [

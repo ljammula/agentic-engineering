@@ -61,7 +61,14 @@
    ]
   }
  ],
- "pitch": null,
+ "pitch": {
+  "prompt": "A colleague asks why agents reach the gate over MCP instead of each having its own integration. Answer in 60 seconds.",
+  "rubric": [
+   "says one standard protocol replaces per-agent glue for tools, resources and prompts",
+   "says each caller's token decides which tools it sees, so a narrow agent cannot reach the rest",
+   "names the cost: a server to run, and every exposed tool is a surface to secure"
+  ]
+ },
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"

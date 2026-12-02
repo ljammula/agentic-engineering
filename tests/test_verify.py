@@ -87,6 +87,34 @@ class CheckPatternsTest(unittest.TestCase):
             ["pattern solo: not reviewed (needs reviewed.by and reviewed.date)"],
         )
 
+    def test_pattern_without_a_pitch_fails(self):
+        self.edit(lambda p: p.pop("pitch"))
+        self.assertEqual(verify.check_patterns(self.root), ["pattern solo: no pitch"])
+
+    def test_pitch_with_one_rubric_line_or_no_prompt_fails(self):
+        self.edit(lambda p: p["pitch"].update(rubric=["only one"], prompt=" "))
+        self.assertEqual(verify.check_patterns(self.root), [
+            "pattern solo: pitch has no prompt", "pattern solo: pitch rubric needs at least 2 non-empty lines"])
+
+    def test_pattern_over_the_time_budget_fails(self):
+        self.edit(lambda p: p.update(checks=p["checks"] * 14))
+        problems = verify.check_explain(self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertRegex(problems[0], r"pattern solo: walkthrough is \d+(\.\d)? min, over 10")
+
+    def test_over_long_learn_prompt_fails(self):
+        self.edit(lambda p: p.update(problem="word " * 700))
+        problems = verify.check_explain(self.root)
+        self.assertEqual(len([p for p in problems if "learn prompt is" in p]), 1)
+        self.assertRegex(" ".join(problems), r"pattern solo: learn prompt is \d+ words, over 700")
+
+    def test_empty_prompt_section_is_found(self):
+        self.assertEqual(verify.empty_sections("Flow:\nReferences:\nx\nBy the end the learner should be able to:"),
+                         ["Flow:", "By the end the learner should be able to:"])
+
+    def test_complete_pattern_passes_the_explain_check(self):
+        self.assertEqual(verify.check_explain(self.root), [])
+
     def test_pattern_without_example_passes(self):
         self.edit(lambda p: p.pop("example"))
         self.assertEqual(verify.check_patterns(self.root), [])

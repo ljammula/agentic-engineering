@@ -31,6 +31,14 @@ class CatalogueTest(unittest.TestCase):
     def add_paths(self):
         shutil.copy(FIXTURE.parent / "paths.json", self.root / "paths.json")
 
+    def test_entry_carries_the_walkthrough_and_learn_prompt(self):
+        self.add_patterns("one")
+        entry = catalogue.load_entries(self.root)[0]
+        self.assertEqual(entry["explain"]["steps"][0]["title"], "Read the problem and the summary")
+        self.assertEqual(entry["explain"]["minutes"], sum(s["minutes"] for s in entry["explain"]["steps"]))
+        self.assertIn("Native one canonical", entry["learn_prompt"])
+        self.assertIn("https://example.org/one", entry["learn_prompt"])
+
     def test_comparison_reads_descriptions_and_results_without_running_compare_py(self):
         self.add_patterns("one")
         (self.root / "patterns/one/compare.py").write_text(

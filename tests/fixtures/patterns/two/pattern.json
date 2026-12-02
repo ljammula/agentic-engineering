@@ -45,5 +45,12 @@
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"
+ },
+ "pitch": {
+  "prompt": "Explain two in 60 seconds.",
+  "rubric": [
+   "says what two does",
+   "names its limit"
+  ]
  }
 }

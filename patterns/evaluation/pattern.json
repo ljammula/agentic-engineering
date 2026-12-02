@@ -65,7 +65,14 @@
    ]
   }
  ],
- "pitch": null,
+ "pitch": {
+  "prompt": "Explain to a colleague why an agent change is judged on a case suite rather than a few tries. 60 seconds.",
+  "rubric": [
+   "names the failure: an agent that passes the author's three cases can fail on the fourth",
+   "says the same cases run before and after a change and are scored into a pass rate",
+   "names the cost: cases to write and maintain, and live runs spend real model calls"
+  ]
+ },
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"
