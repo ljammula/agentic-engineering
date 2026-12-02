@@ -10,6 +10,7 @@ from pathlib import Path
 
 from catalogue import load_entries, load_paths
 from compare_check import check_comparisons
+from live import Outcome, examples, judge
 from explain import BUDGET_MINUTES, HEADINGS, PROMPT_MAX_WORDS, explain_minutes, learn_prompt
 from notes import checks_path, note_files, parse_note
 
@@ -489,6 +490,115 @@ def check_catalogue_item(item, seen, folders):
     return problems + (check_reference(label, ref) if isinstance(ref, dict) else [f"{label}: no reference"])
 
 
+TRACE_KEYS = {"schema", "source", "model", "example_sha256", "stdout", "outcome", "steps"}
+STEP_KEYS = {"n", "actor", "name", "system", "input", "output", "tokens", "note"}
+TRACE_TEXT_FIELDS = ("stdout", "outcome")
+STEP_TEXT_FIELDS = ("name", "system", "input", "output", "note")
+TRACE_TEXT_MAX = 2000
+TRACE_FILE_MAX = 40 * 1024
+TRACES_TOTAL_MAX = 600 * 1024
+MODEL_LABEL = re.compile(r"^[a-z-]+(:[A-Za-z0-9._-]+)?$")
+# Only the pilot patterns have a trace so far; a later change makes one required for every pattern with an example.
+TRACES_REQUIRED_FOR_EVERY_EXAMPLE = False
+
+
+TRACE_LEAK = re.compile(r"/Us" r"ers/|/home/|/private/|[A-Za-z]:\\|0x[0-9a-fA-F]{6,}")
+TOKEN_KEYS = {"input", "output"}
+
+
+def trace_text_values(trace):
+    """(field label, text) for every string field of the trace and of its object steps."""
+    fields = [(f, trace.get(f)) for f in TRACE_TEXT_FIELDS]
+    steps = trace.get("steps")
+    for step in steps if isinstance(steps, list) else []:
+        if isinstance(step, dict):
+            fields += [(f"step {step.get('n')} {f}", step.get(f)) for f in STEP_TEXT_FIELDS]
+    return [(label, value) for label, value in fields if isinstance(value, str)]
+
+
+def trace_text_problems(label, trace):
+    """Fields over TRACE_TEXT_MAX characters, and fields holding an absolute path or a memory address."""
+    values = trace_text_values(trace)
+    problems = [f"{label}: {f} is over {TRACE_TEXT_MAX} characters" for f, v in values if len(v) > TRACE_TEXT_MAX]
+    return problems + [f"{label}: {f} holds an absolute path or a memory address" for f, v in values if TRACE_LEAK.search(v)]
+
+
+def tokens_problem(label, step):
+    tokens = step.get("tokens")
+    if tokens is None:
+        return []
+    ok = isinstance(tokens, dict) and set(tokens) <= TOKEN_KEYS and all(
+        type(v) is int and v >= 0 for v in tokens.values())
+    return [] if ok else [f"{label}: step {step.get('n')} tokens must be a dict of input/output non-negative integers"]
+
+
+def trace_steps_problems(label, trace):
+    steps = trace.get("steps")
+    if not isinstance(steps, list) or not steps:
+        return [f"{label}: steps must be a non-empty list"]
+    problems = [f"{label}: step {i} is not an object" for i, s in enumerate(steps, 1) if not isinstance(s, dict)]
+    objects = [s for s in steps if isinstance(s, dict)]
+    problems += [f"{label}: step {s.get('n')} has unknown keys {sorted(set(s) - STEP_KEYS)}" for s in objects if set(s) - STEP_KEYS]
+    for step in objects:
+        problems += tokens_problem(label, step)
+    if [s.get("n") if isinstance(s, dict) else None for s in steps] != list(range(1, len(steps) + 1)):
+        problems.append(f"{label}: steps must be numbered 1..{len(steps)} in order")
+    return problems
+
+
+def trace_shape_problems(label, trace, sources):
+    if not isinstance(trace, dict):
+        return [f"{label}: the trace must be a JSON object"]
+    problems = [f"{label}: unknown keys {sorted(set(trace) - TRACE_KEYS)}"] if set(trace) - TRACE_KEYS else []
+    if trace.get("schema") != 1:
+        problems.append(f"{label}: schema must be 1")
+    if not (isinstance(trace.get("source"), str) and trace["source"] in sources):
+        problems.append(f"{label}: unknown trace source {trace.get('source')!r}")
+    if not (isinstance(trace.get("model"), str) and MODEL_LABEL.match(trace["model"])):
+        problems.append(f"{label}: model must be an adapter label such as claude-cli:haiku")
+    return problems + trace_steps_problems(label, trace) + trace_text_problems(label, trace)
+
+
+def trace_example_problems(label, trace, example, expect):
+    """The trace was recorded from this example file, and its stdout is one the example's expect accepts."""
+    problems = []
+    if trace.get("example_sha256") != hashlib.sha256(example.read_bytes()).hexdigest():
+        problems.append(f"{label}: trace stale: run make trace P={example.parent.name}")
+    if judge(Outcome(str(trace.get("stdout")), "", 0), expect, False) != "PASS":
+        problems.append(f"{label}: stdout does not match the example's expect pattern")
+    return problems
+
+
+def check_traces(root):
+    """Each patterns/<id>/trace.json sits next to an example, is current, within budget and in the schema."""
+    root = Path(root)
+    with_example = {pid: (file, expect) for pid, file, expect, _ in examples(root)}
+    sources = set(load_bundle(root / "data" / "aag").get("trace_sources", {}))
+    problems, total = [], 0
+    for path in sorted((root / "patterns").glob("*/trace.json")):
+        pid, label = path.parent.name, f"trace {path.parent.name}"
+        size = path.stat().st_size
+        total += size
+        if pid not in with_example:
+            problems.append(f"{label}: no example next to it")
+            continue
+        if size > TRACE_FILE_MAX:
+            problems.append(f"{label}: file is {size} bytes, over {TRACE_FILE_MAX}")
+        try:
+            trace = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            problems.append(f"{label}: not JSON ({exc})")
+            continue
+        problems += trace_shape_problems(label, trace, sources)
+        if isinstance(trace, dict):
+            problems += trace_example_problems(label, trace, *with_example[pid])
+    if total > TRACES_TOTAL_MAX:
+        problems.append(f"traces: {total} bytes in all, over {TRACES_TOTAL_MAX}")
+    if TRACES_REQUIRED_FOR_EVERY_EXAMPLE:
+        problems += [f"trace {p}: missing, run make trace P={p}" for p, (f, _) in sorted(with_example.items()) if not (f.parent / "trace.json").is_file()]
+    return problems
+
+
 def run(root=ROOT, deny=None, require_deny=None):
     root = Path(root)
     if require_deny is None:
@@ -509,6 +619,7 @@ def run(root=ROOT, deny=None, require_deny=None):
         ("patterns complete", lambda: check_patterns(root)),
         ("comparisons valid", lambda: check_comparisons(root)),
         ("explain walkthrough within budget, learn prompt complete", lambda: check_explain(root)),
+        ("traces current, in schema and within budget", lambda: check_traces(root)),
     ]
     if configs:
         checks[1:1] = [

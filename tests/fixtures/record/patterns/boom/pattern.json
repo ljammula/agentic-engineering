@@ -1,0 +1,1 @@
+{"id": "boom", "example": {"file": "example.py", "run": "python3 patterns/boom/example.py", "expect": "^never"}}

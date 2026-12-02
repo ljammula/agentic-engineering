@@ -1,0 +1,1 @@
+{"id": "tools", "example": {"file": "example.py", "run": "python3 patterns/tools/example.py", "expect": "^8", "requires_tools": true}}

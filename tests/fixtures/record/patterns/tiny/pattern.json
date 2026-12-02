@@ -1,0 +1,1 @@
+{"id": "tiny", "example": {"file": "example.py", "run": "python3 patterns/tiny/example.py", "expect": "^done"}}
