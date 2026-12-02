@@ -15,6 +15,10 @@ PURPOSE = (
     "Refresh the concept, quiz yourself, then see what the pattern did to the numbers."
 )
 ONE_RUN_NOTE = "One run of each arm; a difference of one or two cases is within run-to-run noise."
+MIXED_RUNS_NOTE = (
+    "Rows differ in run count (Runs column); a range shows the lowest and highest run, "
+    "and in a one-run row a difference of one or two cases is within run-to-run noise."
+)
 STATE_LABEL = {"concept": "concept", "implemented": "built", "measured": "measured"}
 VERDICT_LABEL = {"win": "win", "tie": "tie", "loss": "no gain"}
 
@@ -258,6 +262,12 @@ def noise_note(run_count):
     return f"{run_count} runs of each arm; a range shows the lowest and highest run."
 
 
+def band_note(run_counts):
+    """The Measured band's note: the shared run count, or a pointer to the Runs column when rows differ."""
+    counts = set(run_counts)
+    return noise_note(counts.pop()) if len(counts) == 1 else MIXED_RUNS_NOTE
+
+
 def comparison_rows(units):
     """(unit, result) for every measured comparison, in page order, results by label."""
     return [(u, r) for u in units for r in (u.get("comparison") or {}).get("results", [])]
@@ -273,7 +283,7 @@ def render_measured_row(unit, result):
     calls = " -&gt; ".join(arm_range(result, arm, "calls") for arm in ("without", "with"))
     return (
         f'<tr><th scope="row"><a href="#u-{esc(unit["id"])}">{esc(unit["title"])}</a></th>'
-        f'<td>{esc(result["model"])}</td>'
+        f'<td>{esc(result["model"])}</td><td>{len(result["runs"])}</td>'
         f"<td>{correct}</td><td>{calls}</td></tr>"
     )
 
@@ -291,10 +301,10 @@ def render_measured(units):
             "The same cases run twice on one model, without the pattern and with it. Open a pattern for tokens and seconds."
         ) + "</p>"
         '<table class="result measured-table"><thead><tr>'
-        '<th scope="col">Pattern</th><th scope="col">Model</th>'
+        '<th scope="col">Pattern</th><th scope="col">Model</th><th scope="col">Runs</th>'
         '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
         "</tr></thead><tbody>" + body + "</tbody></table>"
-        '<p class="muted measured-note">' + esc(noise_note(min(len(r["runs"]) for _, r in rows))) + "</p></section>"
+        '<p class="muted measured-note">' + esc(band_note(len(r["runs"]) for _, r in rows)) + "</p></section>"
     )
 
 

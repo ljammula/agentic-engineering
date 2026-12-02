@@ -116,7 +116,7 @@ class BuildTest(unittest.TestCase):
         band = page.split('id="measured"')[1].split("</section>")[0]
         self.assertIn(
             '<tr><th scope="row"><a href="#u-one">Native one</a></th><td>claude-cli:fixture</td>'
-            "<td>1/2 -&gt; 2/2</td><td>2 -&gt; 5</td></tr>",
+            "<td>1</td><td>1/2 -&gt; 2/2</td><td>2 -&gt; 5</td></tr>",
             band,
         )
         self.assertEqual(band.count('<th scope="row">'), 1)
@@ -137,12 +137,17 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(build.noise_note(1), build.ONE_RUN_NOTE)
         self.assertEqual(build.noise_note(3), "3 runs of each arm; a range shows the lowest and highest run.")
 
+    def test_band_note_points_to_the_runs_column_when_rows_differ(self):
+        self.assertEqual(build.band_note([3, 3]), build.noise_note(3))
+        self.assertEqual(build.band_note([1]), build.ONE_RUN_NOTE)
+        self.assertEqual(build.band_note([3, 1, 3]), build.MIXED_RUNS_NOTE)
+
     def test_measured_row_shows_a_range_per_arm_over_the_runs(self):
         def run(without, with_, calls):
             return {"arms": {"without": {"correct": without, "calls": calls}, "with": {"correct": with_, "calls": 9}}}
         result = {"model": "m", "cases": 20, "runs": [run(15, 20, 2), run(17, 20, 3), run(16, 20, 2)]}
         row = build.render_measured_row({"id": "u", "title": "U"}, result)
-        self.assertIn("<td>15-17/20 -&gt; 20/20</td><td>2-3 -&gt; 9</td>", row)
+        self.assertIn("<td>m</td><td>3</td><td>15-17/20 -&gt; 20/20</td><td>2-3 -&gt; 9</td>", row)
 
     def test_no_results_means_no_measured_band_or_nav_link(self):
         import shutil
