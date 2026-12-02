@@ -13,7 +13,6 @@ LABEL_W, NODE_W, MIN_NODE_H, GAP, LANE_PAD = 104, 148, 52, 44, 32
 SCROLL_ABOVE = 4  # more stages than this scroll sideways instead of shrinking
 LINE_CHARS, LINE_H, TEXT_PAD = 21, 13, 16
 PERSON_CHARS = 16  # the ellipse is narrower at its top and bottom lines
-MIN_W = 720  # bands span at least this, so a short flow still fills the card
 
 NUMBERED = re.compile(r"\[(\d+) ([^\]]+)\]")
 BRACKETED = re.compile(r"^\[([^\]]+)\]$")
@@ -148,14 +147,14 @@ def node_h_of(lay):
 
 
 def _size(lay):
-    natural = LABEL_W + GAP + len(lay["nodes"]) * (NODE_W + GAP)
-    return (max(natural, MIN_W), len(lay["lanes"]) * (node_h_of(lay) + LANE_PAD))
+    width = LABEL_W + GAP + len(lay["nodes"]) * (NODE_W + GAP)
+    return (width, len(lay["lanes"]) * (node_h_of(lay) + LANE_PAD))
 
 
-def _lane(i, actor, width, lane_h):
+def _lane(i, actor, lane_h):
+    """The lane's glyph and name; the alternating band tint is the wrapper's background (see .dg-wrap)."""
     y = i * lane_h
     return (
-        f'<rect class="dg-band dg-band-{i % 2}" x="0" y="{y}" width="{width}" height="{lane_h}"/>'
         f'<use class="dg-lane-glyph" href="#glyph-{actor}" x="12" y="{y + lane_h // 2 - 9}" width="26" height="18"/>'
         f'<text class="dg-lane" x="42" y="{y + lane_h // 2 + 4}">{ACTOR_NAMES[actor]}</text>'
     )
@@ -191,7 +190,7 @@ def render_svg(lay, uid, active=None):
     """The diagram as an <svg role="img">; `uid` keeps ids unique on a page; `active` marks one stage."""
     width, height = _size(lay)
     node_h = node_h_of(lay)
-    bands = "".join(_lane(i, a, width, node_h + LANE_PAD) for i, a in enumerate(lay["lanes"]))
+    bands = "".join(_lane(i, a, node_h + LANE_PAD) for i, a in enumerate(lay["lanes"]))
     by_n = {n["n"]: n for n in lay["nodes"]}
     edges = "".join(_edge(by_n[e["from"]], by_n[e["to"]], uid, node_h) for e in lay["edges"])
     nodes = "".join(_node(n, active, node_h) for n in lay["nodes"])
@@ -214,12 +213,13 @@ def render_diagram(unit, active=None):
         return ""
     lay = layout(unit["flow"], unit["diagram"])
     svg = render_svg(lay, "dg-" + unit["id"], active)
+    lanes = f'style="--lanes:{len(lay["lanes"])}"'
     if len(lay["nodes"]) > SCROLL_ABOVE:
         return (
-            '<div class="dg-wrap dg-wide" role="region" tabindex="0" '
+            f'<div class="dg-wrap dg-wide" {lanes} role="region" tabindex="0" '
             f'aria-label="Flow diagram of {esc(unit["id"])}, scrolls sideways">{svg}</div>'
         )
-    return f'<div class="dg-wrap">{svg}</div>'
+    return f'<div class="dg-wrap" {lanes}>{svg}</div>'
 
 
 def render_strip(unit):

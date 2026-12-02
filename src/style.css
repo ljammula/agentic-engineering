@@ -168,12 +168,14 @@ h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.02em; max-width: 14c
 }
 .flow code { background: none; padding: 0; overflow-wrap: normal; }
 /* flow diagram: swimlanes by actor; shape and colour both carry the actor */
-.dg-wrap { margin: 0 0 .9rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.dg-wrap {
+  margin: 0 0 .9rem; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); overflow: hidden;
+  /* lane bands: two-tone tile, one tile per pair of lanes, so it follows the svg at any scale */
+  background: linear-gradient(to bottom, var(--bg) 50%, var(--surface) 50%) 0 0 / 100% calc(200% / var(--lanes, 1));
+}
 .dg-wide { overflow-x: auto; }
-.dg-svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
-.dg-wide .dg-svg { width: auto; min-width: 100%; }
-.dg-band-0 { fill: var(--bg); }
-.dg-band-1 { fill: var(--surface); }
+.dg-svg { display: block; max-width: 100%; height: auto; font-family: var(--sans); }
+.dg-wide .dg-svg { max-width: none; }
 .dg-lane { font: 600 11px var(--sans); fill: var(--muted); letter-spacing: .02em; }
 .dg-shape { stroke-width: 1.75; stroke-linejoin: round; }
 .dg-fold { fill: none; stroke-width: 1.5; stroke: var(--actor-tool); }

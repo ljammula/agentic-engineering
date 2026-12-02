@@ -97,7 +97,7 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(svg.count('<rect class="dg-shape dg-model" x="') , 1)  # model
         self.assertEqual(svg.count("<polygon"), 1)  # gate
         self.assertEqual(svg.count('class="dg-fold"'), 1)  # tool
-        self.assertEqual(svg.count("<rect"), 5 + 2)  # five lane bands, the model and the code node
+        self.assertEqual(svg.count("<rect"), 2)  # the model and the code node
 
     def test_edges_have_arrowheads(self):
         self.assertEqual(self.svg.count('marker-end="url(#dg-reflection-arrow)"'), 2)
@@ -134,8 +134,10 @@ class RenderTest(unittest.TestCase):
         svg = diagram.render_svg(lay, "t")
         height = diagram.node_height([(n["verb"], n["actor"]) for n in lay["nodes"]])
         self.assertEqual(svg.count(f'height="{height}"'), 2)
-        width = diagram._size(lay)[0]
-        self.assertIn(f'class="dg-band dg-band-0" x="0" y="0" width="{width}"', svg)
+        self.assertNotIn("dg-band", svg)  # bands are the wrapper's background, at the same scale as the svg
+        wrap = diagram.render_diagram({"id": "x", "flow": ["a --> [1 ok] --> [2 b] --> z"], "diagram": {"1": {"actor": "code"}, "2": {"actor": "model"}}})
+        self.assertIn('style="--lanes:2"', wrap)
+        self.assertIn(f'width="{diagram._size(lay)[0]}" height="{diagram._size(lay)[1]}"', svg)
 
     def test_glyph_symbols_use_the_diagram_shapes(self):
         sprite = diagram.sprite()
@@ -167,9 +169,9 @@ class RealPatternsTest(unittest.TestCase):
             svg = diagram.render_diagram(unit)
             self.assertEqual(svg.count('class="dg-node"'), len(diagram.stages(p["flow"])), pid)
 
-    def test_fallback_patterns_are_the_four_known(self):
+    def test_fallback_patterns_are_the_three_known(self):
         got = sorted(pid for pid, p in real_patterns().items() if diagram.uses_fallback(p["flow"]))
-        self.assertEqual(got, ["computer_use", "durable_execution", "exploration", "tracing_observability"])
+        self.assertEqual(got, ["computer_use", "exploration", "tracing_observability"])
 
 
 if __name__ == "__main__":
