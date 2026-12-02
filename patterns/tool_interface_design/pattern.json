@@ -1,0 +1,45 @@
+{
+ "id": "tool_interface_design",
+ "title": "Tool and agent-computer interface design",
+ "aliases": ["poka-yoke tool design"],
+ "canonical": "Tool interface design",
+ "summary": "A tool makes valid actions easy to express with clear names, constrained arguments, and errors that tell the caller how to correct a bad call.",
+ "problem": "A vague tool accepts ambiguous inputs or returns an unhelpful failure, so the model cannot reliably recover from a bad call.",
+ "flow": [
+  "task --> [1 offer clear tool and constrained schema] --> model call",
+  "call --> [2 validate each argument] --> result | corrective error",
+  "error --> [3 model fixes call] --> confirmation (at most 5 turns)"
+ ],
+ "use_when": "A model calls tools whose arguments can be constrained and whose errors can guide a safe retry.",
+ "not_for": "actions that must never be retried automatically or inputs with no stable validation rule",
+ "cost": "Detailed schemas and validation take implementation effort, and each correction round costs another model call.",
+ "confused_with": [
+  {"id": "tool_use", "difference": "tool use connects a model to functions; interface design makes each function clear and hard to call incorrectly"}
+ ],
+ "requires": ["tool_use"],
+ "requires_tools": true,
+ "path": "foundations",
+ "references": [
+  {"title": "Writing effective tools for AI agents", "url": "https://www.anthropic.com/research/writing-tools-for-agents", "kind": "vendor", "year": 2025},
+  {"title": "Building effective AI agents", "url": "https://www.anthropic.com/research/building-effective-agents", "kind": "vendor", "year": 2024}
+ ],
+ "checks": [
+  {"question": "What should a tool error say when a date is malformed?", "options": [
+   {"text": "The required date format and the value that was received", "correct": true, "why": "A specific correction tells the caller how to retry."},
+   {"text": "Invalid input", "correct": false, "why": "The caller does not learn which field or format to fix."},
+   {"text": "A guessed valid date", "correct": false, "why": "The runtime must not silently alter the requested booking."}
+  ]},
+  {"question": "Why use an enum for the room argument?", "options": [
+   {"text": "It restricts calls to supported room names", "correct": true, "why": "A fixed set prevents spelling variants and nonexistent choices."},
+   {"text": "It lets the model invent new rooms", "correct": false, "why": "An enum communicates the allowed values."},
+   {"text": "It replaces runtime validation", "correct": false, "why": "Code still validates every argument."}
+  ]}
+ ],
+ "pitch": {"prompt": "Explain how a booking tool helps an agent recover from a malformed date. 60 seconds.", "rubric": [
+  "names clear tool arguments and constrained choices",
+  "says runtime validation returns a specific correction",
+  "names the extra model round trip as a cost"
+ ]},
+ "reviewed": {"by": "ljammula", "date": "2026-12-01"},
+ "example": {"file": "example.py", "run": "AE_MODEL=openai:<model> python3.12 patterns/tool_interface_design/example.py", "expect": "Booked Cedar on 2026-12-10"}
+}

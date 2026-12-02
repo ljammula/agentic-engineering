@@ -333,7 +333,7 @@
   {
    "id": "codeact",
    "title": "CodeAct (code as actions)",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Executable Code Actions Elicit Better LLM Agents",
     "url": "https://arxiv.org/abs/2402.01030",
@@ -421,7 +421,7 @@
   {
    "id": "voyager_skill_library",
    "title": "Voyager skill library",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Voyager: An Open-Ended Embodied Agent with Large Language Models",
     "url": "https://arxiv.org/abs/2305.16291",
@@ -443,7 +443,7 @@
   {
    "id": "tool_interface_design",
    "title": "Tool and agent-computer interface design",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Writing effective tools for AI agents",
     "url": "https://www.anthropic.com/research/writing-tools-for-agents",

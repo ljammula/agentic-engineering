@@ -1,0 +1,45 @@
+{
+ "id": "codeact",
+ "title": "CodeAct",
+ "aliases": ["code as actions"],
+ "canonical": "CodeAct (code as actions)",
+ "summary": "The model writes Python actions that combine data work and tool use, while the runtime validates and executes each action.",
+ "problem": "A sequence of tiny JSON tool calls makes the model hand every value back and forth, even when one short computation would do.",
+ "flow": [
+  "question + in-file data --> [1 write Python] --> code block",
+  "code --> [2 validate AST, run isolated] --> Observation",
+  "Observation --> [3 answer or next action] --> Final Answer (at most 4 turns)"
+ ],
+ "use_when": "A task needs several small computations over supplied data and a narrowly limited Python action is useful.",
+ "not_for": "untrusted code with access to secrets, files, networks or production systems; this teaching sandbox is not a security boundary and production needs a container or VM",
+ "cost": "Each action needs parsing and a child process, and a wrong allow-list can reject useful code; this teaching sandbox is not a security boundary, so production needs a container or VM.",
+ "confused_with": [
+  {"id": "tool_use", "difference": "tool use asks for named functions; CodeAct lets one validated code action combine computation and tools"},
+  {"id": "agent_loop", "difference": "an agent loop chooses named registered actions; CodeAct executes validated Python as the action"}
+ ],
+ "requires": [],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {"title": "Executable Code Actions Elicit Better LLM Agents", "url": "https://arxiv.org/abs/2402.01030", "kind": "paper", "year": 2024}
+ ],
+ "checks": [
+  {"question": "What makes a CodeAct action different from a JSON tool call?", "options": [
+   {"text": "One code action can combine computation and several operations", "correct": true, "why": "The code can carry intermediate values across operations."},
+   {"text": "The model's code runs directly inside the agent process", "correct": false, "why": "Code must be checked and isolated before execution."},
+   {"text": "The model can use any installed package", "correct": false, "why": "The example restricts code to a small safe subset and builtins."}
+  ]},
+  {"question": "What should production use for model-written code?", "options": [
+   {"text": "A container or VM with an explicit security boundary", "correct": true, "why": "The teaching sandbox is not a security boundary."},
+   {"text": "The same child process, with secrets in its environment", "correct": false, "why": "A process and AST allow-list are not a production isolation boundary."},
+   {"text": "No validation if the model emits Python", "correct": false, "why": "Every action needs validation before it runs."}
+  ]}
+ ],
+ "pitch": {"prompt": "Explain why an agent might use a short Python action to total supplied shipment data. 60 seconds.", "rubric": [
+  "says one action can combine computation and operations",
+  "says code validates and isolates the action before returning an Observation",
+  "names a container or VM as the production boundary"
+ ]},
+ "reviewed": {"by": "ljammula", "date": "2026-12-01"},
+ "example": {"file": "example.py", "run": "AE_MODEL=claude-cli python3.12 patterns/codeact/example.py", "expect": "^25$"}
+}
