@@ -7,7 +7,7 @@ VIDEO ?= $(AAG)-notes/release/aag-v2.mp4
 DENY ?= $(HOME)/.config/agentic-engineering/leak-words.txt
 export DENY
 
-.PHONY: verify build sync new live compare
+.PHONY: verify build sync new live trace compare
 
 verify:
 	$(PYTHON) build.py --check && $(PYTHON) verify.py && $(PYTHON) -m unittest discover -s tests && $(PYTHON) -m unittest discover -s patterns -t . && node --test src/*.test.js
@@ -26,6 +26,9 @@ new:
 
 live:
 	$(PYTHON) live.py $(P)
+
+trace:
+	$(PYTHON) record.py $(P) $(TRACE_FLAGS)
 
 compare:
 	JOBS=$(JOBS) REPEATS=$(REPEATS) CASES=$(CASES) $(PYTHON) compare_run.py $(P) $(LABEL)

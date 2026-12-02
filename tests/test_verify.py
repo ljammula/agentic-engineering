@@ -1,3 +1,4 @@
+import hashlib
 import json
 import shutil
 import sys
@@ -516,6 +517,81 @@ class ConfigsVerifyTest(unittest.TestCase):
         self.assertIn("configs", problems[0])
         self.assertNotIn("sentinelword", problems[0])
         self.assertEqual(verify.run(self.root, deny=str(deny)), 1)
+
+
+class CheckTracesTest(unittest.TestCase):
+    """A throwaway site whose pattern `one` has an example; its trace is built to pass, then broken one way."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_site(self._tmp.name)
+        self.folder = self.root / "patterns" / "one"
+        self.trace_path = self.folder / "trace.json"
+        example = (self.folder / "example.py").read_bytes()
+        self.trace = {
+            "schema": 1, "source": "scripted", "model": "claude-cli:haiku", "example_sha256": hashlib.sha256(example).hexdigest(),
+            "stdout": "example of one\n", "outcome": "example of one",
+            "steps": [{"n": 1, "actor": "model", "name": "run", "output": "x"}, {"n": 2, "actor": "code", "name": "run", "output": "y"}],
+        }
+        self.write()
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def write(self):
+        self.trace_path.write_text(json.dumps(self.trace), encoding="utf-8")
+
+    def test_good_trace_passes(self):
+        self.assertEqual(verify.check_traces(self.root), [])
+
+    def test_no_trace_passes_while_traces_are_not_required(self):
+        self.trace_path.unlink()
+        self.assertEqual(verify.check_traces(self.root), [])
+
+    def test_changed_example_makes_the_trace_stale(self):
+        (self.folder / "example.py").write_text('print("example of one, changed")\n')
+        self.assertEqual(verify.check_traces(self.root), ["trace one: trace stale: run make trace P=one"])
+
+    def test_text_field_over_2000_characters_fails(self):
+        self.trace["steps"][0]["output"] = "x" * 2001
+        self.write()
+        self.assertEqual(verify.check_traces(self.root), ["trace one: step 1 output is over 2000 characters"])
+
+    def test_unknown_key_at_top_level_and_in_a_step_fails(self):
+        self.trace["extra"] = 1
+        self.trace["steps"][1]["secret"] = "k"
+        self.write()
+        self.assertEqual(verify.check_traces(self.root), [
+            "trace one: unknown keys ['extra']", "trace one: step 2 has unknown keys ['secret']"])
+
+    def test_model_label_that_is_a_url_fails(self):
+        self.trace["model"] = "openai:http://host/v1"
+        self.write()
+        self.assertEqual(verify.check_traces(self.root), ["trace one: model must be an adapter label such as claude-cli:haiku"])
+
+    def test_unknown_source_fails(self):
+        self.trace["source"] = "imagined"
+        self.write()
+        self.assertEqual(verify.check_traces(self.root), ["trace one: unknown trace source 'imagined'"])
+
+    def test_trace_without_an_example_fails(self):
+        shutil.copy(self.trace_path, self.root / "patterns" / "two" / "trace.json")
+        self.assertEqual(verify.check_traces(self.root), ["trace two: no example next to it"])
+
+    def test_non_contiguous_step_numbers_fail(self):
+        self.trace["steps"][1]["n"] = 3
+        self.write()
+        self.assertEqual(verify.check_traces(self.root), ["trace one: steps must be numbered 1..2 in order"])
+
+    def test_stdout_that_misses_expect_fails(self):
+        self.trace["stdout"] = "something else\n"
+        self.write()
+        self.assertEqual(verify.check_traces(self.root), ["trace one: stdout does not match the example's expect pattern"])
+
+    def test_file_over_40_kb_fails(self):
+        self.trace["steps"] += [{"n": n, "actor": "code", "name": "f", "output": "z" * 1500} for n in range(3, 40)]
+        self.write()
+        self.assertEqual(verify.check_traces(self.root), [f"trace one: file is {self.trace_path.stat().st_size} bytes, over 40960"])
 
 
 if __name__ == "__main__":

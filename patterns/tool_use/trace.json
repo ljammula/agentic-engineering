@@ -1,0 +1,67 @@
+{
+ "schema": 1,
+ "source": "scripted",
+ "model": "scripted",
+ "example_sha256": "12c46a4aafa625fe081bd99614a13ddbf37bb9cd372d9baedb90f1c89fafda14",
+ "stdout": "250 EUR is 40875.00 JPY.\n",
+ "outcome": "250 EUR is 40875.00 JPY.",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "run",
+   "system": "Answer the question. Use the tools for rates and arithmetic; never guess them.",
+   "input": "How much is 250 EUR in JPY?",
+   "output": "tool calls: get_exchange_rate",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 2,
+   "actor": "tool",
+   "name": "get_exchange_rate",
+   "input": "{\"base\": \"EUR\", \"quote\": \"JPY\"}",
+   "output": "163.5"
+  },
+  {
+   "n": 3,
+   "actor": "model",
+   "name": "run",
+   "system": "Answer the question. Use the tools for rates and arithmetic; never guess them.",
+   "input": "163.5",
+   "output": "tool calls: convert",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 4,
+   "actor": "tool",
+   "name": "convert",
+   "input": "{\"amount\": 250, \"rate\": 163.5}",
+   "output": "40875.00"
+  },
+  {
+   "n": 5,
+   "actor": "model",
+   "name": "run",
+   "system": "Answer the question. Use the tools for rates and arithmetic; never guess them.",
+   "input": "40875.00",
+   "output": "250 EUR is 40875.00 JPY.",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "run",
+   "input": "question='How much is 250 EUR in JPY?'",
+   "output": "'250 EUR is 40875.00 JPY.'"
+  }
+ ]
+}
