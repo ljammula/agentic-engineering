@@ -9,9 +9,10 @@ ACTORS = ("person", "model", "code", "tool", "gate")  # lane order, top to botto
 ACTOR_NAMES = {"person": "Person", "model": "Model", "code": "Code", "tool": "Tool", "gate": "Gate"}
 BY = {"person": "a person", "model": "the model", "code": "code", "tool": "a tool", "gate": "a gate"}
 
-LABEL_W, NODE_W, NODE_H, GAP, LANE_H = 104, 136, 52, 44, 84
+LABEL_W, NODE_W, MIN_NODE_H, GAP, LANE_PAD = 104, 148, 52, 44, 32
 SCROLL_ABOVE = 4  # more stages than this scroll sideways instead of shrinking
-LINE_CHARS, LINE_COUNT, LINE_H = 19, 3, 13
+LINE_CHARS, LINE_H, TEXT_PAD = 21, 13, 16
+PERSON_CHARS = 16  # the ellipse is narrower at its top and bottom lines
 MIN_W = 720  # bands span at least this, so a short flow still fills the card
 
 NUMBERED = re.compile(r"\[(\d+) ([^\]]+)\]")
@@ -52,16 +53,28 @@ def uses_fallback(flow):
     return not _numbered_stages(flow)
 
 
+def chars_for(actor):
+    return PERSON_CHARS if actor == "person" else LINE_CHARS
+
+
+def node_height(verbs_actors):
+    """One node height for a whole diagram: room for the most-wrapped label, never below MIN_NODE_H."""
+    most = max((len(wrap(v, chars_for(a))) for v, a in verbs_actors), default=1)
+    return max(MIN_NODE_H, most * LINE_H + TEXT_PAD)
+
+
 def layout(flow, diagram):
     """{lanes, nodes, edges}: lanes are the actors used (fixed order), nodes sit in column order,
     x and y are the node's top-left corner, edges join consecutive stages."""
     parsed = stages(flow)
     actor_of = {s["n"]: diagram[str(s["n"])]["actor"] for s in parsed}
     lanes = [a for a in ACTORS if a in actor_of.values()]
+    node_h = node_height((s["verb"], actor_of[s["n"]]) for s in parsed)
+    lane_h = node_h + LANE_PAD
     nodes = [
         {"n": s["n"], "verb": s["verb"], "actor": actor_of[s["n"]],
          "x": LABEL_W + GAP + i * (NODE_W + GAP),
-         "y": lanes.index(actor_of[s["n"]]) * LANE_H + (LANE_H - NODE_H) // 2}
+         "y": lanes.index(actor_of[s["n"]]) * lane_h + LANE_PAD // 2}
         for i, s in enumerate(parsed)
     ]
     edges = [{"from": a["n"], "to": b["n"]} for a, b in zip(nodes, nodes[1:])]
@@ -74,17 +87,19 @@ def title_text(lay):
     return f'{len(nodes)} stage{"" if len(nodes) == 1 else "s"}: {parts}'
 
 
-def wrap(text, chars=LINE_CHARS, count=LINE_COUNT):
-    """Greedy word wrap into at most `count` lines; the last ends in an ellipsis when text is cut."""
+def wrap(text, chars=LINE_CHARS):
+    """Greedy word wrap; a word longer than a line is split. Nothing is ever cut off."""
     lines, current = [], ""
-    words = text.split()
-    for i, word in enumerate(words):
-        word = word if len(word) <= chars else word[: chars - 1] + "…"
+    for word in text.split():
+        while len(word) > chars:
+            if current:
+                lines.append(current)
+                current = ""
+            lines.append(word[:chars])
+            word = word[chars:]
         trial = f"{current} {word}".strip()
         if len(trial) <= chars:
             current = trial
-        elif len(lines) == count - 1:
-            return lines + [(current[: chars - 1].rstrip() + "…") if current else word]
         else:
             lines.append(current)
             current = word
@@ -94,11 +109,12 @@ def wrap(text, chars=LINE_CHARS, count=LINE_COUNT):
 def shape(actor, x, y, w, h, cls):
     """The actor's outline: person ellipse, model rounded rectangle, code sharp rectangle,
     tool rectangle with a folded corner, gate hexagon. `cls` goes on the filled shape."""
-    cx, cy, cut = x + w / 2, y + h / 2, 12
+    cx, cy, cut = x + w / 2, y + h / 2, min(12, h * 0.3)
+    radius = min(14, h * 0.3)
     if actor == "person":
         return f'<ellipse class="{cls}" cx="{cx:g}" cy="{cy:g}" rx="{w / 2:g}" ry="{h / 2:g}"/>'
     if actor == "model":
-        return f'<rect class="{cls}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="14"/>'
+        return f'<rect class="{cls}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{radius:g}"/>'
     if actor == "code":
         return f'<rect class="{cls}" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}"/>'
     if actor == "tool":
@@ -111,9 +127,9 @@ def shape(actor, x, y, w, h, cls):
 
 
 def glyph_symbols():
-    """One <symbol> per actor, drawn in a 22 x 14 box."""
+    """One <symbol> per actor, drawn in a 26 x 18 box with the same shapes as the diagram."""
     return "".join(
-        f'<symbol id="glyph-{a}" viewBox="0 0 22 14">{shape(a, 1, 1, 20, 12, f"dg-shape dg-{a}")}</symbol>'
+        f'<symbol id="glyph-{a}" viewBox="0 0 26 18">{shape(a, 1, 1, 24, 16, f"dg-shape dg-{a}")}</symbol>'
         for a in ACTORS
     )
 
@@ -124,35 +140,39 @@ def sprite():
 
 
 def glyph(actor, cls="dg-glyph"):
-    return f'<svg class="{cls}" viewBox="0 0 22 14" aria-hidden="true" focusable="false"><use href="#glyph-{actor}"/></svg>'
+    return f'<svg class="{cls}" viewBox="0 0 26 18" aria-hidden="true" focusable="false"><use href="#glyph-{actor}"/></svg>'
+
+
+def node_h_of(lay):
+    return node_height((n["verb"], n["actor"]) for n in lay["nodes"])
 
 
 def _size(lay):
     natural = LABEL_W + GAP + len(lay["nodes"]) * (NODE_W + GAP)
-    return (max(natural, MIN_W), len(lay["lanes"]) * LANE_H)
+    return (max(natural, MIN_W), len(lay["lanes"]) * (node_h_of(lay) + LANE_PAD))
 
 
-def _lane(i, actor, width):
-    y = i * LANE_H
+def _lane(i, actor, width, lane_h):
+    y = i * lane_h
     return (
-        f'<rect class="dg-band dg-band-{i % 2}" x="0" y="{y}" width="{width}" height="{LANE_H}"/>'
-        f'<use class="dg-lane-glyph" href="#glyph-{actor}" x="12" y="{y + LANE_H // 2 - 7}" width="22" height="14"/>'
-        f'<text class="dg-lane" x="42" y="{y + LANE_H // 2 + 4}">{ACTOR_NAMES[actor]}</text>'
+        f'<rect class="dg-band dg-band-{i % 2}" x="0" y="{y}" width="{width}" height="{lane_h}"/>'
+        f'<use class="dg-lane-glyph" href="#glyph-{actor}" x="12" y="{y + lane_h // 2 - 9}" width="26" height="18"/>'
+        f'<text class="dg-lane" x="42" y="{y + lane_h // 2 + 4}">{ACTOR_NAMES[actor]}</text>'
     )
 
 
-def _edge(a, b, uid):
-    x1, y1 = a["x"] + NODE_W, a["y"] + NODE_H // 2
-    x2, y2 = b["x"], b["y"] + NODE_H // 2
+def _edge(a, b, uid, node_h):
+    x1, y1 = a["x"] + NODE_W, a["y"] + node_h // 2
+    x2, y2 = b["x"], b["y"] + node_h // 2
     mid = x1 + GAP // 2
     d = f"M{x1},{y1}H{x2}" if y1 == y2 else f"M{x1},{y1}H{mid}V{y2}H{x2}"
     return f'<path class="dg-edge" d="{d}" marker-end="url(#{uid}-arrow)"/>'
 
 
-def _node(node, active):
+def _node(node, active, node_h):
     x, y, cx = node["x"], node["y"], node["x"] + NODE_W / 2
-    lines = wrap(node["verb"])
-    first = y + NODE_H / 2 + 4 - LINE_H / 2 * (len(lines) - 1)
+    lines = wrap(node["verb"], chars_for(node["actor"]))
+    first = y + node_h / 2 + 4 - LINE_H / 2 * (len(lines) - 1)
     text = "".join(
         f'<tspan x="{cx:g}" y="{first + LINE_H * i:g}">{esc(t)}</tspan>' for i, t in enumerate(lines)
     )
@@ -160,7 +180,7 @@ def _node(node, active):
     return (
         f'<g class="dg-node" data-stage="{node["n"]}"{current}>'
         f'<title>{node["n"]} {esc(node["verb"])} ({ACTOR_NAMES[node["actor"]]})</title>'
-        + shape(node["actor"], x, y, NODE_W, NODE_H, f'dg-shape dg-{node["actor"]}')
+        + shape(node["actor"], x, y, NODE_W, node_h, f'dg-shape dg-{node["actor"]}')
         + f'<text class="dg-num" x="{x}" y="{y - 5}">{node["n"]}</text>'
         + f'<circle class="dg-dot" cx="{cx:g}" cy="{y - 9}" r="4"/>'
         + f'<text class="dg-verb" text-anchor="middle">{text}</text></g>'
@@ -170,10 +190,11 @@ def _node(node, active):
 def render_svg(lay, uid, active=None):
     """The diagram as an <svg role="img">; `uid` keeps ids unique on a page; `active` marks one stage."""
     width, height = _size(lay)
-    bands = "".join(_lane(i, a, width) for i, a in enumerate(lay["lanes"]))
+    node_h = node_h_of(lay)
+    bands = "".join(_lane(i, a, width, node_h + LANE_PAD) for i, a in enumerate(lay["lanes"]))
     by_n = {n["n"]: n for n in lay["nodes"]}
-    edges = "".join(_edge(by_n[e["from"]], by_n[e["to"]], uid) for e in lay["edges"])
-    nodes = "".join(_node(n, active) for n in lay["nodes"])
+    edges = "".join(_edge(by_n[e["from"]], by_n[e["to"]], uid, node_h) for e in lay["edges"])
+    nodes = "".join(_node(n, active, node_h) for n in lay["nodes"])
     marker = (
         f'<marker id="{uid}-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" '
         'orient="auto"><path class="dg-arrow" d="M0,0L8,4L0,8Z"/></marker>'

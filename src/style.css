@@ -133,7 +133,7 @@ h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.02em; max-width: 14c
 .card-title { font: 700 1.05rem/1.25 var(--serif); }
 .badges { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; }
 .card-actors { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
-.dg-glyph { width: 22px; height: 14px; flex: none; }
+.dg-glyph { width: 26px; height: 18px; flex: none; }
 .dg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .dg-legend { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; padding: 0; margin: .25rem 0 .5rem; font: .85rem var(--sans); color: var(--muted); }
 .dg-legend li { display: inline-flex; align-items: center; gap: .4rem; }
@@ -170,8 +170,8 @@ h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.02em; max-width: 14c
 /* flow diagram: swimlanes by actor; shape and colour both carry the actor */
 .dg-wrap { margin: 0 0 .9rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
 .dg-wide { overflow-x: auto; }
-.dg-svg { display: block; max-width: 100%; height: auto; font-family: var(--sans); }
-.dg-wide .dg-svg { max-width: none; }
+.dg-svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.dg-wide .dg-svg { width: auto; min-width: 100%; }
 .dg-band-0 { fill: var(--bg); }
 .dg-band-1 { fill: var(--surface); }
 .dg-lane { font: 600 11px var(--sans); fill: var(--muted); letter-spacing: .02em; }

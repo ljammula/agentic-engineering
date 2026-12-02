@@ -61,8 +61,9 @@ class LayoutTest(unittest.TestCase):
         first_x = diagram.LABEL_W + diagram.GAP
         self.assertEqual([(n["n"], n["actor"], n["x"]) for n in lay["nodes"]],
                          [(1, "model", first_x), (2, "model", first_x + step), (3, "person", first_x + 2 * step)])
-        top = (diagram.LANE_H - diagram.NODE_H) // 2
-        self.assertEqual([n["y"] for n in lay["nodes"]], [diagram.LANE_H + top, diagram.LANE_H + top, top])
+        lane_h = diagram.MIN_NODE_H + diagram.LANE_PAD  # short labels: the minimum node height
+        top = diagram.LANE_PAD // 2
+        self.assertEqual([n["y"] for n in lay["nodes"]], [lane_h + top, lane_h + top, top])
 
     def test_edges_join_consecutive_stages(self):
         lay = diagram.layout(REFLECTION, REFLECTION_DIAGRAM)
@@ -93,7 +94,7 @@ class RenderTest(unittest.TestCase):
         lay = diagram.layout(flow, {str(i + 1): {"actor": a} for i, a in enumerate(acts)})
         svg = diagram.render_svg(lay, "t")
         self.assertEqual(svg.count("<ellipse"), 1)  # person
-        self.assertEqual(svg.count('rx="14"'), 1)  # model
+        self.assertEqual(svg.count('<rect class="dg-shape dg-model" x="') , 1)  # model
         self.assertEqual(svg.count("<polygon"), 1)  # gate
         self.assertEqual(svg.count('class="dg-fold"'), 1)  # tool
         self.assertEqual(svg.count("<rect"), 5 + 2)  # five lane bands, the model and the code node
@@ -113,17 +114,36 @@ class RenderTest(unittest.TestCase):
         self.assertIn('role="region" tabindex="0" aria-label=', wrap)
         self.assertNotIn("region", self.svg)
 
-    def test_long_verb_is_cut_but_kept_in_the_node_title(self):
+    def test_long_verb_is_wrapped_never_cut(self):
         verb = "give this principal only its tools and nothing else besides what the spec names"
         lay = diagram.layout([f"a --> [1 {verb}] --> b"], {"1": {"actor": "gate"}})
         svg = diagram.render_svg(lay, "t")
-        self.assertIn("…</tspan>", svg)
-        self.assertIn(f"<title>1 {verb} (Gate)</title>", svg)
+        self.assertNotIn("\u2026", svg)
+        self.assertEqual(" ".join(diagram.wrap(verb)), verb)
+        self.assertGreater(diagram.node_height([(verb, "gate")]), diagram.MIN_NODE_H)
 
-    def test_wrap_limits(self):
+    def test_wrap_keeps_every_word_and_splits_overlong_words(self):
         self.assertEqual(diagram.wrap("evaluate"), ["evaluate"])
-        self.assertEqual(diagram.wrap("one two three four five six seven eight nine ten eleven twelve")[-1][-1], "…")
-        self.assertLessEqual(len(diagram.wrap("one two three four five six seven eight nine ten eleven twelve")), 3)
+        text = "one two three four five six seven eight nine ten eleven twelve"
+        self.assertEqual(" ".join(diagram.wrap(text)), text)
+        self.assertEqual("".join(diagram.wrap("x" * 50)), "x" * 50)
+
+    def test_nodes_in_one_diagram_share_a_height_and_bands_span_the_width(self):
+        lay = diagram.layout(["a --> [1 ok] --> [2 a long label that needs several wrapped lines here] --> b"],
+                             {"1": {"actor": "code"}, "2": {"actor": "code"}})
+        svg = diagram.render_svg(lay, "t")
+        height = diagram.node_height([(n["verb"], n["actor"]) for n in lay["nodes"]])
+        self.assertEqual(svg.count(f'height="{height}"'), 2)
+        width = diagram._size(lay)[0]
+        self.assertIn(f'class="dg-band dg-band-0" x="0" y="0" width="{width}"', svg)
+
+    def test_glyph_symbols_use_the_diagram_shapes(self):
+        sprite = diagram.sprite()
+        self.assertEqual(sprite.count("<ellipse"), 1)
+        self.assertEqual(sprite.count("<polygon"), 1)
+        self.assertEqual(sprite.count('class="dg-fold"'), 1)
+        self.assertEqual(sprite.count("<rect"), 2)  # model rounded, code sharp
+        self.assertEqual(sprite.count(" rx="), 2)  # the ellipse and the one rounded rect
 
     def test_strip_and_sprite(self):
         strip = diagram.render_strip(self.unit)
@@ -135,6 +155,12 @@ class RenderTest(unittest.TestCase):
 
 
 class RealPatternsTest(unittest.TestCase):
+    def test_no_real_label_needs_more_than_four_lines(self):
+        for pid, p in real_patterns().items():
+            for s in diagram.stages(p["flow"]):
+                actor = p["diagram"][str(s["n"])]["actor"]
+                self.assertLessEqual(len(diagram.wrap(s["verb"], diagram.chars_for(actor))), 4, (pid, s["verb"]))
+
     def test_every_real_pattern_renders_one_node_per_stage(self):
         for pid, p in real_patterns().items():
             unit = {"id": pid, "flow": p["flow"], "diagram": p["diagram"]}
