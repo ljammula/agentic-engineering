@@ -100,19 +100,19 @@
  },
  "diagram": {
   "1": {
+   "actor": "model"
+  },
+  "2": {
    "actor": "model",
    "steps": [
     1
    ]
   },
-  "2": {
-   "actor": "model",
+  "3": {
+   "actor": "code",
    "steps": [
     2
    ]
-  },
-  "3": {
-   "actor": "code"
   },
   "4": {
    "actor": "code",
