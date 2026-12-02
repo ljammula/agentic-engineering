@@ -1,0 +1,53 @@
+{
+ "id": "computer_use",
+ "title": "Computer use",
+ "aliases": ["GUI control"],
+ "canonical": "Computer use",
+ "summary": "The agent observes a screen and sends bounded mouse or keyboard actions in a loop, checking each action against the current interface.",
+ "problem": "A GUI task cannot be completed through a fixed text answer because the next action depends on the screen's current state.",
+ "flow": [
+  "screen --> [observe] --> accessibility tree",
+  "tree --> [choose action] --> validate target and value",
+  "action --> [apply] --> updated screen --> repeat (step cap)"
+ ],
+ "use_when": "A task must interact with a graphical interface and each action can be checked against the current screen.",
+ "not_for": "work that has a direct API, or any run that would expose real credentials or unrestricted access to a user's machine",
+ "cost": "Screenshots or visual observations can use many tokens and each observe-act cycle adds latency. Use a sandboxed VM without real credentials; the simulated example does not establish a production security boundary.",
+ "confused_with": [
+  {"id": "tool_use", "difference": "computer use acts through visible GUI controls; tool use calls a defined API"}
+ ],
+ "requires": ["agent_loop"],
+ "requires_tools": false,
+ "path": "autonomy",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/computer_use/example.py",
+  "expect": "(?s)name=Ada Park.*plan=Team.*submitted=true"
+ },
+ "references": [
+  {"title": "Computer use, Claude 3.5 Sonnet, and Claude 3.5 Haiku", "url": "https://www.anthropic.com/news/3-5-models-and-computer-use", "kind": "vendor", "year": 2024},
+  {"title": "Computer use tool - Claude Platform Docs", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool", "kind": "vendor", "year": 2024}
+ ],
+ "checks": [
+  {"question": "What should code check before applying a computer-use action?", "options": [
+   {"text": "That the target exists on the current screen and accepts that action", "correct": true, "why": "The same action can be invalid when the screen changes."},
+   {"text": "Only that the action is valid JSON", "correct": false, "why": "Well-formed JSON can still target a missing or incompatible control."},
+   {"text": "That the model says the task is complete", "correct": false, "why": "Completion must follow the application state."}
+  ]},
+  {"question": "Why cap the observe-act loop?", "options": [
+   {"text": "To bound calls, latency and repeated actions", "correct": true, "why": "A screen task can get stuck or repeat an ineffective action."},
+   {"text": "To let the model skip action validation", "correct": false, "why": "A cap does not make unchecked actions safe."},
+   {"text": "To ensure every screen has the same layout", "correct": false, "why": "A step limit does not control layout changes."}
+  ]},
+  {"question": "Where should a real computer-use agent run?", "options": [
+   {"text": "In a sandboxed VM without real credentials", "correct": true, "why": "GUI actions can affect anything reachable in the session."},
+   {"text": "On a signed-in personal desktop with broad access", "correct": false, "why": "That exposes accounts and unrelated files to actions."},
+   {"text": "In a process that skips rendering the current screen", "correct": false, "why": "The loop needs a current observation to choose actions."}
+  ]}
+ ],
+ "pitch": {
+  "prompt": "Explain how an agent uses the visible interface and why actions need validation and a sandbox. 60 seconds.",
+  "rubric": ["describes the observe-act loop", "checks action and target against current screen", "names screenshot cost and sandbox need"]
+ },
+ "reviewed": {"by": "ljammula", "date": "2026-12-01"}
+}
