@@ -23,7 +23,8 @@ FACTS = {
 def system_prompt(facts):
     """The system prompt for a fact table: the model sees the fact names, never the values."""
     return (
-        "Answer the question using tools. Each turn write either\n"
+        "Answer the question using tools. You cannot run tools yourself: write the Action line as plain text, "
+        "and the program that reads your reply runs the tool and appends the Observation. Each turn write either\n"
         "Thought: <reasoning>\nAction: <tool>[<input>]\n"
         "or\nFinal Answer: <answer>\n"
         "Tools: calculator[arithmetic using numbers and + - * / ( )], lookup[name of a fact].\n"

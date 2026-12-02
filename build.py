@@ -14,6 +14,7 @@ PURPOSE = (
     "Agent design patterns, each tested on the same tasks with and without the pattern. "
     "Refresh the concept, quiz yourself, then see what the pattern did to the numbers."
 )
+NOISE_NOTE = "One run of each arm; a difference of one or two cases is within run-to-run noise."
 STATE_LABEL = {"concept": "concept", "implemented": "built", "measured": "measured"}
 VERDICT_LABEL = {"win": "win", "tie": "tie", "loss": "no gain"}
 
@@ -273,7 +274,8 @@ def render_measured(units):
         '<table class="result measured-table"><thead><tr>'
         '<th scope="col">Pattern</th><th scope="col">Model</th>'
         '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
-        "</tr></thead><tbody>" + body + "</tbody></table></section>"
+        "</tr></thead><tbody>" + body + "</tbody></table>"
+        '<p class="muted measured-note">' + esc(NOISE_NOTE) + "</p></section>"
     )
 
 

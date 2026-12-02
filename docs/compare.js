@@ -4,6 +4,7 @@
 // Every value goes in as a text node. Works as an ES module under node; build.py turns it into window.Compare.
 
 const CLI_NOTE = "Calls through a CLI carry its own system prompt, so input tokens include that overhead.";
+const NOISE_NOTE = "One run of each arm; a difference of one or two cases is within run-to-run noise.";
 const COLUMNS = ["Arm", "Correct", "Errors", "Calls", "Retries", "Input tokens (full price)", "Cached input tokens", "Output tokens", "Seconds"];
 
 function armRow(name, arm, cases) {
@@ -26,7 +27,7 @@ function resultTable(h, result) {
 }
 
 function resultBlock(h, result) {
-  const parts = [h("h5", { text: resultHeading(result) }), resultTable(h, result)];
+  const parts = [h("h5", { text: resultHeading(result) }), resultTable(h, result), h("p", { class: "muted compare-note", text: NOISE_NOTE })];
   if (result.adapter.endsWith("-cli")) parts.push(h("p", { class: "muted compare-note", text: CLI_NOTE }));
   return h("div", { class: "compare-result" }, parts);
 }
@@ -38,5 +39,5 @@ function comparisonBlock(h, comparison) {
     comparison.results.map((r) => resultBlock(h, r)));
 }
 
-window.Compare = { CLI_NOTE, COLUMNS, armRow, resultHeading, comparisonBlock };
+window.Compare = { CLI_NOTE, NOISE_NOTE, COLUMNS, armRow, resultHeading, comparisonBlock };
 })();

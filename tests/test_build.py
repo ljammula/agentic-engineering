@@ -120,6 +120,10 @@ class BuildTest(unittest.TestCase):
             band,
         )
         self.assertEqual(band.count('<th scope="row">'), 1)
+        self.assertIn(
+            '<p class="muted measured-note">One run of each arm; a difference of one or two cases is within run-to-run noise.</p>',
+            band,
+        )
         self.assertLess(page.index('id="coverage"'), page.index('id="measured"'))
         self.assertLess(page.index('id="measured"'), page.index('id="runs"'))
 

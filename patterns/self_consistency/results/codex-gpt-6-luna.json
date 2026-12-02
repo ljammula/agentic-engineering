@@ -7,24 +7,24 @@
  "cases": 20,
  "arms": {
   "without": {
-   "correct": 19,
-   "errors": 1,
-   "calls": 21,
-   "retries": 1,
-   "input_tokens": 74169,
-   "cached_input_tokens": 246144,
-   "output_tokens": 1190,
-   "seconds": 123.6
+   "correct": 20,
+   "errors": 0,
+   "calls": 20,
+   "retries": 0,
+   "input_tokens": 52003,
+   "cached_input_tokens": 285184,
+   "output_tokens": 1352,
+   "seconds": 87.7
   },
   "with": {
-   "correct": 17,
-   "errors": 3,
-   "calls": 122,
-   "retries": 22,
-   "input_tokens": 258125,
-   "cached_input_tokens": 1242496,
-   "output_tokens": 6049,
-   "seconds": 265.2
+   "correct": 20,
+   "errors": 0,
+   "calls": 100,
+   "retries": 0,
+   "input_tokens": 231601,
+   "cached_input_tokens": 1459712,
+   "output_tokens": 6887,
+   "seconds": 111.7
   }
  },
  "per_case": [
@@ -64,7 +64,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 6
+    "calls": 5
    }
   },
   {
@@ -90,7 +90,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 10
+    "calls": 5
    }
   },
   {
@@ -103,7 +103,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 6
+    "calls": 5
    }
   },
   {
@@ -116,7 +116,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 9
+    "calls": 5
    }
   },
   {
@@ -192,9 +192,9 @@
     "calls": 1
    },
    "with": {
-    "correct": false,
-    "error": "ModelError",
-    "calls": 6
+    "correct": true,
+    "error": null,
+    "calls": 5
    }
   },
   {
@@ -205,9 +205,9 @@
     "calls": 1
    },
    "with": {
-    "correct": false,
-    "error": "ModelError",
-    "calls": 10
+    "correct": true,
+    "error": null,
+    "calls": 5
    }
   },
   {
@@ -218,17 +218,17 @@
     "calls": 1
    },
    "with": {
-    "correct": false,
-    "error": "ModelError",
-    "calls": 10
+    "correct": true,
+    "error": null,
+    "calls": 5
    }
   },
   {
    "id": "sc16",
    "without": {
-    "correct": false,
-    "error": "ModelError",
-    "calls": 2
+    "correct": true,
+    "error": null,
+    "calls": 1
    },
    "with": {
     "correct": true,

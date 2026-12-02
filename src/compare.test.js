@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CLI_NOTE, armRow, comparisonBlock, resultHeading } from "./compare.js";
+import { CLI_NOTE, NOISE_NOTE, armRow, comparisonBlock, resultHeading } from "./compare.js";
 
 // A minimal element factory: nodes are plain objects; strings stay strings (text nodes).
 function h(tag, attrs, ...children) {
@@ -56,4 +56,9 @@ test("values are text, never markup", () => {
   const block = comparisonBlock(h, c);
   assert.ok(texts(block).includes("<img src=x onerror=alert(1)>"));
   assert.equal(find(block, "img").length, 0);
+});
+
+test("every result carries the noise note as text", () => {
+  assert.equal(NOISE_NOTE, "One run of each arm; a difference of one or two cases is within run-to-run noise.");
+  assert.ok(texts(comparisonBlock(h, comparison("openai"))).includes(NOISE_NOTE));
 });
