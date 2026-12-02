@@ -1,0 +1,10 @@
+{
+ "turns": [
+  {"text": "", "calls": [
+   {"id": "c1", "name": "french_translator", "arguments": {"input": "Good morning, my friend"}},
+   {"id": "c2", "name": "spanish_translator", "arguments": {"input": "Good morning, my friend"}}
+  ]},
+  {"text": "French: Bonjour, mon ami. Spanish: Buenos días, mi amigo.", "calls": []}
+ ],
+ "replies": ["Bonjour, mon ami.", "Buenos días, mi amigo."]
+}

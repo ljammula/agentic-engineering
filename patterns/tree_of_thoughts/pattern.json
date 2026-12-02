@@ -39,7 +39,11 @@
  "example": {
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/tree_of_thoughts/example.py",
-  "expect": "model_calls=\\d+\\n(.* = \\d+\\n)+.* = 24\\s*$"
+  "expect": "model_calls=\\d+\\n(.* = \\d+\\n)+.* = 24\\s*$",
+  "trace_skip": [
+   "show",
+   "apply_step"
+  ]
  },
  "references": [
   {

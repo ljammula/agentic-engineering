@@ -1,0 +1,83 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "63294e8edd7d4235e4ece037f3faa12a08a39cb90643975249d0f88a89643c12",
+ "stdout": "path=triage->cooking\nFor a soft, jammy yolk with a fully set white, boil a large egg for 6 to 7 minutes, then move it straight into an ice bath for about a minute before peeling. Start the timer once the water returns to a gentle boil, and add a minute if your eggs are straight from the fridge.\n",
+ "outcome": "path=triage->cooking / For a soft, jammy yolk with a fully set white, boil a large egg for 6 to 7 minutes, then move it straight into an ice bath for about a minute before peeli… [truncated 120 chars]",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "run",
+   "system": "You are the front desk. You answer nothing yourself: pass every question to the right specialist. Reply with JSON only: {\"answer\": \"<your reply>\"} if you can answer, or {\"handoff\": \"<agent name>\", \"reason\": \"<one sentence>\"} to pass the conversation to: cooking, travel.",
+   "input": "User message: How long should I boil an egg for a soft yolk?",
+   "output": "{\"handoff\": \"cooking\", \"reason\": \"The user is asking how long to boil an egg for a soft yolk, which is a cooking question.\"}",
+   "tokens": {
+    "input": 950,
+    "output": 116
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "parse_json",
+   "input": "text='{\"handoff\": \"cooking\", \"reason\": \"The user is asking how long to boil an egg for a soft yolk, which is a cooking question.\"}'",
+   "output": "{'handoff': 'cooking', 'reason': 'The user is asking how long to boil an egg for a soft yolk, which is a cooking question.'}"
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "next_step",
+   "input": "reply='{\"handoff\": \"cooking\", \"reason\": \"The user is asking how long to boil an egg for a soft yolk, which is a cooking question.\"}', active='triage'",
+   "output": "('handoff', 'cooking', 'The user is asking how long to boil an egg for a soft yolk, which is a cooking question.')"
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "system_for",
+   "input": "name='cooking'",
+   "output": "'You are a cooking specialist. Answer food and cooking questions in two sentences. Reply with JSON only: {\"answer\": \"<your reply>\"} if you can answer, or {\"handoff\": \"<agent name>\", \"reason\": \"<one sentence>\"} to pass the conversation to: triage, travel.'"
+  },
+  {
+   "n": 5,
+   "actor": "code",
+   "name": "prompt_for",
+   "input": "message='How long should I boil an egg for a soft yolk?', notes=[('triage', 'The user is asking how long to boil an egg for a soft yolk, which is a cooking question.')]",
+   "output": "'User message: How long should I boil an egg for a soft yolk?\\nNote from triage: The user is asking how long to boil an egg for a soft yolk, which is a cooking question.'"
+  },
+  {
+   "n": 6,
+   "actor": "model",
+   "name": "run",
+   "system": "You are a cooking specialist. Answer food and cooking questions in two sentences. Reply with JSON only: {\"answer\": \"<your reply>\"} if you can answer, or {\"handoff\": \"<agent name>\", \"reason\": \"<one sentence>\"} to pass the conversation to: triage, travel.",
+   "input": "User message: How long should I boil an egg for a soft yolk?\nNote from triage: The user is asking how long to boil an egg for a soft yolk, which is a cooking question.",
+   "output": "{\"answer\": \"For a soft, jammy yolk with a fully set white, boil a large egg for 6 to 7 minutes, then move it straight into an ice bath for about a minute before peeling. Start the timer once the water returns to a gentle boil, and add a minute if your eggs are straight from the fridge.\"}",
+   "tokens": {
+    "input": 983,
+    "output": 103
+   }
+  },
+  {
+   "n": 7,
+   "actor": "code",
+   "name": "parse_json",
+   "input": "text='{\"answer\": \"For a soft, jammy yolk with a fully set white, boil a large egg for 6 to 7 minutes, then move it straight into an ice bath for about a minute before peeling. Start the timer once the water returns to a gentle boil, and add a minute if your eggs are straight from the fridge.\"}'",
+   "output": "{'answer': 'For a soft, jammy yolk with a fully set white, boil a large egg for 6 to 7 minutes, then move it straight into an ice bath for about a minute before peeling. Start the timer once the water returns to a gentle boil, and add a minute if your eggs are straight from the fridge.'}"
+  },
+  {
+   "n": 8,
+   "actor": "code",
+   "name": "next_step",
+   "input": "reply='{\"answer\": \"For a soft, jammy yolk with a fully set white, boil a large egg for 6 to 7 minutes, then move it straight into an ice bath for about a minute before peeling. Start the timer once the water returns to a gentle boil, and add a minute if your eggs are straight from the fridge.\"}', active='cooking'",
+   "output": "('answer', 'For a soft, jammy yolk with a fully set white, boil a large egg for 6 to 7 minutes, then move it straight into an ice bath for about a minute before peeling. Start the timer once the water returns to a gentle boil, and add a minute if your eggs are straight from the fridge.')"
+  },
+  {
+   "n": 9,
+   "actor": "code",
+   "name": "run",
+   "input": "message='How long should I boil an egg for a soft yolk?'",
+   "output": "(['triage', 'cooking'], 'For a soft, jammy yolk with a fully set white, boil a large egg for 6 to 7 minutes, then move it straight into an ice bath for about a minute before peeling. Start the timer once the water returns to a gentle boil, and add a minute if your eggs are straight from the fridge.')"
+  }
+ ]
+}

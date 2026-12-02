@@ -545,9 +545,16 @@ class CheckTracesTest(unittest.TestCase):
     def test_good_trace_passes(self):
         self.assertEqual(verify.check_traces(self.root), [])
 
-    def test_no_trace_passes_while_traces_are_not_required(self):
+    def test_trace_skip_must_be_a_list_of_names(self):
+        label = "pattern one"
+        spec = {"file": "example.py", "run": "x", "expect": "e"}
+        self.assertEqual(verify.check_example(self.folder / "pattern.json", label, dict(spec, trace_skip=["words"])), [])
+        self.assertEqual(verify.check_example(self.folder / "pattern.json", label, dict(spec, trace_skip="words")),
+                         ["pattern one: example trace_skip must be a list of function names"])
+
+    def test_example_without_a_trace_fails(self):
         self.trace_path.unlink()
-        self.assertEqual(verify.check_traces(self.root), [])
+        self.assertEqual(verify.check_traces(self.root), ["trace one: missing, run make trace P=one"])
 
     def test_changed_example_makes_the_trace_stale(self):
         (self.folder / "example.py").write_text('print("example of one, changed")\n')

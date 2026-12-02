@@ -40,7 +40,11 @@
  "example": {
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/self_rag/example.py",
-  "expect": "retrieve=yes\\s+answer=[^\\n]*1874[^\\n]*\\bd2\\b[\\s\\S]*retrieve=no\\s+answer=[^\\n]*\\b56\\b"
+  "expect": "retrieve=yes\\s+answer=[^\\n]*1874[^\\n]*\\bd2\\b[\\s\\S]*retrieve=no\\s+answer=[^\\n]*\\b56\\b",
+  "trace_skip": [
+   "words",
+   "one_word"
+  ]
  },
  "references": [
   {

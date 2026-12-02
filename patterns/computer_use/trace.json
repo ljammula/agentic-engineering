@@ -1,0 +1,142 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "b7406bf70f21ed3af7c3a01f48f9e27eea4526e8d25600fa3c738703161fd184",
+ "stdout": "name=Ada Park\nplan=Team\nsubmitted=true\n",
+ "outcome": "name=Ada Park / plan=Team / submitted=true",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "run",
+   "system": "You operate a form through its accessibility tree. Goal: register the name \"Ada Park\" on the Team plan, then submit. Reply with one JSON action per turn: {\"action\":\"type\",\"target\":\"name\",\"text\":\"...\"}, {\"action\":\"select\",\"target\":\"plan\",\"text\":\"...\"}, {\"action\":\"click\",\"target\":\"submit\"} or, once the screen shows submitted=true, {\"action\":\"done\",\"target\":\"submit\"}. Each turn you see only the current screen: do the next step that is not yet reflected on it, and never repeat a field that already shows its goal value. Only use ids shown in the tree. Reply with JSON only.",
+   "input": "- name field [name] value=\"\"\n- plan dropdown [plan] options=Starter, Team, Enterprise selected=\n- button [submit] Submit; submitted=false\n",
+   "output": "{\"action\":\"type\",\"target\":\"name\",\"text\":\"Ada Park\"}",
+   "tokens": {
+    "input": 1083,
+    "output": 24
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "parse_action",
+   "input": "raw='{\"action\":\"type\",\"target\":\"name\",\"text\":\"Ada Park\"}'",
+   "output": "{'action': 'type', 'target': 'name', 'text': 'Ada Park'}"
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "apply_action",
+   "input": "state={'name': '', 'plan': '', 'submitted': False}, action={'action': 'type', 'target': 'name', 'text': 'Ada Park'}",
+   "output": "{'name': 'Ada Park', 'plan': '', 'submitted': False}"
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "screen",
+   "input": "state={'name': 'Ada Park', 'plan': '', 'submitted': False}, error=''",
+   "output": "'- name field [name] value=\"Ada Park\"\\n- plan dropdown [plan] options=Starter, Team, Enterprise selected=\\n- button [submit] Submit; submitted=false\\n'"
+  },
+  {
+   "n": 5,
+   "actor": "model",
+   "name": "run",
+   "system": "You operate a form through its accessibility tree. Goal: register the name \"Ada Park\" on the Team plan, then submit. Reply with one JSON action per turn: {\"action\":\"type\",\"target\":\"name\",\"text\":\"...\"}, {\"action\":\"select\",\"target\":\"plan\",\"text\":\"...\"}, {\"action\":\"click\",\"target\":\"submit\"} or, once the screen shows submitted=true, {\"action\":\"done\",\"target\":\"submit\"}. Each turn you see only the current screen: do the next step that is not yet reflected on it, and never repeat a field that already shows its goal value. Only use ids shown in the tree. Reply with JSON only.",
+   "input": "- name field [name] value=\"Ada Park\"\n- plan dropdown [plan] options=Starter, Team, Enterprise selected=\n- button [submit] Submit; submitted=false\n",
+   "output": "{\"action\":\"select\",\"target\":\"plan\",\"text\":\"Team\"}",
+   "tokens": {
+    "input": 1088,
+    "output": 85
+   }
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "parse_action",
+   "input": "raw='{\"action\":\"select\",\"target\":\"plan\",\"text\":\"Team\"}'",
+   "output": "{'action': 'select', 'target': 'plan', 'text': 'Team'}"
+  },
+  {
+   "n": 7,
+   "actor": "code",
+   "name": "apply_action",
+   "input": "state={'name': 'Ada Park', 'plan': '', 'submitted': False}, action={'action': 'select', 'target': 'plan', 'text': 'Team'}",
+   "output": "{'name': 'Ada Park', 'plan': 'Team', 'submitted': False}"
+  },
+  {
+   "n": 8,
+   "actor": "code",
+   "name": "screen",
+   "input": "state={'name': 'Ada Park', 'plan': 'Team', 'submitted': False}, error=''",
+   "output": "'- name field [name] value=\"Ada Park\"\\n- plan dropdown [plan] options=Starter, Team, Enterprise selected=Team\\n- button [submit] Submit; submitted=false\\n'"
+  },
+  {
+   "n": 9,
+   "actor": "model",
+   "name": "run",
+   "system": "You operate a form through its accessibility tree. Goal: register the name \"Ada Park\" on the Team plan, then submit. Reply with one JSON action per turn: {\"action\":\"type\",\"target\":\"name\",\"text\":\"...\"}, {\"action\":\"select\",\"target\":\"plan\",\"text\":\"...\"}, {\"action\":\"click\",\"target\":\"submit\"} or, once the screen shows submitted=true, {\"action\":\"done\",\"target\":\"submit\"}. Each turn you see only the current screen: do the next step that is not yet reflected on it, and never repeat a field that already shows its goal value. Only use ids shown in the tree. Reply with JSON only.",
+   "input": "- name field [name] value=\"Ada Park\"\n- plan dropdown [plan] options=Starter, Team, Enterprise selected=Team\n- button [submit] Submit; submitted=false\n",
+   "output": "{\"action\":\"click\",\"target\":\"submit\"}",
+   "tokens": {
+    "input": 1090,
+    "output": 87
+   }
+  },
+  {
+   "n": 10,
+   "actor": "code",
+   "name": "parse_action",
+   "input": "raw='{\"action\":\"click\",\"target\":\"submit\"}'",
+   "output": "{'action': 'click', 'target': 'submit'}"
+  },
+  {
+   "n": 11,
+   "actor": "code",
+   "name": "apply_action",
+   "input": "state={'name': 'Ada Park', 'plan': 'Team', 'submitted': False}, action={'action': 'click', 'target': 'submit'}",
+   "output": "{'name': 'Ada Park', 'plan': 'Team', 'submitted': True}"
+  },
+  {
+   "n": 12,
+   "actor": "code",
+   "name": "screen",
+   "input": "state={'name': 'Ada Park', 'plan': 'Team', 'submitted': True}, error=''",
+   "output": "'- name field [name] value=\"Ada Park\"\\n- plan dropdown [plan] options=Starter, Team, Enterprise selected=Team\\n- button [submit] Submit; submitted=true\\n'"
+  },
+  {
+   "n": 13,
+   "actor": "model",
+   "name": "run",
+   "system": "You operate a form through its accessibility tree. Goal: register the name \"Ada Park\" on the Team plan, then submit. Reply with one JSON action per turn: {\"action\":\"type\",\"target\":\"name\",\"text\":\"...\"}, {\"action\":\"select\",\"target\":\"plan\",\"text\":\"...\"}, {\"action\":\"click\",\"target\":\"submit\"} or, once the screen shows submitted=true, {\"action\":\"done\",\"target\":\"submit\"}. Each turn you see only the current screen: do the next step that is not yet reflected on it, and never repeat a field that already shows its goal value. Only use ids shown in the tree. Reply with JSON only.",
+   "input": "- name field [name] value=\"Ada Park\"\n- plan dropdown [plan] options=Starter, Team, Enterprise selected=Team\n- button [submit] Submit; submitted=true\n",
+   "output": "{\"action\":\"done\",\"target\":\"submit\"}",
+   "tokens": {
+    "input": 1090,
+    "output": 68
+   }
+  },
+  {
+   "n": 14,
+   "actor": "code",
+   "name": "parse_action",
+   "input": "raw='{\"action\":\"done\",\"target\":\"submit\"}'",
+   "output": "{'action': 'done', 'target': 'submit'}"
+  },
+  {
+   "n": 15,
+   "actor": "code",
+   "name": "apply_action",
+   "input": "state={'name': 'Ada Park', 'plan': 'Team', 'submitted': True}, action={'action': 'done', 'target': 'submit'}",
+   "output": "{'name': 'Ada Park', 'plan': 'Team', 'submitted': True}"
+  },
+  {
+   "n": 16,
+   "actor": "code",
+   "name": "run",
+   "input": "name='Ada Park', plan='Team', max_steps=10",
+   "output": "{'name': 'Ada Park', 'plan': 'Team', 'submitted': True}"
+  }
+ ]
+}

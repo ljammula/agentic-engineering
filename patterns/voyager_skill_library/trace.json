@@ -1,0 +1,132 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "0b44b35193cf178de59f1b3e27234c247f9156c6f09654d70c7a2fd6968960b6",
+ "stdout": "stored=is_palindrome,word_count,sentence_words\n3\n",
+ "outcome": "stored=is_palindrome,word_count,sentence_words / 3",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "run",
+   "system": "Return exactly one Python code block containing the function.",
+   "input": "Write one pure function `def is_palindrome(arg): ...` for: Check whether a string reads the same backward. Cases: [['level', True], ['lamp', False]].\n",
+   "output": "```python\ndef is_palindrome(arg):\n    return arg == arg[::-1]\n```",
+   "tokens": {
+    "input": 901,
+    "output": 31
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "extract",
+   "input": "reply='```python\\ndef is_palindrome(arg):\\n    return arg == arg[::-1]\\n```'",
+   "output": "'def is_palindrome(arg):\\n    return arg == arg[::-1]'"
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "validate",
+   "input": "source='def is_palindrome(arg):\\n    return arg == arg[::-1]', expected='is_palindrome', available=[]",
+   "output": "'def is_palindrome(arg):\\n    return arg == arg[::-1]'"
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "run_cases",
+   "input": "source='def is_palindrome(arg):\\n    return arg == arg[::-1]', name='is_palindrome', cases=[['level', True], ['lamp', False]], prior_source='', available=[]",
+   "output": "[True, False]"
+  },
+  {
+   "n": 5,
+   "actor": "code",
+   "name": "retrieve",
+   "input": "skills=[{'name': 'is_palindrome', 'description': 'Check whether a string reads the same backward', 'source': 'def is_palindrome(arg):\\n    return arg == arg[::-1]'}], description='Count whitespace-separated words in text'",
+   "output": "[{'name': 'is_palindrome', 'description': 'Check whether a string reads the same backward', 'source': 'def is_palindrome(arg):\\n    return arg == arg[::-1]'}]"
+  },
+  {
+   "n": 6,
+   "actor": "model",
+   "name": "run",
+   "system": "Return exactly one Python code block containing the function.",
+   "input": "Write one pure function `def word_count(arg): ...` for: Count whitespace-separated words in text. Cases: [['one two three', 3], ['', 0]].\nPreviously checked skill source:\ndef is_palindrome(arg):\n    return arg == arg[::-1]",
+   "output": "```python\ndef word_count(arg):\n    return len(arg.split())\n```",
+   "tokens": {
+    "input": 934,
+    "output": 25
+   }
+  },
+  {
+   "n": 7,
+   "actor": "code",
+   "name": "extract",
+   "input": "reply='```python\\ndef word_count(arg):\\n    return len(arg.split())\\n```'",
+   "output": "'def word_count(arg):\\n    return len(arg.split())'"
+  },
+  {
+   "n": 8,
+   "actor": "code",
+   "name": "validate",
+   "input": "source='def is_palindrome(arg):\\n    return arg == arg[::-1]', expected='is_palindrome', available=()",
+   "output": "'def is_palindrome(arg):\\n    return arg == arg[::-1]'",
+   "note": "called 2 times"
+  },
+  {
+   "n": 9,
+   "actor": "code",
+   "name": "run_cases",
+   "input": "source='def word_count(arg):\\n    return len(arg.split())', name='word_count', cases=[['one two three', 3], ['', 0]], prior_source='def is_palindrome(arg):\\n    return arg == arg[::-1]', available=['is_palindrome']",
+   "output": "[3, 0]"
+  },
+  {
+   "n": 10,
+   "actor": "code",
+   "name": "retrieve",
+   "input": "skills=[{'name': 'is_palindrome', 'description': 'Check whether a string reads the same backward', 'source': 'def is_palindrome(arg):\\n    return arg == arg[::-1]'}, {'name': 'word_count', 'description': 'Count whitespace-separated words in text', 'source': 'def word_count(arg):\\n    return len(arg.split())'}], description='Count words in a sentence using the stored word counter'",
+   "output": "[{'name': 'word_count', 'description': 'Count whitespace-separated words in text', 'source': 'def word_count(arg):\\n    return len(arg.split())'}]"
+  },
+  {
+   "n": 11,
+   "actor": "model",
+   "name": "run",
+   "system": "Return exactly one Python code block containing the function.",
+   "input": "Write one pure function `def sentence_words(arg): ...` for: Count words in a sentence using the stored word counter. Cases: [['one two three', 3]].\nPreviously checked skill source:\ndef word_count(arg):\n    return len(arg.split())",
+   "output": "```python\ndef sentence_words(arg):\n    return len(arg.split())\n```",
+   "tokens": {
+    "input": 927,
+    "output": 362
+   }
+  },
+  {
+   "n": 12,
+   "actor": "code",
+   "name": "extract",
+   "input": "reply='```python\\ndef sentence_words(arg):\\n    return len(arg.split())\\n```'",
+   "output": "'def sentence_words(arg):\\n    return len(arg.split())'"
+  },
+  {
+   "n": 13,
+   "actor": "code",
+   "name": "validate",
+   "input": "source='def word_count(arg):\\n    return len(arg.split())', expected='word_count', available=()",
+   "output": "'def word_count(arg):\\n    return len(arg.split())'",
+   "note": "called 2 times"
+  },
+  {
+   "n": 14,
+   "actor": "code",
+   "name": "run_cases",
+   "input": "source='def sentence_words(arg):\\n    return len(arg.split())', name='sentence_words', cases=[['one two three', 3]], prior_source='def word_count(arg):\\n    return len(arg.split())', available=['word_count']",
+   "output": "[3]"
+  },
+  {
+   "n": 15,
+   "actor": "code",
+   "name": "run",
+   "input": "library_path=None",
+   "output": "'stored=is_palindrome,word_count,sentence_words\\n3'"
+  }
+ ]
+}

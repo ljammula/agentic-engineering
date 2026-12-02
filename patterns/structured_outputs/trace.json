@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "8c2a7d8b42031564f5671bf0b411e695782677b8ae35d51e7c2a9388bd4ea2f0",
+ "stdout": "{\"date\": \"2027-03-14\", \"online\": false, \"seats\": 24, \"title\": \"Soldering Basics\"}\n",
+ "outcome": "{\"date\": \"2027-03-14\", \"online\": false, \"seats\": 24, \"title\": \"Soldering Basics\"}",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "run",
+   "system": "Extract an event record from the text. Reply with one JSON object and nothing else, with exactly these keys: \"title\" (string), \"date\" (string, YYYY-MM-DD), \"seats\" (integer), \"online\" (true or false).",
+   "input": "Big news from the Riverside Makers Guild: our Soldering Basics workshop is on 14 March 2027. We can take 24 people in the workshop room, and it is in person only, so no livestream this time.",
+   "output": "{\"title\": \"Soldering Basics\", \"date\": \"2027-03-14\", \"seats\": 24, \"online\": false}",
+   "tokens": {
+    "input": 969,
+    "output": 38
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "extract_json",
+   "input": "text='{\"title\": \"Soldering Basics\", \"date\": \"2027-03-14\", \"seats\": 24, \"online\": false}'",
+   "output": "{'title': 'Soldering Basics', 'date': '2027-03-14', 'seats': 24, 'online': False}"
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "validate",
+   "input": "record={'title': 'Soldering Basics', 'date': '2027-03-14', 'seats': 24, 'online': False}",
+   "output": "[]"
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "run",
+   "input": "text='Big news from the Riverside Makers Guild: our Soldering Basics workshop is on 14 March 2027. We can take 24 people in the workshop room, and it is in person only, so no livestream this time.'",
+   "output": "{'title': 'Soldering Basics', 'date': '2027-03-14', 'seats': 24, 'online': False}"
+  }
+ ]
+}

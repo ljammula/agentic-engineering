@@ -1,0 +1,5 @@
+[
+ {"text": "", "calls": [{"id": "bad", "name": "book_room", "arguments": {"room": "Cedar", "date": "12/10", "start": "09:00", "minutes": 30}}]},
+ {"text": "", "calls": [{"id": "good", "name": "book_room", "arguments": {"room": "Cedar", "date": "2026-12-10", "start": "09:00", "minutes": 30}}]},
+ {"text": "Booked Cedar on 2026-12-10 at 09:00 for 30 minutes.", "calls": []}
+]

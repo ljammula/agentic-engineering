@@ -1,0 +1,92 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "d8d08b8900b83aa99f0d1cf94c8abaa995bbb06754a6949428c8ed5aa2075f5a",
+ "stdout": "answer=14 votes=5/5\ndropped=0\n",
+ "outcome": "answer=14 votes=5/5 / dropped=0",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "model",
+   "system": "Solve the problem. Think step by step, briefly. Finish with one last line in exactly this form: Answer: <number only>",
+   "input": "Attempt 4 of 5.\nA shop sells pens in packs of 6 for 4 dollars a pack. Maya buys 9 packs and pays with a 50 dollar bill. How many dollars of change does she get?",
+   "output": "Each pack costs $4, so 9 packs cost 9 × 4 = $36. Paying with $50 leaves 50 − 36 = $14 in change.\n\nAnswer: 14",
+   "tokens": {
+    "input": 942,
+    "output": 96
+   }
+  },
+  {
+   "n": 2,
+   "actor": "model",
+   "name": "model",
+   "system": "Solve the problem. Think step by step, briefly. Finish with one last line in exactly this form: Answer: <number only>",
+   "input": "Attempt 1 of 5.\nA shop sells pens in packs of 6 for 4 dollars a pack. Maya buys 9 packs and pays with a 50 dollar bill. How many dollars of change does she get?",
+   "output": "Maya buys 9 packs at $4 each, so she spends 9 × 4 = $36.\n\nShe pays with a $50 bill, so her change is 50 − 36 = $14.\n\nAnswer: 14",
+   "tokens": {
+    "input": 942,
+    "output": 110
+   }
+  },
+  {
+   "n": 3,
+   "actor": "model",
+   "name": "model",
+   "system": "Solve the problem. Think step by step, briefly. Finish with one last line in exactly this form: Answer: <number only>",
+   "input": "Attempt 3 of 5.\nA shop sells pens in packs of 6 for 4 dollars a pack. Maya buys 9 packs and pays with a 50 dollar bill. How many dollars of change does she get?",
+   "output": "Maya buys 9 packs at $4 each, so she spends 9 × 4 = $36. Paying with a $50 bill, her change is 50 − 36 = $14.\n\nAnswer: 14",
+   "tokens": {
+    "input": 942,
+    "output": 98
+   }
+  },
+  {
+   "n": 4,
+   "actor": "model",
+   "name": "model",
+   "system": "Solve the problem. Think step by step, briefly. Finish with one last line in exactly this form: Answer: <number only>",
+   "input": "Attempt 5 of 5.\nA shop sells pens in packs of 6 for 4 dollars a pack. Maya buys 9 packs and pays with a 50 dollar bill. How many dollars of change does she get?",
+   "output": "Each pack costs $4, so 9 packs cost 9 × 4 = $36. Paying with $50 leaves 50 − 36 = $14 in change.\n\nAnswer: 14",
+   "tokens": {
+    "input": 942,
+    "output": 118
+   }
+  },
+  {
+   "n": 5,
+   "actor": "model",
+   "name": "model",
+   "system": "Solve the problem. Think step by step, briefly. Finish with one last line in exactly this form: Answer: <number only>",
+   "input": "Attempt 2 of 5.\nA shop sells pens in packs of 6 for 4 dollars a pack. Maya buys 9 packs and pays with a 50 dollar bill. How many dollars of change does she get?",
+   "output": "Each pack costs $4, so 9 packs cost 9 × 4 = $36.\n\nPaying with $50 leaves 50 − 36 = $14 in change.\n\nAnswer: 14",
+   "tokens": {
+    "input": 942,
+    "output": 112
+   }
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "extract_answer",
+   "input": "reply='Each pack costs $4, so 9 packs cost 9 × 4 = $36. Paying with $50 leaves 50 − 36 = $14 in change.\\n\\nAnswer: 14'",
+   "output": "'14'",
+   "note": "called 5 times"
+  },
+  {
+   "n": 7,
+   "actor": "code",
+   "name": "vote",
+   "input": "answers=['14', '14', '14', '14', '14'], samples=5",
+   "output": "('14', 5)"
+  },
+  {
+   "n": 8,
+   "actor": "code",
+   "name": "run",
+   "input": "question='A shop sells pens in packs of 6 for 4 dollars a pack. Maya buys 9 packs and pays with a 50 dollar bill. How many dollars of change does she get?', samples=5",
+   "output": "('14', 5, 5, 0)"
+  }
+ ]
+}

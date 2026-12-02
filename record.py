@@ -266,12 +266,39 @@ def outcome_line(stdout):
     return truncate(" / ".join(line.strip() for line in stdout.splitlines() if line.strip()), OUTCOME_LIMIT)
 
 
-def build_trace(path, steps, stdout, source):
+def compact_steps(items, skip=()):
+    """The steps a reader can follow: code steps named in `skip` dropped, a run of consecutive code steps of the same
+    function kept as its last one with `note: "called N times"`, and `n` renumbered from 1."""
+    kept = []
+    for step in items:
+        if step["actor"] == "code" and step["name"] in skip:
+            continue
+        last = kept[-1] if kept else None
+        if last and step["actor"] == "code" and last["actor"] == "code" and last["name"] == step["name"]:
+            calls = last.pop("_calls", 1) + 1
+            kept[-1] = dict(step, _calls=calls)
+            continue
+        kept.append(dict(step))
+    for n, step in enumerate(kept, 1):
+        calls = step.pop("_calls", 1)
+        if calls > 1 and "note" not in step:
+            step["note"] = f"called {calls} times"
+        step["n"] = n
+    return kept
+
+
+def build_trace(path, steps, stdout, source, skip=()):
     return {
         "schema": SCHEMA, "source": source, "model": steps.model_label or "unknown",
         "example_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest(),
-        "stdout": truncate(stdout), "outcome": outcome_line(stdout), "steps": steps.items,
+        "stdout": truncate(stdout), "outcome": outcome_line(stdout), "steps": compact_steps(steps.items, skip),
     }
+
+
+def trace_skip(example_file):
+    """`example.trace_skip` of the pattern: helper functions whose calls the trace leaves out."""
+    pattern = json.loads((Path(example_file).parent / "pattern.json").read_text(encoding="utf-8"))
+    return tuple(pattern["example"].get("trace_skip", ()))
 
 
 def record(pid, root=ROOT, inner=None, source=None):
@@ -290,7 +317,7 @@ def record(pid, root=ROOT, inner=None, source=None):
     if not re.search(expect, stdout, re.IGNORECASE):
         raise SystemExit(f"{pid}: stdout does not match example.expect {expect!r}: {stdout[:200]!r}")
     source = source or ("scripted" if isinstance(inner, model_layer.ScriptedModel) else "live")
-    trace = build_trace(path, steps, stdout, source)
+    trace = build_trace(path, steps, stdout, source, trace_skip(file))
     problems = trace_text_problems(pid, trace)
     if problems:
         raise SystemExit(f"{pid}: trace not written: " + "; ".join(problems))
@@ -299,20 +326,27 @@ def record(pid, root=ROOT, inner=None, source=None):
 
 
 class ScriptedToolModel:
-    """A tool-calling model that plays canned turns, in order: `[{"text": ..., "calls": [{"id", "name", "arguments"}]}]`."""
+    """A tool-calling model that plays canned turns, in order: `[{"text": ..., "calls": [{"id", "name", "arguments"}]}]`,
+    or `{"turns": [...], "replies": [...]}` when the example also makes plain calls (each reply answers one `complete`)."""
 
-    def __init__(self, turns):
+    def __init__(self, turns, replies=()):
         self._turns = list(turns)
+        self._replies = list(replies)
 
     @classmethod
     def from_file(cls, path):
         path = Path(path)
         if not path.is_file():
             raise SystemExit(f"{path.parent.name}: no {path.name}; --scripted-tools needs it")
-        return cls(json.loads(path.read_text(encoding="utf-8")))
+        script = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(script, dict):
+            return cls(script.get("turns", []), script.get("replies", []))
+        return cls(script)
 
     def complete(self, request):
-        raise model_layer.ModelError("the scripted tool model answers only complete_tools")
+        if not self._replies:
+            raise model_layer.ModelError("the tool script has no plain reply left")
+        return model_layer.Reply(text=self._replies.pop(0), model="scripted")
 
     def complete_tools(self, messages, tools, timeout_s=180.0):
         if not self._turns:
