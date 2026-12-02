@@ -35,4 +35,5 @@ compare:
 	JOBS=$(JOBS) REPEATS=$(REPEATS) CASES=$(CASES) $(PYTHON) compare_run.py $(P) $(LABEL)
 
 promptfoo:
+	$(if $(P),,$(error P=<pattern id> is required))
 	PYTHON=$(PYTHON) sh scripts/promptfoo.sh $(P) $(CASES) $(JOBS) $(REPEATS)

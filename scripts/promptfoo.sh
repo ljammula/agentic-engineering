@@ -10,6 +10,8 @@ cases=${2:-0}
 jobs=${3:-4}
 repeats=${4:-3}
 python=${PYTHON:-python3}
+# Without a model every case would come back as an error, and promptfoo's exit 100 would hide it.
+: "${AE_MODEL:?set AE_MODEL, e.g. AE_MODEL=claude-cli:haiku}"
 dir=.promptfoo/$pattern
 
 # promptfoo: no telemetry, no sharing, no update check, no remote generation.

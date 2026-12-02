@@ -75,12 +75,17 @@ class ProviderTest(unittest.TestCase):
             return promptfoo_bridge.call_api("al01", {"config": {"arm": arm}}, context())
 
     def test_each_arm_returns_the_answer_and_its_cost(self):
+        # agent_loop's without arm returns the reply as is; its with arm rewrites the Final Answer as "Answer: <n>".
+        expected = {"without": "Final Answer: 3445120", "with": "Answer: 3445120"}
         for arm in ("without", "with"):
             result = self.call(arm, FakeModel())
-            self.assertIn("3445120", result["output"], arm)
+            self.assertEqual(result["output"], expected[arm], arm)
             usage, calls = result["tokenUsage"], result["metadata"]["calls"]
             self.assertGreaterEqual(calls, 1)
             self.assertEqual(usage, {"prompt": 10 * calls, "completion": 3 * calls, "total": 13 * calls})
+
+    def test_an_unknown_arm_is_an_error_not_the_with_arm(self):
+        self.assertEqual(self.call("wiht", FakeModel()), {"error": "ValueError"})
 
     def test_a_failing_model_reports_the_class_name_only(self):
         result = self.call("without", FakeModel(fail=ModelError("boom at https://private.example/v1")))

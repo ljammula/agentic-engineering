@@ -2,13 +2,14 @@
 
 promptfoo is only a viewer over a pattern's patterns/<id>/compare.py cases; `make compare` stays the authority for
 gain claims. A failed run is reported by exception class only, as in compare_run: no message or setting."""
+import sys
 from pathlib import Path
 
-from compare_load import load_compare
-from compare_run import Meter
-from model import model_from_env
-
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "harness"))
+from compare_load import load_compare  # noqa: E402
+from compare_run import Meter  # noqa: E402
+from model import model_from_env  # noqa: E402
 
 
 def make_model():
@@ -26,12 +27,20 @@ def load_case(context):
     return module, find_case(module, context["vars"]["case"])
 
 
+def arm_function(module, arm):
+    """The compare module's function for `without` or `with`; any other name is a config error."""
+    functions = {"without": module.without, "with": module.with_pattern}
+    if arm not in functions:
+        raise ValueError(f"unknown arm {arm!r}")
+    return functions[arm]
+
+
 def call_api(prompt, options, context):
     """Run the case on the provider's arm (`without` or `with`) and return the answer and what it cost."""
     del prompt
     try:
         module, case = load_case(context)
-        arm = module.without if options["config"]["arm"] == "without" else module.with_pattern
+        arm = arm_function(module, options["config"]["arm"])
         meter = Meter(make_model())
         answer = arm(meter.complete, case)
     except Exception as exc:  # only the class name leaves this function
