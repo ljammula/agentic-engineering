@@ -1,0 +1,132 @@
+{
+ "id": "tree_of_thoughts",
+ "title": "Tree of Thoughts",
+ "aliases": [
+  "ToT",
+  "deliberate search over reasoning steps"
+ ],
+ "canonical": "Tree of Thoughts",
+ "summary": "The model proposes several next steps, rates each partial solution, and code keeps the best few and expands them level by level, so a bad early choice can be dropped.",
+ "problem": "A single left-to-right reasoning path commits to its first step and cannot back out when that step leads nowhere; on Game of 24 the paper reports GPT-4 with chain of thought solving 4% of tasks, and 74% with tree search.",
+ "flow": [
+  "state (numbers left, steps so far) --> [1 propose] --> up to 4 next steps",
+  "steps --> [2 verify] --> code drops wrong arithmetic and numbers not available",
+  "new states --> [3 score] --> sure | likely | impossible (impossible dropped)",
+  "best 3 states --> next level (3 levels) --> a state holding only 24: replay the path in code"
+ ],
+ "use_when": "A problem needs exploration or lookahead, partial steps can be checked, and one chain of thought often takes a wrong first step.",
+ "not_for": "questions with a direct answer, or tasks where a partial state cannot be rated or checked",
+ "cost": "Many calls: about 20 for one four-number puzzle against 1 for a direct answer, plus the latency of the levels; a model that over-rates bad states prunes the right branch, so the beam width and the code checks matter.",
+ "confused_with": [
+  {
+   "id": "self_consistency",
+   "difference": "self-consistency samples whole independent paths and votes; tree of thoughts expands and prunes partial paths level by level"
+  },
+  {
+   "id": "reasoning",
+   "difference": "reasoning techniques is the family, from chain of thought to sampling; tree of thoughts is the search form with proposal, scoring and pruning"
+  },
+  {
+   "id": "planning",
+   "difference": "planning writes one plan up front; tree of thoughts keeps several partial solutions alive and discards the weak ones"
+  }
+ ],
+ "requires": [
+  "reasoning"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/tree_of_thoughts/example.py",
+  "expect": "model_calls=\\d+\\n(.* = \\d+\\n)+.* = 24\\s*$"
+ },
+ "references": [
+  {
+   "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
+   "url": "https://arxiv.org/abs/2305.10601",
+   "kind": "paper",
+   "year": 2023
+  },
+  {
+   "title": "Large Language Model Guided Tree-of-Thought",
+   "url": "https://arxiv.org/abs/2305.08291",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "A proposed step is '10 * 4 = 41' on the numbers 4 9 10 13. What happens?",
+   "options": [
+    {
+     "text": "Code rejects it before scoring: the arithmetic is wrong",
+     "correct": true,
+     "why": "Every step is parsed and recomputed; the model never vouches for arithmetic."
+    },
+    {
+     "text": "The model scores it impossible and it is dropped",
+     "correct": false,
+     "why": "Code drops it first, without spending a scoring call."
+    },
+    {
+     "text": "It is kept because the beam has room",
+     "correct": false,
+     "why": "The beam holds verified states only."
+    }
+   ]
+  },
+  {
+   "question": "What does the beam width of 3 do?",
+   "options": [
+    {
+     "text": "Keeps only the three best-rated states at each level",
+     "correct": true,
+     "why": "It bounds the calls per level and prunes weak branches."
+    },
+    {
+     "text": "Runs three full independent attempts and votes",
+     "correct": false,
+     "why": "That is self-consistency."
+    },
+    {
+     "text": "Lets the model choose how many branches to try",
+     "correct": false,
+     "why": "Code sets the width."
+    }
+   ]
+  },
+  {
+   "question": "Why does code replay the whole path before printing it?",
+   "options": [
+    {
+     "text": "A rated or proposed state is a model claim; the answer must be checked from the start numbers",
+     "correct": true,
+     "why": "The replay recomputes every step and requires 24 at the end."
+    },
+    {
+     "text": "To reduce the number of model calls",
+     "correct": false,
+     "why": "Replay adds no calls and saves none."
+    },
+    {
+     "text": "Because the last step is always wrong",
+     "correct": false,
+     "why": "It is not; the check is on the whole path."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a colleague why you would search over partial solutions instead of asking for the answer once, and what it costs. 60 seconds.",
+  "rubric": [
+   "names the failure: a first step that cannot be undone",
+   "says what code verifies and what the model only proposes or rates",
+   "names the cost: many calls, and a wrong rating can prune the right branch"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

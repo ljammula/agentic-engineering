@@ -1,0 +1,127 @@
+{
+ "id": "structured_outputs",
+ "title": "Structured outputs",
+ "aliases": [
+  "JSON mode",
+  "schema-constrained output"
+ ],
+ "canonical": "Structured outputs",
+ "summary": "Ask the model for a record with a fixed shape, validate it in code, and re-ask with the exact error list when it does not fit.",
+ "problem": "A free-text reply that code has to parse breaks silently: a date written as '14 March', a number in quotes or an extra field passes the model's own sense of done and fails three steps later.",
+ "flow": [
+  "text --> [1 ask] --> one JSON object, schema stated in the prompt",
+  "object --> [2 validate] --> keys, types, date format: pass | list of errors",
+  "errors --> [3 re-ask once] --> validate again | raise on the second failure"
+ ],
+ "use_when": "Code, not a person, reads the reply: a record to store, a value to branch on, arguments for the next call.",
+ "not_for": "replies a person reads as prose, where a rigid shape only removes nuance",
+ "cost": "A validator to write and keep in step with the schema, and one more model call whenever the first reply is rejected; native constrained decoding removes most re-asks but supports only a subset of schema features and does not check meaning (a valid date can still be the wrong date).",
+ "confused_with": [
+  {
+   "id": "tool_use",
+   "difference": "tool use returns arguments for an action the code then runs; structured outputs returns the answer itself in a fixed shape"
+  },
+  {
+   "id": "guardrails",
+   "difference": "a guardrail blocks or reshapes output against policy; structured outputs only guarantees the shape the next step needs"
+  }
+ ],
+ "requires": [
+  "prompt_chain"
+ ],
+ "requires_tools": false,
+ "path": "foundations",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/structured_outputs/example.py",
+  "expect": "\"date\": \"2027-03-14\".*\"online\": false.*\"seats\": 24.*\"title\": \"Soldering Basics\""
+ },
+ "references": [
+  {
+   "title": "Structured outputs - Claude Platform Docs",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Strict tool use - Claude Platform Docs",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "The model returns seats as the string \"24\". What does the code do?",
+   "options": [
+    {
+     "text": "Rejects it, re-asks once with 'seats must be int', then raises if it fails again",
+     "correct": true,
+     "why": "The validator names the exact error and the retry is bounded."
+    },
+    {
+     "text": "Converts it silently and carries on",
+     "correct": false,
+     "why": "Silent repair hides a prompt that is drifting and can mask a wrong value."
+    },
+    {
+     "text": "Retries until the model gets it right",
+     "correct": false,
+     "why": "An open loop has no cost bound."
+    }
+   ]
+  },
+  {
+   "question": "A vendor API offers constrained decoding to a schema. Why keep the validator?",
+   "options": [
+    {
+     "text": "Shape is guaranteed but meaning is not, and the code owns the contract across models",
+     "correct": true,
+     "why": "A valid date can still be the wrong date, and not every model or adapter constrains output."
+    },
+    {
+     "text": "Because constrained decoding often returns invalid JSON",
+     "correct": false,
+     "why": "Valid JSON in the schema's shape is what it guarantees."
+    },
+    {
+     "text": "Because validators are faster than the API",
+     "correct": false,
+     "why": "Speed is not the reason; the contract is."
+    }
+   ]
+  },
+  {
+   "question": "When is a fixed shape the wrong choice?",
+   "options": [
+    {
+     "text": "When a person reads the reply as prose",
+     "correct": true,
+     "why": "A rigid shape removes nuance nobody's code needed."
+    },
+    {
+     "text": "When the next step is code",
+     "correct": false,
+     "why": "That is the case the pattern exists for."
+    },
+    {
+     "text": "When the record has a date field",
+     "correct": false,
+     "why": "A date format is exactly what a validator can check."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a colleague why you validate a model's JSON before using it, even with a schema in the prompt. 60 seconds.",
+  "rubric": [
+   "names the failure: a reply that looks right and breaks later code",
+   "says what the code checks and what the one re-ask contains",
+   "names the cost: a validator to maintain, an extra call on rejection, and that shape is not truth"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}
