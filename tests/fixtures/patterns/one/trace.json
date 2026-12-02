@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "source": "scripted",
+ "model": "scripted",
+ "example_sha256": "5f676013bd7031864af863a67977d99c5b0d7c00068f7034e212fd56d723c771",
+ "stdout": "example of one\n",
+ "outcome": "example of one",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "code",
+   "name": "main",
+   "output": "'example of one'"
+  }
+ ]
+}

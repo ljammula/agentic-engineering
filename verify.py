@@ -362,6 +362,9 @@ def check_example(path, label, example):
     file = example.get("file")
     if not (file and (path.parent / file).is_file() and (path.parent / file).resolve().parent == path.parent.resolve()):
         problems.append(f"{label}: example file is missing")
+    skip = example.get("trace_skip", [])
+    if not (isinstance(skip, list) and all(isinstance(name, str) and name for name in skip)):
+        problems.append(f"{label}: example trace_skip must be a list of function names")
     return problems
 
 
@@ -498,8 +501,6 @@ TRACE_TEXT_MAX = 2000
 TRACE_FILE_MAX = 40 * 1024
 TRACES_TOTAL_MAX = 600 * 1024
 MODEL_LABEL = re.compile(r"^[a-z-]+(:[A-Za-z0-9._-]+)?$")
-# Only the pilot patterns have a trace so far; a later change makes one required for every pattern with an example.
-TRACES_REQUIRED_FOR_EVERY_EXAMPLE = False
 
 
 TRACE_LEAK = re.compile(r"/Us" r"ers/|/home/|/private/|[A-Za-z]:\\|0x[0-9a-fA-F]{6,}")
@@ -594,8 +595,7 @@ def check_traces(root):
             problems += trace_example_problems(label, trace, *with_example[pid])
     if total > TRACES_TOTAL_MAX:
         problems.append(f"traces: {total} bytes in all, over {TRACES_TOTAL_MAX}")
-    if TRACES_REQUIRED_FOR_EVERY_EXAMPLE:
-        problems += [f"trace {p}: missing, run make trace P={p}" for p, (f, _) in sorted(with_example.items()) if not (f.parent / "trace.json").is_file()]
+    problems += [f"trace {p}: missing, run make trace P={p}" for p, (f, _) in sorted(with_example.items()) if not (f.parent / "trace.json").is_file()]
     return problems
 
 

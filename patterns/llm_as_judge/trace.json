@@ -1,0 +1,69 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "f5c6538368c4574b954c393ce1c7d91bb3bf96642ccd7270ac5e6e9286e1dc2e",
+ "stdout": "winner=B\nreason: Canberra is the correct capital of Australia, while Answer A wrongly names Sydney, the largest city, which is not the capital.\nreason: Canberra is the capital of Australia, while Answer B incorrectly names Sydney, the largest city, as the capital.\n",
+ "outcome": "winner=B / reason: Canberra is the correct capital of Australia, while Answer A wrongly names Sydney, the largest city, which is not the capital. / reason: Canberra is the capit… [truncated 91 chars]",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "judge_once",
+   "system": "You are an impartial judge. Given a question and two answers, decide which answer is more accurate and helpful. Ignore length and order. If they are equally good, say tie. Reply with JSON only, shaped exactly as {\"winner\": \"A\" or \"B\" or \"tie\", \"reason\": <one sentence>}.",
+   "input": "Question: What is the capital of Australia?\n\nAnswer A: The capital of Australia is Sydney, its largest city.\n\nAnswer B: The capital of Australia is Canberra.",
+   "output": "{\"winner\": \"B\", \"reason\": \"Canberra is the correct capital of Australia, while Answer A wrongly names Sydney, the largest city, which is not the capital.\"}",
+   "tokens": {
+    "input": 984,
+    "output": 58
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "extract_json",
+   "input": "text='{\"winner\": \"B\", \"reason\": \"Canberra is the correct capital of Australia, while Answer A wrongly names Sydney, the largest city, which is not the capital.\"}'",
+   "output": "{'winner': 'B', 'reason': 'Canberra is the correct capital of Australia, while Answer A wrongly names Sydney, the largest city, which is not the capital.'}"
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "judge_once",
+   "input": "question='What is the capital of Australia?', first='The capital of Australia is Sydney, its largest city.', second='The capital of Australia is Canberra.'",
+   "output": "('B', 'Canberra is the correct capital of Australia, while Answer A wrongly names Sydney, the largest city, which is not the capital.')"
+  },
+  {
+   "n": 4,
+   "actor": "model",
+   "name": "judge_once",
+   "system": "You are an impartial judge. Given a question and two answers, decide which answer is more accurate and helpful. Ignore length and order. If they are equally good, say tie. Reply with JSON only, shaped exactly as {\"winner\": \"A\" or \"B\" or \"tie\", \"reason\": <one sentence>}.",
+   "input": "Question: What is the capital of Australia?\n\nAnswer A: The capital of Australia is Canberra.\n\nAnswer B: The capital of Australia is Sydney, its largest city.",
+   "output": "{\"winner\": \"A\", \"reason\": \"Canberra is the capital of Australia, while Answer B incorrectly names Sydney, the largest city, as the capital.\"}",
+   "tokens": {
+    "input": 984,
+    "output": 55
+   }
+  },
+  {
+   "n": 5,
+   "actor": "code",
+   "name": "extract_json",
+   "input": "text='{\"winner\": \"A\", \"reason\": \"Canberra is the capital of Australia, while Answer B incorrectly names Sydney, the largest city, as the capital.\"}'",
+   "output": "{'winner': 'A', 'reason': 'Canberra is the capital of Australia, while Answer B incorrectly names Sydney, the largest city, as the capital.'}"
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "judge_once",
+   "input": "question='What is the capital of Australia?', first='The capital of Australia is Canberra.', second='The capital of Australia is Sydney, its largest city.'",
+   "output": "('A', 'Canberra is the capital of Australia, while Answer B incorrectly names Sydney, the largest city, as the capital.')"
+  },
+  {
+   "n": 7,
+   "actor": "code",
+   "name": "run",
+   "input": "question='What is the capital of Australia?', answer_a='The capital of Australia is Sydney, its largest city.', answer_b='The capital of Australia is Canberra.'",
+   "output": "('B', ['Canberra is the correct capital of Australia, while Answer A wrongly names Sydney, the largest city, which is not the capital.', 'Canberra is the capital of Australia, while Answer B incorrectly names Sydney, the largest city, as the capital.'])"
+  }
+ ]
+}

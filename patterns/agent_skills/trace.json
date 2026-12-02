@@ -1,0 +1,48 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "148a75fb3deace9a7587bf010bee6be7020b13cb13e85b3e8edf72ffe202c9d4",
+ "stdout": "skill=unit_convert\nresult=RESULT: 42.2 km\ncontext_saved=284 characters (instructions not loaded)\n",
+ "outcome": "skill=unit_convert / result=RESULT: 42.2 km / context_saved=284 characters (instructions not loaded)",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "choose",
+   "system": "Pick the one skill that fits the task. Reply with the skill name only.\nSkills:\n- unit_convert: Convert a quantity between units of length or mass.\n- date_math: Add or subtract days from a calendar date.\n- csv_summary: Count the rows and columns of pasted CSV data.\n- haiku_writer: Write a haiku about a given subject.",
+   "input": "How many kilometres is a 26.2 mile marathon?",
+   "output": "unit_convert",
+   "tokens": {
+    "input": 967,
+    "output": 7
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "choose",
+   "input": "task='How many kilometres is a 26.2 mile marathon?', skills={'unit_convert': {'description': 'Convert a quantity between units of length or mass.', 'instructions': 'Conversion factors: 1 mile = 1.609344 km; 1 km = 0.621371 miles; 1 kg = 2.204623 lb; 1 lb = 0.453592 kg. Multiply the quantity by the factor, round to 1 decimal place. Reply with exactly one line: RESULT: <number> <unit>, for example RESULT: 3.2 km.', 'format': 'RESULT: -?\\\\d+\\\\.\\\\d [a-z]+'}, 'date_math': {'description': 'Add or subtract days from a calendar date.', 'instructions': 'Count days on the calendar, carrying across months and years. Reply with exactly one line: DATE: YYYY-MM-DD.', 'format': 'DATE: \\\\d{4}-\\\\d{2}-\\\\d{2}'}, 'csv_summary': {'description': 'Count the rows and columns of pasted CSV data.', 'instructions': 'Count data rows (not the header) and columns. Reply with exactly one line: ROWS: <n> COLUMNS: <n>.', 'format': 'ROWS: \\\\d+ COLUMNS: \\\\d+'}, 'haiku_writer': {'description': 'Write a haiku about a given subject.', 'instructions': 'Write a haiku of exactly three lines, one thought, no title and no extra text.', 'format': '[^\\\\n]+\\\\n[^\\\\n]+\\\\n[^\\\\n]+'}}",
+   "output": "'unit_convert'"
+  },
+  {
+   "n": 3,
+   "actor": "model",
+   "name": "run",
+   "system": "You are a careful assistant. Follow the skill instructions exactly.\n\nSkill instructions:\nConversion factors: 1 mile = 1.609344 km; 1 km = 0.621371 miles; 1 kg = 2.204623 lb; 1 lb = 0.453592 kg. Multiply the quantity by the factor, round to 1 decimal place. Reply with exactly one line: RESULT: <number> <unit>, for example RESULT: 3.2 km.",
+   "input": "How many kilometres is a 26.2 mile marathon?",
+   "output": "RESULT: 42.2 km",
+   "tokens": {
+    "input": 1006,
+    "output": 134
+   }
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "run",
+   "input": "task='How many kilometres is a 26.2 mile marathon?', skills={'unit_convert': {'description': 'Convert a quantity between units of length or mass.', 'instructions': 'Conversion factors: 1 mile = 1.609344 km; 1 km = 0.621371 miles; 1 kg = 2.204623 lb; 1 lb = 0.453592 kg. Multiply the quantity by the factor, round to 1 decimal place. Reply with exactly one line: RESULT: <number> <unit>, for example RESULT: 3.2 km.', 'format': 'RESULT: -?\\\\d+\\\\.\\\\d [a-z]+'}, 'date_math': {'description': 'Add or subtract days from a calendar date.', 'instructions': 'Count days on the calendar, carrying across months and years. Reply with exactly one line: DATE: YYYY-MM-DD.', 'format': 'DATE: \\\\d{4}-\\\\d{2}-\\\\d{2}'}, 'csv_summary': {'description': 'Count the rows and columns of pasted CSV data.', 'instructions': 'Count data rows (not the header) and columns. Reply with exactly one line: ROWS: <n> COLUMNS: <n>.', 'format': 'ROWS: \\\\d+ COLUMNS: \\\\d+'}, 'haiku_writer': {'description': 'Write a haiku about a given subject.', 'instructions': 'Write a haiku of exactly three lines, one thought, no title and no extra text.', 'format': '[^\\\\n]+\\\\n[^\\\\n]+\\\\n[^\\\\n]+'}}",
+   "output": "('unit_convert', 'RESULT: 42.2 km', 284)"
+  }
+ ]
+}

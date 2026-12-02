@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "bea4a245ab1f9a19ad6fb62c9e77f0aebc5f1f7e0db5a079fed94872fb14dbca",
+ "stdout": "solved=true trials=1 lessons=0\nbakery, bishop, broken, bronze, butler\n",
+ "outcome": "solved=true trials=1 lessons=0 / bakery, bishop, broken, bronze, butler",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "run",
+   "system": "Solve the task. Reply with one line only: the 5 words separated by commas, no other text. Apply any lessons given.",
+   "input": "List exactly 5 different English words. Each word must have exactly 6 letters, start with the letter b, and use no letter twice. List them in alphabetical order.",
+   "output": "bakery, banjo, bishop, blanket, brains\n\nWait, check letters: bakery has 'e','r','y' — 6 letters: b,a,k,e,r,y — all unique. banjo: b,a,n,j,o — 5 letters, invalid. Replacing.\n\nCorrect set: bishop (b,i,s,h,o,p) 6 unique; blanket has e,t... b,l,a,n,k,e,t — 7 letters, invalid.\n\nFinal: bakery, bishop, bronze, broken, butler? Check: bronze has r twice? b,r,o,n,z,e — 6 unique. broken: b,r,o,k,e,n — unique. butler: b,u,t,l,e,r — unique. Alphabetical: bakery, bishop, bronze, broken... order: bakery, bishop, bronze, broken — \"bro\" tie: broken vs bronze: b-r-o-k vs b-r-o-n, k<n so broken before bronze.\n\nbakery, bishop, broken, bronze, butler",
+   "tokens": {
+    "input": 919,
+    "output": 340
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "parse_words",
+   "input": "reply='bakery, banjo, bishop, blanket, brains\\n\\nWait, check letters: bakery has \\'e\\',\\'r\\',\\'y\\' — 6 letters: b,a,k,e,r,y — all unique. banjo: b,a,n,j,o — 5 letters, invalid. Replacing.\\n\\nCorrect set: bishop (b,i,s,h,o,p) 6 unique; blanket has e,t... b,l,a,n,k,e,t — 7 letters, invalid.\\n\\nFinal: bakery, bishop, bronze, broken, butler? Check: bronze has r twice? b,r,o,n,z,e — 6 unique. broken: b,r,o,k,e,n — unique. butler: b,u,t,l,e,r — unique. Alphabetical: bakery, bishop, bronze, broken... order: bakery, bishop, bronze, broken — \"bro\" tie: broken vs bronze: b-r-o-k vs b-r-o-n, k<n so broken before bronze.\\n\\nbakery, bishop, broken, bronze, butler'",
+   "output": "['bakery', 'bishop', 'broken', 'bronze', 'butler']"
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "judge",
+   "input": "words=['bakery', 'bishop', 'broken', 'bronze', 'butler']",
+   "output": "[]"
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "run",
+   "input": "task='List exactly 5 different English words. Each word must have exactly 6 letters, start with the letter b, and use no letter twice. List them in alphabetical order.'",
+   "output": "(True, 1, ['bakery', 'bishop', 'broken', 'bronze', 'butler'], [])"
+  }
+ ]
+}

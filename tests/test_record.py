@@ -56,6 +56,23 @@ class RecordTest(unittest.TestCase):
         self.assertIn("trace not written", str(caught.exception))
         self.assertFalse((self.root / "patterns" / "tiny" / "trace.json").exists())
 
+    def test_compact_steps_skips_named_helpers_and_folds_repeated_calls(self):
+        items = [
+            {"n": 1, "actor": "model", "name": "run", "output": "a"},
+            {"n": 2, "actor": "code", "name": "words", "output": "1"},
+            {"n": 3, "actor": "code", "name": "check", "output": "x"},
+            {"n": 4, "actor": "code", "name": "check", "output": "y"},
+            {"n": 5, "actor": "code", "name": "check", "output": "z"},
+            {"n": 6, "actor": "model", "name": "run", "output": "b"},
+            {"n": 7, "actor": "model", "name": "run", "output": "c"},
+        ]
+        self.assertEqual(record.compact_steps(items, ("words",)), [
+            {"n": 1, "actor": "model", "name": "run", "output": "a"},
+            {"n": 2, "actor": "code", "name": "check", "output": "z", "note": "called 3 times"},
+            {"n": 3, "actor": "model", "name": "run", "output": "b"},
+            {"n": 4, "actor": "model", "name": "run", "output": "c"},
+        ])
+
     def test_truncate_marks_the_cut_and_leaves_short_text(self):
         self.assertEqual(record.truncate("a" * 40, 30), "a" * 8 + "… [truncated 32 chars]")
         self.assertLessEqual(len(record.truncate("a" * 2005, 2000)), 2000)
@@ -114,6 +131,16 @@ class RecordTest(unittest.TestCase):
             (4, "code", "run", None, "'8'"),
         ])
         self.assertEqual(trace["model"], "scripted")
+
+    def test_scripted_tools_object_form_also_answers_plain_calls_in_order(self):
+        path = self.root / "patterns" / "tools" / "scripted_tools.json"
+        path.write_text(json.dumps({"turns": [{"text": "done", "calls": []}], "replies": ["one", "two"]}))
+        model = record.scripted_tool_model(self.root, "tools")
+        request = record.model_layer.Request(system="s", prompt="p")
+        self.assertEqual([model.complete(request).text, model.complete(request).text], ["one", "two"])
+        with self.assertRaisesRegex(record.model_layer.ModelError, "no plain reply left"):
+            model.complete(request)
+        self.assertEqual(model.complete_tools([], []).text, "done")
 
     def test_missing_scripted_tools_file_is_a_clear_error(self):
         with self.assertRaisesRegex(SystemExit, "tiny: no scripted_tools.json"):
