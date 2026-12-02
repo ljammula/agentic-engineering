@@ -1,0 +1,18 @@
+[
+ {
+  "question": "Without: 18, 19, 18 correct. With: 19, 20, 20 correct. Does the pattern clear the run-to-run spread?",
+  "options": [
+   {"text": "No: the lowest with-run (19) does not beat the highest without-run (19)", "correct": true, "why": "The ranges 18-19 and 19-20 overlap at 19, so the gain is within the noise."},
+   {"text": "Yes: the with-arm averages more correct cases", "correct": false, "why": "A higher average over 3 runs can still come from noise when the ranges overlap."},
+   {"text": "Yes: one with-run reached 20/20", "correct": false, "why": "A single best run says nothing about the spread; compare the lowest with-run to the highest without-run."}
+  ]
+ },
+ {
+  "question": "Why could LLM-as-judge's order swap only lose cases on Haiku here?",
+  "options": [
+   {"text": "Haiku already picked every winner right in the case order, and the swap can only turn a pick into a tie", "correct": true, "why": "The swap keeps a winner only when both orders agree, so with no wrong picks to undo it can only add ties."},
+   {"text": "The swap doubles the calls, which lowers accuracy", "correct": false, "why": "More calls cost tokens; they do not by themselves change which answer is right."},
+   {"text": "The swap asks a different question", "correct": false, "why": "Both orderings ask the same question; only the slot order of the two answers changes."}
+  ]
+ }
+]
