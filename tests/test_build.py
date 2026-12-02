@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -453,3 +454,86 @@ class TraceFilesTest(unittest.TestCase):
         self.assertIn("window.Player", (self.root / "docs" / "player.js").read_text())
         self.assertLess(page.index('src="player.js"'), page.index('src="player_view.js"'))
         self.assertLess(page.index('src="player_view.js"'), page.index('src="app.js"'))
+
+
+class HeroRunTest(unittest.TestCase):
+    """The landing hero's recorded run, built from the real repo (reflection's own trace.json)."""
+
+    @classmethod
+    def setUpClass(cls):
+        root = Path(__file__).resolve().parent.parent
+        cls.page = build.build_files(root)["index.html"].decode("utf-8")
+        cls.trace = json.loads((root / "patterns" / "reflection" / "trace.json").read_text(encoding="utf-8"))
+        cls.figure = cls.page[cls.page.index('<figure class="hero-run"'):cls.page.index("</figure>")]
+        cls.hero = cls.page[cls.page.index('<section class="hero">'):cls.page.index("</section>", cls.page.index('<section class="hero">'))]
+
+    def test_trace_file_has_the_eleven_steps_the_tests_assume(self):
+        self.assertEqual(len(self.trace["steps"]), 11)
+        self.assertEqual(self.trace["steps"][-1]["name"], "run")
+
+    def test_figure_is_in_the_hero_with_caption_and_open_link(self):
+        self.assertIn('id="hero-run"', self.hero)
+        self.assertIn("Reflection, recorded live: a draft, a check, a redraft.", self.figure)
+        self.assertIn('href="#u-reflection">Step through it yourself</a>', self.figure)
+
+    def test_no_js_frame_is_the_last_step_with_its_outcome_and_hidden_controls(self):
+        self.assertIn("Step 11 of 11", self.figure)
+        self.assertEqual(self.figure.count("<li class="), 11)
+        self.assertIn('<span class="pl-name">run</span>', self.figure)
+        self.assertIn("Run outcome: passed=true rounds=2 / Solar could help cut your power bill.", self.figure)
+        self.assertRegex(self.figure, r'<p class="hr-controls" hidden>')
+        self.assertNotIn("aria-pressed", self.figure)
+        self.assertNotIn("aria-current", self.figure)  # the last step (n=11) belongs to no diagram stage
+
+    def test_step_card_shows_labelled_input_and_output_and_omits_a_missing_one(self):
+        step2 = self.trace["steps"][1]
+        card = build.hero_step_card(step2, None)
+        self.assertIn('<p class="pl-label">Input</p><p class="hr-text hr-clamp-2">Solar power, lower bills, starting today.</p>', card)
+        self.assertIn('<p class="pl-label">Output</p><p class="hr-text hr-clamp-3">{&quot;pass&quot;: false, &quot;feedback&quot;', card)
+        self.assertNotIn("Run outcome", card)
+        only_output = build.hero_step_card({"actor": "model", "name": "x", "output": "o"}, None)
+        self.assertNotIn("Input", only_output)
+        self.assertIn("Output", only_output)
+
+    def test_measured_table_scrolls_in_its_own_region(self):
+        self.assertRegex(self.page, r'<div class="table-scroll" role="region" tabindex="0"[^>]*><table class="result measured-table">')
+
+    def test_step_stage_map_matches_the_pattern_diagram(self):
+        stages = json.loads(re.search(r'data-step-stages="([^"]*)"', self.figure).group(1).replace("&quot;", '"'))
+        self.assertEqual(stages["5"], 2)  # step n=6 is the redraft, stage 2
+        self.assertEqual(stages["1"], 1)  # step n=2 is the first evaluate, stage 1
+        self.assertNotIn("0", stages)  # step n=1 is unmapped
+        self.assertNotIn("10", stages)
+
+    def test_every_id_on_the_page_is_unique(self):
+        ids = re.findall(r'\sid="([^"]+)"', self.page)
+        self.assertEqual([i for i in set(ids) if ids.count(i) > 1], [])
+        self.assertIn("hero-dg-reflection-t", ids)
+        self.assertIn("hero-dg-reflection-arrow", ids)
+
+    def test_inline_trace_is_present_and_escaped(self):
+        scripts = re.findall(r"<script>(window\.AE_TRACES.*?)</script>", self.page, flags=re.S)
+        self.assertEqual(len(scripts), 1)
+        body = scripts[0]
+        self.assertTrue(body.startswith("window.AE_TRACES=window.AE_TRACES||{};window.AE_TRACES[\"reflection\"]="))
+        payload = body.split('["reflection"]=', 1)[1].rstrip(";\n")
+        self.assertNotIn("<", payload)
+        self.assertNotIn(">", payload)
+        self.assertEqual(len(json.loads(payload)["steps"]), 11)
+        self.assertEqual(json.loads(payload)["outcome"], self.trace["outcome"])
+
+    def test_inline_trace_loads_before_the_hero_script(self):
+        self.assertLess(self.page.index("window.AE_TRACES["), self.page.index('<script src="hero_view.js">'))
+
+    def test_ledger_is_its_own_band_after_the_hero_and_before_the_workspace(self):
+        hero_end = self.page.index("</section>", self.page.index('<section class="hero">'))
+        self.assertNotIn('class="ledger"', self.hero)
+        ledger = self.page.index('<div class="ledger" aria-labelledby="ledger-h">')
+        self.assertGreater(ledger, hero_end)
+        self.assertLess(ledger, self.page.index('<div class="workspace">'))
+        self.assertIn('<h2 id="ledger-h">Passes with the pattern against without it</h2>', self.page)
+
+    def test_hero_scripts_are_built(self):
+        files = build.build_files(Path(__file__).resolve().parent.parent)
+        self.assertIn("window.Hero = {", files["hero.js"].decode())
+        self.assertIn("hero_view.js", files)

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from catalogue import load_catalogue, load_entries, load_paths, load_practices
-from diagram import render_diagram, render_legend, render_strip, sprite
+from diagram import glyph, render_diagram, render_legend, render_strip, sprite
 from notes import load_notes
 from trace_files import load_trace, step_stages, trace_script
 
@@ -128,6 +128,62 @@ def verdict_tally(bundle):
     for u in measured(bundle):
         counts[evidence(u)["result"]["verdict"]] += 1
     return f'{counts["win"]} wins, {counts["tie"]} tie, {counts["loss"]} with no gain.'
+
+
+HERO_PATTERN = "reflection"
+HERO_DIAGRAM_SCALE = 0.78  # fits the hero column at 1240px without a sideways scroll
+HERO_CAPTION = "Reflection, recorded live: a draft, a check, a redraft."
+
+
+def hero_step_card(step, outcome):
+    """The hero's step card for one trace step (the no-JS frame is the last one); hero_view.js draws the same markup."""
+    actor = step["actor"]
+    blocks = "".join(
+        f'<div class="hr-block"><p class="pl-label">{label}</p><p class="hr-text hr-clamp-{lines}">{esc(step[key])}</p></div>'
+        for label, key, lines in (("Input", "input", 2), ("Output", "output", 3))
+        if step.get(key)
+    )
+    return (
+        '<div class="hr-card"><p class="pl-head">'
+        f'<span class="pl-actor pl-actor-{esc(actor)}">{glyph(actor)} {esc(actor.capitalize())}</span>'
+        f'<span class="pl-name">{esc(step["name"])}</span></p>'
+        + blocks
+        + (f'<p class="pl-outcome">Run outcome: {esc(outcome)}</p>' if outcome is not None else "")
+        + "</div>"
+    )
+
+
+def render_hero_run(units, traces):
+    """The landing hero's recorded run: the reflection diagram (own ids) and the last step's frame, which is what
+    shows without JS. hero_view.js plays it. "" when the pattern or its trace is missing."""
+    unit = next((u for u in units if u["id"] == HERO_PATTERN), None)
+    trace = (traces or {}).get(HERO_PATTERN)
+    if not unit or not trace or not unit.get("diagram"):
+        return ""
+    steps = trace["steps"]
+    stages = json.dumps(step_stages(unit["diagram"], trace), separators=(",", ":"))
+    ticks = "".join(f'<li class="{"done now" if i == len(steps) - 1 else "done"}"></li>' for i in range(len(steps)))
+    return (
+        f'<figure class="hero-run" id="hero-run" data-pattern="{esc(HERO_PATTERN)}" data-step-stages="{esc(stages)}">'
+        f'<figcaption><span class="hr-caption">{esc(HERO_CAPTION)}</span> <span class="hr-source muted"></span></figcaption>'
+        + render_diagram(unit, uid="hero-dg-" + HERO_PATTERN, scale=HERO_DIAGRAM_SCALE)
+        + '<div class="hr-card-host">' + hero_step_card(steps[-1], trace["outcome"]) + "</div>"
+        + f'<div class="hr-meta"><span class="pl-count">Step {len(steps)} of {len(steps)}</span>'
+        + f'<ol class="hr-ticks" aria-hidden="true">{ticks}</ol></div>'
+        + '<p class="hr-controls" hidden>'
+        '<button type="button" class="btn hr-toggle">Replay</button> '
+        '<button type="button" class="btn hr-prev">Prev</button> '
+        '<button type="button" class="btn hr-next">Next</button> '
+        f'<a class="hr-open" href="#u-{esc(HERO_PATTERN)}">Step through it yourself</a></p>'
+        '<p class="visually-hidden hr-live" aria-live="polite"></p>'
+        "</figure>"
+    )
+
+
+def render_hero_trace(traces):
+    """The reflection trace as an inline classic script, so the hero and the player have it without a request."""
+    trace = (traces or {}).get(HERO_PATTERN)
+    return f"<script>{trace_script(HERO_PATTERN, trace)}</script>" if trace else ""
 
 
 def render_card(u):
@@ -303,10 +359,11 @@ def render_measured(units):
         '<p class="lede">' + esc(
             "The same cases run twice on one model, without the pattern and with it. Open a pattern for tokens and seconds."
         ) + "</p>"
+        '<div class="table-scroll" role="region" tabindex="0" aria-label="Measured results, scrolls sideways">'
         '<table class="result measured-table"><thead><tr>'
         '<th scope="col">Pattern</th><th scope="col">Model</th><th scope="col">Runs</th>'
         '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
-        "</tr></thead><tbody>" + body + "</tbody></table>"
+        "</tr></thead><tbody>" + body + "</tbody></table></div>"
         '<p class="muted measured-note">' + esc(band_note(len(r["runs"]) for _, r in rows)) + "</p></section>"
     )
 
@@ -431,6 +488,8 @@ def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, 
         "COVERAGE": render_coverage(catalogue) if catalogue else "",
         "NAV_MEASURED": '\n    <a href="#measured">Measured</a>' if comparison_rows(bundle["units"]) else "",
         "MEASURED": render_measured(bundle["units"]),
+        "HERO_RUN": render_hero_run(bundle["units"], traces),
+        "HERO_TRACE": render_hero_trace(traces),
         "LEDGER": render_ledger(bundle),
         "VERDICT_TALLY": esc(verdict_tally(bundle)),
         "MAP": render_map(bundle),
@@ -465,6 +524,8 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
         "compare.js": classic_script((src / "compare.js").read_text(encoding="utf-8"), "Compare").encode("utf-8"),
         "player.js": classic_script((src / "player.js").read_text(encoding="utf-8"), "Player").encode("utf-8"),
         "player_view.js": (src / "player_view.js").read_bytes(),
+        "hero.js": classic_script((src / "hero.js").read_text(encoding="utf-8"), "Hero").encode("utf-8"),
+        "hero_view.js": (src / "hero_view.js").read_bytes(),
         "diagram.js": classic_script((src / "diagram.js").read_text(encoding="utf-8"), "Diagram").encode("utf-8"),
         "style.css": (src / "style.css").read_bytes(),
         ".nojekyll": b"",
