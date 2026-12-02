@@ -88,6 +88,22 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(trace["steps"][0]["tokens"], {"input": 7, "output": 3})
         self.assertEqual((trace["model"], trace["source"]), ("fake", "scripted"))
 
+    def test_scripted_tools_file_drives_the_recording(self):
+        model = record.scripted_tool_model(self.root, "tools")
+        trace = record.record("tools", self.root, model, source="scripted")
+        got = [(s["n"], s["actor"], s["name"], s.get("input"), s["output"]) for s in trace["steps"]]
+        self.assertEqual(got, [
+            (1, "model", "run", "double 4", "tool calls: double"),
+            (2, "tool", "double", '{"n": 4}', "8"),
+            (3, "model", "run", "8", "8"),
+            (4, "code", "run", None, "'8'"),
+        ])
+        self.assertEqual(trace["model"], "scripted")
+
+    def test_missing_scripted_tools_file_is_a_clear_error(self):
+        with self.assertRaisesRegex(SystemExit, "tiny: no scripted_tools.json"):
+            record.scripted_tool_model(self.root, "tiny")
+
     def test_stdout_that_misses_expect_is_refused_and_writes_nothing(self):
         (self.root / "patterns" / "tiny" / "pattern.json").write_text(
             json.dumps({"id": "tiny", "example": {"file": "example.py", "expect": "^never"}}))

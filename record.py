@@ -24,6 +24,7 @@ from live import examples  # noqa: E402
 SCHEMA = 1
 TEXT_LIMIT = 2000
 OUTCOME_LIMIT = 200
+SCRIPTED_TOOLS_FILE = "scripted_tools.json"
 PLAIN_ARGUMENTS = (str, int, float, bool, type(None), list, tuple, dict)
 
 
@@ -223,28 +224,35 @@ def record(pid, root=ROOT, inner=None, source=None):
     return trace
 
 
-def scripted_tool_model():
-    """A tool-calling model that plays the `tool_use` example: two tool turns, then the answer."""
-    ToolCall, ToolTurn = model_layer.ToolCall, model_layer.ToolTurn
+class ScriptedToolModel:
+    """A tool-calling model that plays canned turns, in order: `[{"text": ..., "calls": [{"id", "name", "arguments"}]}]`."""
 
-    def turn(text, *calls):
+    def __init__(self, turns):
+        self._turns = list(turns)
+
+    @classmethod
+    def from_file(cls, path):
+        path = Path(path)
+        if not path.is_file():
+            raise SystemExit(f"{path.parent.name}: no {path.name}; --scripted-tools needs it")
+        return cls(json.loads(path.read_text(encoding="utf-8")))
+
+    def complete(self, request):
+        raise model_layer.ModelError("the scripted tool model answers only complete_tools")
+
+    def complete_tools(self, messages, tools, timeout_s=180.0):
+        if not self._turns:
+            raise model_layer.ModelError("the tool script has no turn left")
+        spec = self._turns.pop(0)
+        calls = [model_layer.ToolCall(c["id"], c["name"], c["arguments"]) for c in spec.get("calls", [])]
+        text = spec.get("text", "")
         message = {"role": "assistant", "content": text or None}
-        return ToolTurn(text=text, calls=list(calls), message=message, model="scripted")
+        return model_layer.ToolTurn(text=text, calls=calls, message=message, model="scripted")
 
-    class Script:
-        turns = [
-            turn("", ToolCall("call_1", "get_exchange_rate", {"base": "EUR", "quote": "JPY"})),
-            turn("", ToolCall("call_2", "convert", {"amount": 250, "rate": 163.5})),
-            turn("250 EUR is 40875.00 JPY."),
-        ]
 
-        def complete(self, request):
-            raise model_layer.ModelError("the scripted tool model answers only complete_tools")
-
-        def complete_tools(self, messages, tools, timeout_s=180.0):
-            return self.turns.pop(0)
-
-    return Script()
+def scripted_tool_model(root, pid):
+    """The canned tool-calling model for pattern `pid`, from patterns/<id>/scripted_tools.json."""
+    return ScriptedToolModel.from_file(Path(root) / "patterns" / pid / SCRIPTED_TOOLS_FILE)
 
 
 if __name__ == "__main__":
@@ -252,5 +260,5 @@ if __name__ == "__main__":
     if len(args) != 1 or not args[0]:
         sys.exit("usage: record.py <pattern id> [--scripted-tools]")
     scripted = "--scripted-tools" in sys.argv[1:]
-    done = record(args[0], inner=scripted_tool_model() if scripted else None, source="scripted" if scripted else "live")
+    done = record(args[0], inner=scripted_tool_model(ROOT, args[0]) if scripted else None, source="scripted" if scripted else "live")
     print(f"wrote patterns/{args[0]}/trace.json: {len(done['steps'])} steps, model {done['model']}")

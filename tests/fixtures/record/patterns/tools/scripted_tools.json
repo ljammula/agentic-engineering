@@ -1,0 +1,4 @@
+[
+ {"text": "", "calls": [{"id": "c1", "name": "double", "arguments": {"n": 4}}]},
+ {"text": "8", "calls": []}
+]

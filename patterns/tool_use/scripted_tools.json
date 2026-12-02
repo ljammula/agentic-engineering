@@ -1,0 +1,5 @@
+[
+ {"text": "", "calls": [{"id": "call_1", "name": "get_exchange_rate", "arguments": {"base": "EUR", "quote": "JPY"}}]},
+ {"text": "", "calls": [{"id": "call_2", "name": "convert", "arguments": {"amount": 250, "rate": 163.5}}]},
+ {"text": "250 EUR is 40875.00 JPY.", "calls": []}
+]
