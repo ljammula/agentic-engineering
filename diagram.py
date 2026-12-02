@@ -10,7 +10,7 @@ ACTOR_NAMES = {"person": "Person", "model": "Model", "code": "Code", "tool": "To
 BY = {"person": "a person", "model": "the model", "code": "code", "tool": "a tool", "gate": "a gate"}
 
 LABEL_W, NODE_W, MIN_NODE_H, GAP, LANE_PAD = 104, 148, 52, 44, 32
-SCROLL_ABOVE = 4  # more stages than this scroll sideways instead of shrinking
+SCROLL_ABOVE = 3  # wider than a ~720px column at natural size: scroll sideways, so text size never changes
 LINE_CHARS, LINE_H, TEXT_PAD = 21, 13, 16
 PERSON_CHARS = 16  # the ellipse is narrower at its top and bottom lines
 
