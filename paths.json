@@ -28,7 +28,9 @@
     "prioritization",
     "goal_monitoring",
     "prompt_injection_defences",
-    "durable_execution"
+    "durable_execution",
+    "prompt_caching_batch",
+    "tracing_observability"
    ],
    "requires": [
     "foundations"
@@ -70,7 +72,8 @@
     "handoffs",
     "agents_as_tools",
     "codeact",
-    "voyager_skill_library"
+    "voyager_skill_library",
+    "computer_use"
    ],
    "requires": [
     "foundations"

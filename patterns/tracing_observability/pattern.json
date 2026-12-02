@@ -1,0 +1,47 @@
+{
+ "id": "tracing_observability",
+ "title": "Tracing and observability",
+ "aliases": ["run tracing"],
+ "canonical": "Tracing and observability",
+ "summary": "Record a trace for each run and spans for its model and tool calls so failures can be inspected afterward.",
+ "problem": "A final wrong answer hides which call failed, what it received, and how long each step took.",
+ "flow": [
+  "run --> [trace] --> trace_id",
+  "model/tool calls --> [spans] --> timings, sizes, errors",
+  "spans --> [inspect] --> locate failed step"
+ ],
+ "use_when": "A multi-step agent needs an inspectable history to debug slow or failed runs.",
+ "not_for": "a one-off deterministic function where ordinary logs already show the cause",
+ "cost": "Every span adds storage and operational work; prompt and reply sizes aid diagnosis but do not include token counts unless the model adapter exposes them.",
+ "confused_with": [
+  {"id": "evaluation", "difference": "tracing inspects individual runs; evaluation compares outcomes across a test set"}
+ ],
+ "requires": ["prompt_chain"],
+ "requires_tools": false,
+ "path": "control",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/tracing_observability/example.py",
+  "expect": "(?s)extract.*summarise.*answer=The launch date is 14 May\\."
+ },
+ "references": [
+  {"title": "Tracing - OpenAI Agents SDK", "url": "https://openai.github.io/openai-agents-python/tracing/", "kind": "vendor", "year": 2025}
+ ],
+ "checks": [
+  {"question": "What does a span represent in a run trace?", "options": [
+   {"text": "One model or tool operation with its timing and outcome", "correct": true, "why": "Spans let an operator find the step that failed or took too long."},
+   {"text": "A score averaged across many runs", "correct": false, "why": "An aggregate score belongs to evaluation."},
+   {"text": "A new instruction inserted into the prompt", "correct": false, "why": "Tracing records execution; it does not change the prompt."}
+  ]},
+  {"question": "What does prompt and reply length tell you?", "options": [
+   {"text": "Approximate payload size, but not exact token usage", "correct": true, "why": "Character counts are not token counts."},
+   {"text": "The exact number of billed tokens", "correct": false, "why": "Tokenization depends on the model and must come from usage metadata."},
+   {"text": "Whether the answer is factually correct", "correct": false, "why": "Tracing records the run; a separate check must judge correctness."}
+  ]}
+ ],
+ "pitch": {
+  "prompt": "Explain how a trace helps find the source of a failed multi-step run. 60 seconds.",
+  "rubric": ["distinguishes a run from its individual spans", "names timings and captured inputs or outputs", "states a storage or privacy cost"]
+ },
+ "reviewed": {"by": "ljammula", "date": "2026-12-01"}
+}

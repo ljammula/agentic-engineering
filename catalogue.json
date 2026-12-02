@@ -377,7 +377,7 @@
   {
    "id": "prompt_caching_batch",
    "title": "Prompt caching and batch",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Prompt caching - Claude Platform Docs",
     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
@@ -399,7 +399,7 @@
   {
    "id": "computer_use",
    "title": "Computer use",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Computer use, Claude 3.5 Sonnet, and Claude 3.5 Haiku",
     "url": "https://www.anthropic.com/news/3-5-models-and-computer-use",
@@ -410,7 +410,7 @@
   {
    "id": "tracing_observability",
    "title": "Tracing and observability",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Tracing - OpenAI Agents SDK",
     "url": "https://openai.github.io/openai-agents-python/tracing/",

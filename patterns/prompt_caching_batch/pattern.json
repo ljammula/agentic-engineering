@@ -1,0 +1,53 @@
+{
+ "id": "prompt_caching_batch",
+ "title": "Prompt caching and batch",
+ "aliases": ["prompt caching", "batch requests"],
+ "canonical": "Prompt caching and batch",
+ "summary": "Keep repeated context at a stable prompt prefix and group independent small questions into one request when the latency target permits.",
+ "problem": "Repeated instructions and reference data consume input work on every call, while separate tiny calls add overhead.",
+ "flow": [
+  "stable instructions + shared data --> [prefix] --> cacheable bytes",
+  "questions --> [batch] --> one request --> validate id and answer",
+  "missing/invalid item --> [retry] --> individual request"
+ ],
+ "use_when": "Calls share a large byte-identical prefix and the questions are independent with a compatible latency target.",
+ "not_for": "interactive work where batch API latency, which can extend to hours, is unacceptable, or calls with changing shared context",
+ "cost": "A stable prefix only enables a provider cache; it does not control cache policy. Batching can reduce request count but increases response validation and retry work. A CLI harness adds per-call overhead; see notes/cli-harness-overhead.md.",
+ "confused_with": [
+  {"id": "parallelization", "difference": "batching packages questions into one request; parallelization runs separate tasks concurrently"}
+ ],
+ "requires": ["prompt_chain"],
+ "requires_tools": false,
+ "path": "control",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/prompt_caching_batch/example.py",
+  "expect": "(?s)calls=[1-4].*answers=2020, 2021, 2022"
+ },
+ "references": [
+  {"title": "Prompt caching - Claude Platform Docs", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "kind": "vendor", "year": 2025},
+  {"title": "Batch processing - Claude Platform Docs", "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing", "kind": "vendor", "year": 2025}
+ ],
+ "checks": [
+  {"question": "What can application code do to make a prefix cache useful?", "options": [
+   {"text": "Keep shared instructions and data byte-identical and put changing questions last", "correct": true, "why": "A provider can reuse a matching prefix when its cache policy allows it."},
+   {"text": "Assume complete(system, prompt) turns caching on automatically", "correct": false, "why": "The interface has no cache control and provider behavior is separate."},
+   {"text": "Put the changing question before shared context", "correct": false, "why": "Early changes prevent the later shared bytes from being a common prefix."}
+  ]},
+  {"question": "What should code do with a missing or invalid item in a batch response?", "options": [
+   {"text": "Validate IDs and answers, then retry only that item individually", "correct": true, "why": "Validation catches omissions without repeating valid answers."},
+   {"text": "Trust the array position without checking its ID", "correct": false, "why": "An answer can be assigned to the wrong question."},
+   {"text": "Accept any non-empty response as complete", "correct": false, "why": "A partial array can silently drop a question."}
+  ]},
+  {"question": "When is an asynchronous batch API a poor fit?", "options": [
+   {"text": "When a user needs an interactive answer now", "correct": true, "why": "Batch completion can take much longer than a live request."},
+   {"text": "When questions share a stable reference", "correct": false, "why": "Shared context can make a stable prefix useful."},
+   {"text": "When every result has an id to validate", "correct": false, "why": "IDs support matching and validation."}
+  ]}
+ ],
+ "pitch": {
+  "prompt": "Explain how stable prefixes and batching reduce repeated request work, including when batching is too slow. 60 seconds.",
+  "rubric": ["puts shared bytes before changing questions", "validates item IDs and retries failures", "names batch latency and provider-specific cache control"]
+ },
+ "reviewed": {"by": "ljammula", "date": "2026-12-01"}
+}
