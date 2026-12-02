@@ -134,13 +134,37 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    1,
+    2,
+    3
+   ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ]
   },
   "3": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    17,
+    18
+   ]
   }
  }
 }

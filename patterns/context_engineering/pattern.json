@@ -120,16 +120,29 @@
  },
  "diagram": {
   "1": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    5
+   ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    1
+   ]
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    2
+   ]
   },
   "4": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    6,
+    7
+   ]
   }
  }
 }

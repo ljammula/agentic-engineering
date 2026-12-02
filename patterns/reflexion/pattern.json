@@ -127,10 +127,17 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    1
+   ]
   },
   "2": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    2,
+    3
+   ]
   },
   "3": {
    "actor": "model"

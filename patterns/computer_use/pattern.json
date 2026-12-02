@@ -52,13 +52,34 @@
  "reviewed": {"by": "ljammula", "date": "2026-12-01"},
  "diagram": {
   "1": {
-   "actor": "tool"
+   "actor": "tool",
+   "steps": [
+    4,
+    8,
+    12
+   ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    1,
+    2,
+    5,
+    6,
+    9,
+    10,
+    13,
+    14
+   ]
   },
   "3": {
-   "actor": "tool"
+   "actor": "tool",
+   "steps": [
+    3,
+    7,
+    11,
+    15
+   ]
   }
  }
 }

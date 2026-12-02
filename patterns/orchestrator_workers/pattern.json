@@ -114,19 +114,37 @@
    "actor": "code"
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    1,
+    2
+   ]
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    3
+   ]
   },
   "4": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    5,
+    6,
+    7
+   ]
   },
   "5": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    8
+   ]
   },
   "6": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    9
+   ]
   }
  }
 }

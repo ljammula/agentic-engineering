@@ -1,10 +1,11 @@
-// DOM rendering and events. Pure logic lives in quiz.js (window.Quiz), review.js (window.Review), compare.js (window.Compare) and explain.js (window.Explain).
+// DOM rendering and events. Pure logic lives in quiz.js (window.Quiz), review.js (window.Review), compare.js (window.Compare), explain.js (window.Explain) and player.js (window.Player, used by player_view.js).
 (function () {
   "use strict";
   var Q = window.Quiz;
   var R = window.Review;
   var C = window.Compare;
   var E = window.Explain;
+  var PV = window.PlayerView;
   var data = JSON.parse(document.getElementById("data").textContent);
   var unitsById = {};
   data.units.forEach(function (u) { unitsById[u.id] = u; });
@@ -233,7 +234,7 @@
     root.appendChild(section("The problem", para(u.problem)));
     var flowPre = h("pre", { class: "flow", tabindex: "0" }, u.flow.join("\n"));
     // The diagram is drawn at build time inside the shell; it leads the section, the text flow stays below it.
-    root.appendChild(section("How it flows", h("div", {}, root.querySelector(".dg-wrap"), flowPre)));
+    root.appendChild(section("How it flows", h("div", {}, root.querySelector(".dg-wrap"), u.has_trace ? PV.block(h, u) : null, flowPre)));
     root.appendChild(section("What it costs", para(u.cost)));
     if (u.use_when) root.appendChild(section("Use it when", para(u.use_when)));
     root.appendChild(section("Not for", para(u.not_for)));

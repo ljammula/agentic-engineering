@@ -1,3 +1,4 @@
+import json
 import shutil
 import sys
 import tempfile
@@ -361,3 +362,94 @@ class NotesAndCoverageTest(unittest.TestCase):
         )
         self.assertLess(page.index('id="map"'), page.index('id="coverage"'))
         self.assertLess(page.index('id="coverage"'), page.index('id="runs"'))
+
+
+class TraceFilesTest(unittest.TestCase):
+    """docs/traces/<id>.js, the page data's has_trace / step_stages, and what --check says about them."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_site(self._tmp.name)
+        self.trace = self.root / "patterns" / "one" / "trace.json"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def map_step_1_to_stage_2(self):
+        edit_json(self.root / "patterns" / "one" / "pattern.json",
+                  lambda p: p["diagram"]["2"].update(steps=[1]))
+
+    def page_data(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        raw = page.split('<script type="application/json" id="data">')[1].split("</script>")[0]
+        return json.loads(raw)
+
+    def test_a_traced_unit_gets_a_script_with_only_the_player_fields(self):
+        build.write(self.root)
+        self.assertEqual(
+            (self.root / "docs" / "traces" / "one.js").read_text(),
+            'window.AE_TRACES=window.AE_TRACES||{};window.AE_TRACES["one"]='
+            '{"source":"scripted","model":"scripted","outcome":"example of one",'
+            '"steps":[{"n":1,"actor":"code","name":"main","output":"\'example of one\'"}]};\n',
+        )
+
+    def test_trace_text_is_escaped_so_it_cannot_close_the_script(self):
+        edit_json(self.trace, lambda t: t["steps"][0].update(output="</script><b>&"))
+        build.write(self.root)
+        text = (self.root / "docs" / "traces" / "one.js").read_text()
+        self.assertIn('"output":"\\u003c/script\\u003e\\u003cb\\u003e\\u0026"', text)
+        self.assertNotIn("</script>", text)
+
+    def test_page_data_marks_traced_units_and_maps_steps_to_stages(self):
+        self.map_step_1_to_stage_2()
+        build.write(self.root)
+        one = next(u for u in self.page_data()["units"] if u["id"] == "one")
+        self.assertIs(one["has_trace"], True)
+        self.assertEqual(one["trace_steps"], 1)
+        self.assertEqual(one["step_stages"], {"0": 2})
+
+    def test_the_map_is_by_step_number_so_a_repeated_name_can_split_across_stages(self):
+        def three_steps(t):
+            t["steps"] = [{"n": 1, "actor": "model", "name": "run"}, {"n": 2, "actor": "code", "name": "gate"},
+                          {"n": 3, "actor": "model", "name": "run"}]
+        edit_json(self.trace, three_steps)
+        edit_json(self.root / "patterns" / "one" / "pattern.json",
+                  lambda p: (p["diagram"]["1"].update(steps=[1]), p["diagram"]["2"].update(steps=[3])))
+        build.write(self.root)
+        one = next(u for u in self.page_data()["units"] if u["id"] == "one")
+        self.assertEqual(one["step_stages"], {"0": 1, "2": 2})
+
+    def test_unmapped_steps_are_left_out_of_the_map(self):
+        build.write(self.root)
+        one = next(u for u in self.page_data()["units"] if u["id"] == "one")
+        self.assertEqual(one["step_stages"], {})
+
+    def test_a_unit_without_a_trace_has_no_trace_fields_and_no_script(self):
+        self.trace.unlink()
+        build.write(self.root)
+        one = next(u for u in self.page_data()["units"] if u["id"] == "one")
+        self.assertNotIn("has_trace", one)
+        self.assertFalse((self.root / "docs" / "traces" / "one.js").exists())
+
+    def test_check_names_a_stale_or_missing_trace_file(self):
+        build.write(self.root)
+        self.assertEqual(build.stale(self.root), [])
+        (self.root / "docs" / "traces" / "one.js").write_text("old")
+        self.assertEqual(build.stale(self.root), ["traces/one.js"])
+        (self.root / "docs" / "traces" / "one.js").unlink()
+        self.assertEqual(build.stale(self.root), ["traces/one.js"])
+
+    def test_check_names_an_extra_trace_file_and_a_rebuild_removes_it(self):
+        build.write(self.root)
+        (self.root / "docs" / "traces" / "gone.js").write_text("x")
+        self.assertEqual(build.stale(self.root), ["traces/gone.js"])
+        build.write(self.root)
+        self.assertEqual(build.stale(self.root), [])
+        self.assertFalse((self.root / "docs" / "traces" / "gone.js").exists())
+
+    def test_the_player_scripts_ship_and_load_before_app(self):
+        build.write(self.root)
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertIn("window.Player", (self.root / "docs" / "player.js").read_text())
+        self.assertLess(page.index('src="player.js"'), page.index('src="player_view.js"'))
+        self.assertLess(page.index('src="player_view.js"'), page.index('src="app.js"'))

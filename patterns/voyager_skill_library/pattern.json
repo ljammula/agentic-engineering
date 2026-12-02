@@ -44,13 +44,33 @@
  "example": {"file": "example.py", "run": "AE_MODEL=claude-cli python3.12 patterns/voyager_skill_library/example.py", "expect": "^stored=is_palindrome,word_count,sentence_words\\n3$"},
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    1,
+    2,
+    6,
+    7,
+    11,
+    12
+   ]
   },
   "2": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    3,
+    4,
+    8,
+    9,
+    13,
+    14
+   ]
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    5,
+    10
+   ]
   }
  }
 }

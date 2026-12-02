@@ -206,6 +206,28 @@ code { font-family: var(--mono); font-size: .9em; background: var(--bg); padding
 .verdict-line { margin-top: .75rem; }
 .note { border-left: 3px solid var(--loss); padding: .25rem .75rem; color: var(--ink); background: var(--loss-bg); }
 
+/* step player: one recorded step at a time; the actor badge uses the diagram's actor colours */
+.player { margin: 0 0 .9rem; padding: .8rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.pl-title { margin: 0 0 .3rem; font-size: 1rem; }
+.player p { margin: .3rem 0; }
+.pl-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.pl-controls .btn { padding: .4rem .9rem; }
+.btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.pl-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pl-card { margin-top: .6rem; padding: .7rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+.pl-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.pl-actor { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .5rem; border-radius: 3px; font: 700 .78rem var(--sans); background: var(--surface); border: 1.5px solid var(--line); color: var(--ink); }
+.pl-actor-person { border-color: var(--actor-person); }
+.pl-actor-model { border-color: var(--actor-model); }
+.pl-actor-code { border-color: var(--actor-code); }
+.pl-actor-tool { border-color: var(--actor-tool); }
+.pl-actor-gate { border-color: var(--actor-gate); }
+.pl-name { font: 600 .95rem var(--mono); }
+.pl-label { margin: .6rem 0 .15rem; font: 700 .78rem var(--sans); color: var(--muted); }
+.pl-text { margin: 0; padding: .5rem .65rem; max-height: 11rem; overflow: auto; font: .85rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+.pl-line { font-size: .9rem; }
+.pl-outcome { padding-top: .5rem; border-top: 1px solid var(--line); font-weight: 600; }
+
 /* questions */
 .question { margin: 0 0 1.5rem; }
 .q-text { font-weight: 600; margin-bottom: .5rem; }

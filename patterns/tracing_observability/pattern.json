@@ -49,7 +49,11 @@
    "actor": "code"
   },
   "2": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    1,
+    2
+   ]
   },
   "3": {
    "actor": "person"
