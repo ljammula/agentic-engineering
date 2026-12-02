@@ -1,0 +1,133 @@
+{
+ "id": "self_rag",
+ "title": "Self-RAG",
+ "aliases": [
+  "self-reflective retrieval",
+  "adaptive retrieval with critique"
+ ],
+ "canonical": "Self-RAG",
+ "summary": "The model decides whether a question needs retrieval, grades each retrieved passage for relevance, and checks that its answer is supported by them, instead of always retrieving and always trusting the result.",
+ "problem": "Plain retrieval fetches passages for every question, including ones that need none, and passes weak or off-topic passages to the model as if they were evidence, so the answer can state something the sources do not say.",
+ "flow": [
+  "question --> [1 decide] --> retrieve yes | no (code accepts only those words)",
+  "yes --> [2 retrieve + grade] --> top passages, each labelled relevant | irrelevant (unknown = irrelevant)",
+  "relevant passages --> [3 answer] --> answer citing passage ids, ids checked against the passages supplied",
+  "answer --> [4 verify] --> SUPPORTED | NOT; NOT retries once with a note, then 'not enough information'"
+ ],
+ "use_when": "Questions are a mix of ones that need your documents and ones that do not, and a confident answer the sources do not support costs more than a refusal.",
+ "not_for": "questions that always need the corpus (plain retrieval is cheaper), or checks that must be exact: the support check is itself a model judgement.",
+ "cost": "A decision call, one grading call per passage, an answer call and a verify call, plus a retry on failure, where plain retrieval makes one call. The paper trains reflection tokens into the model; prompting for the same judgements is slower, and the grader can be wrong.",
+ "confused_with": [
+  {
+   "id": "retrieval",
+   "difference": "retrieval always fetches and answers from the top passages; Self-RAG decides whether to fetch, filters the passages and checks the answer against them"
+  },
+  {
+   "id": "reflection",
+   "difference": "reflection critiques and rewrites a draft for quality; Self-RAG judges relevance and support against retrieved evidence, and refuses instead of rewriting"
+  },
+  {
+   "id": "llm_as_judge",
+   "difference": "a judge scores outputs after the fact; here the same judgements gate the answer inside the run"
+  }
+ ],
+ "requires": [
+  "retrieval",
+  "reflection"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/self_rag/example.py",
+  "expect": "retrieve=yes\\s+answer=[^\\n]*1874[^\\n]*\\bd2\\b[\\s\\S]*retrieve=no\\s+answer=[^\\n]*\\b56\\b"
+ },
+ "references": [
+  {
+   "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+   "url": "https://arxiv.org/abs/2310.11511",
+   "kind": "paper",
+   "year": 2023
+  },
+  {
+   "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "kind": "paper",
+   "year": 2020
+  }
+ ],
+ "checks": [
+  {
+   "question": "A grader replies 'probably relevant' for a passage. What does the code do?",
+   "options": [
+    {
+     "text": "Treats it as irrelevant and leaves the passage out",
+     "correct": true,
+     "why": "Only the exact label counts; an unknown label never lets a passage in."
+    },
+    {
+     "text": "Keeps the passage, because 'relevant' appears in it",
+     "correct": false,
+     "why": "Substring matching would also accept 'irrelevant'."
+    },
+    {
+     "text": "Asks the model to explain and then decides",
+     "correct": false,
+     "why": "That moves a decision from code back to the model."
+    }
+   ]
+  },
+  {
+   "question": "The verify step says NOT supported twice. What is returned?",
+   "options": [
+    {
+     "text": "'not enough information'",
+     "correct": true,
+     "why": "One retry is allowed; after that the pattern refuses instead of guessing."
+    },
+    {
+     "text": "The second answer, marked unverified",
+     "correct": false,
+     "why": "An unsupported answer is the failure the pattern exists to stop."
+    },
+    {
+     "text": "A third attempt with more passages",
+     "correct": false,
+     "why": "The retry count is a fixed bound in code."
+    }
+   ]
+  },
+  {
+   "question": "What does the example approximate, compared with the paper?",
+   "options": [
+    {
+     "text": "The paper trains reflection tokens; the example asks for the same judgements as separate prompts",
+     "correct": true,
+     "why": "Same judgements, but prompted and parsed rather than learned."
+    },
+    {
+     "text": "The paper uses a larger corpus",
+     "correct": false,
+     "why": "Corpus size is not the difference."
+    },
+    {
+     "text": "The paper has no relevance grading",
+     "correct": false,
+     "why": "Relevance is one of the critique judgements it trains."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a colleague why a retrieval bot should sometimes skip retrieval and sometimes refuse. 60 seconds.",
+  "rubric": [
+   "names the failure: retrieving for everything and trusting weak passages",
+   "names the judgements (retrieve or not, passage relevance, answer support) and that code parses each one",
+   "names the cost: extra calls, and the grader itself can be wrong"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}
