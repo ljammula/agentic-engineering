@@ -92,6 +92,45 @@ class BuildTest(unittest.TestCase):
         self.assertIn('<a href="#review">Review</a>', page)
         self.assertIn('id="review"', page)
 
+    def test_compare_script_is_classic_and_loads_before_app(self):
+        js = (self.root / "docs" / "compare.js").read_text()
+        self.assertNotIn("export ", js)
+        self.assertIn("window.Compare = {", js)
+        self.assertIn("comparisonBlock", js)
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertLess(page.index('src="compare.js"'), page.index('src="app.js"'))
+        self.assertIn("C.comparisonBlock(h, u.comparison)", (self.root / "docs" / "app.js").read_text())
+
+    def test_comparison_data_reaches_the_page(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertIn(
+            '"comparison":{"without":"Ask once and use the reply.","with":"Ask, check in code, then ask again.",'
+            '"results":[{"label":"fixture-model","adapter":"claude-cli","model":"claude-cli:fixture"',
+            page,
+        )
+        self.assertIn('"comparison":null', page)
+
+    def test_measured_band_has_one_row_per_result_after_coverage(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertIn('<a href="#measured">Measured</a>', page)
+        band = page.split('id="measured"')[1].split("</section>")[0]
+        self.assertIn(
+            '<tr><th scope="row"><a href="#u-one">Native one</a></th><td>claude-cli:fixture</td>'
+            "<td>1/2 -&gt; 2/2</td><td>2 -&gt; 5</td></tr>",
+            band,
+        )
+        self.assertEqual(band.count('<th scope="row">'), 1)
+        self.assertLess(page.index('id="coverage"'), page.index('id="measured"'))
+        self.assertLess(page.index('id="measured"'), page.index('id="runs"'))
+
+    def test_no_results_means_no_measured_band_or_nav_link(self):
+        import shutil
+        shutil.rmtree(self.root / "patterns/one/results")
+        page = build.build_files(self.root)["index.html"].decode()
+        self.assertNotIn('id="measured"', page)
+        self.assertNotIn("#measured", page)
+        self.assertIn('"results":[]', page)
+
     def test_build_copies_video_and_captions(self):
         self.assertEqual((self.root / "docs/video/aag-demo.mp4").read_bytes(), (self.root / "data/aag/video/aag-demo.mp4").read_bytes())
         self.assertIn("Caption one", (self.root / "docs/video/captions.vtt").read_text())

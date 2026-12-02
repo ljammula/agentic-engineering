@@ -1,0 +1,115 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import compare_check  # noqa: E402
+from helpers import edit_json, make_site  # noqa: E402
+
+RESULT = "patterns/one/results/fixture-model.json"
+
+
+class CompareCheckTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = make_site(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def problems(self):
+        return compare_check.check_comparisons(self.root)
+
+    def edit_result(self, mutate):
+        edit_json(self.root / RESULT, mutate)
+
+    def edit_compare(self, old, new):
+        path = self.root / "patterns/one/compare.py"
+        path.write_text(path.read_text().replace(old, new))
+
+    def test_the_fixture_is_valid(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_compare_must_import(self):
+        self.edit_compare("CASES = [", "CASES = (1 +")
+        self.assertEqual(len(self.problems()), 1)
+        self.assertIn("compare one: not importable (SyntaxError", self.problems()[0])
+
+    def test_compare_must_have_every_attribute(self):
+        self.edit_compare("def correct", "def right")
+        self.assertEqual(self.problems(), ["compare one: missing correct"])
+
+    def test_descriptions_must_be_text(self):
+        self.edit_compare('WITH = "Ask, check in code, then ask again."', "WITH = ''")
+        self.assertEqual(self.problems(), ["compare one: WITH must be a non-empty string"])
+
+    def test_case_ids_must_be_unique(self):
+        self.edit_compare('{"id": "c2"', '{"id": "c1"')
+        self.assertEqual(self.problems(), ["compare one: duplicate case id c1", "result one/fixture-model.json: per_case ids must equal the compare.py case ids, in order"])
+
+    def test_cases_must_not_be_empty(self):
+        self.edit_compare("CASES = [", "CASES = [] and [")
+        self.assertEqual(self.problems(), ["compare one: CASES must be a non-empty list"])
+
+    def test_result_without_compare_is_flagged(self):
+        (self.root / "patterns/one/compare.py").unlink()
+        self.assertEqual(self.problems(), ["result one/fixture-model.json: the pattern has no compare.py"])
+
+    def test_label_must_equal_the_file_stem(self):
+        self.edit_result(lambda r: r.update(label="other"))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json: label must be 'fixture-model'"])
+
+    def test_adapter_and_date_and_model(self):
+        self.edit_result(lambda r: r.update(adapter="local", date="Dec 1", model=""))
+        self.assertEqual(len(self.problems()), 3)
+
+    def test_per_case_ids_must_match_in_order(self):
+        self.edit_result(lambda r: r["per_case"].reverse())
+        self.assertEqual(self.problems(), ["result one/fixture-model.json: per_case ids must equal the compare.py case ids, in order"])
+
+    def test_cases_must_equal_the_row_count(self):
+        self.edit_result(lambda r: r.update(cases=3))
+        self.assertIn("cases must equal the number of per_case rows", self.problems()[0])
+
+    def test_counts_must_be_non_negative_integers(self):
+        self.edit_result(lambda r: r["arms"]["with"].update(calls=-1, input_tokens=1.5))
+        self.assertEqual(len(self.problems()), 2)
+
+    def test_correct_cannot_exceed_cases(self):
+        self.edit_result(lambda r: r["arms"]["without"].update(correct=3))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json arms.without: correct + errors exceeds cases"])
+
+    def test_arm_totals_must_equal_the_per_case_sums(self):
+        self.edit_result(lambda r: r["arms"]["without"].update(correct=2))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json arms.without.correct: 2 but per_case sums to 1"])
+        self.edit_result(lambda r: r["arms"]["without"].update(correct=1, calls=9))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json arms.without.calls: 9 but per_case sums to 2"])
+
+    def test_errors_are_counted_from_per_case(self):
+        def mutate(r):
+            r["per_case"][1]["without"].update(error="ModelError")
+            r["arms"]["without"]["errors"] = 1
+        self.edit_result(mutate)
+        self.assertEqual(self.problems(), [])
+        self.edit_result(lambda r: r["arms"]["without"].update(errors=0))
+        self.assertEqual(len(self.problems()), 1)
+
+    def test_a_correct_run_cannot_carry_an_error(self):
+        self.edit_result(lambda r: r["per_case"][0]["with"].update(error="X"))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json per_case[0].with: a correct run cannot have an error"])
+
+    def test_unreadable_and_non_object_files(self):
+        (self.root / RESULT).write_text("{nope")
+        self.assertEqual(self.problems(), ["result one/fixture-model.json: unreadable (JSONDecodeError)"])
+        (self.root / RESULT).write_text("[]")
+        self.assertEqual(self.problems(), ["result one/fixture-model.json: must be a JSON object"])
+
+    def test_the_real_repo_passes(self):
+        self.assertEqual(compare_check.check_comparisons(Path(__file__).resolve().parent.parent), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

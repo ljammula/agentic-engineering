@@ -58,6 +58,36 @@ is skipped). `LIVE_LOG=<path>` also writes each run's output to that file. `make
 
 `data/aag/` and `data/configs/` are generated; never edit them by hand. A missing `data/configs/` is treated as zero concepts.
 
+## Compare with and without
+
+For some patterns the same cases run twice on one model, once without the pattern and once with it. The page shows, per
+model and arm: correct, errors, model calls, input and output tokens, and seconds (a "With and without" table in the
+pattern, a row in the Measured band).
+
+```text
+make compare P=<pattern id> LABEL=<label> [JOBS=4] [CASES=<n>] PYTHON=python3.12
+AE_MODEL=claude-cli:haiku make compare P=reflection LABEL=claude-haiku
+```
+
+`AE_MODEL` picks the model (`claude-cli`, `codex-cli` or `openai:<model>`). The run writes `patterns/<id>/results/<label>.json`
+(`LABEL` is required, `[a-z0-9-]+`). It records the adapter name only, never a base URL or any other setting, and a failed run
+as its exception class. `seconds` is the summed wall time of the arm's runs; a failed model call still counts as a call.
+`CASES=<n>` runs a slice for a smoke test; `make verify` rejects a result that does not cover every case.
+
+`patterns/<id>/compare.py` (stdlib; imports the example as `from .example import ...`) holds:
+
+| Name | Contract |
+|------|----------|
+| `WITHOUT`, `WITH` | one-line plain-text descriptions of each arm, shown on the page (string literals) |
+| `CASES` | list of `{"id": str, ..., "answer": <expected>}`; ids unique |
+| `without(complete, case)` | the final answer text without the pattern; may raise (recorded as an error, counted wrong) |
+| `with_pattern(complete, case)` | the final answer text with the pattern; same rules |
+| `correct(answer, case)` | decided in code only, the same function for both arms |
+
+Patterns with a comparison: `self_consistency` (20 word problems), `agent_loop` (20 fact + exact-arithmetic questions),
+`reflection` (20 briefs with word-limit, required-word and banned-word or banned-letter checks), `retrieval` (15 questions over
+a 40-document corpus).
+
 ## Add a note
 
 A note is one lesson: `notes/<id>.md`, with `<id>` matching `[a-z0-9][a-z0-9-]*`, then `make build`.
@@ -86,25 +116,28 @@ shows a Notes band, newest date first, only when notes exist.
 | `catalogue.json` | every pattern the hub covers or plans: `id`, `title`, `status` (`written` = a `patterns/<id>` folder, `planned` = none), one `reference`; rendered as the Coverage band |
 | `data/aag/` | evidence only: `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export; each unit attaches to the pattern of the same id |
 | `data/configs/` | `bundle.json` (reviewed concepts), `manifest.json` (commit, sha256, concept count) from agent-configs |
-| `patterns/<id>/` | one folder per pattern: `pattern.json` (concept, references, checks, reviewed; `example` optional: `file`, `run`, `expect`), and for patterns with an example `example.py` (stdlib only, takes `complete(system, prompt)`) and `test_example.py` |
+| `patterns/<id>/` | one folder per pattern: `pattern.json` (concept, references, checks, reviewed; `example` optional: `file`, `run`, `expect`), and for patterns with an example `example.py` (stdlib only, takes `complete(system, prompt)`) and `test_example.py`; for compared patterns also `compare.py`, `test_compare.py` and `results/<label>.json` |
 | `templates/pattern/` | the skeleton `make new` copies (`pattern.json`, `example.py`, `test_example.py`, `__init__.py`); not a pattern, never built or verified |
 | `new_pattern.py` | `make new`: creates `patterns/<id>/`, flips `<id>` to `written` in `catalogue.json` (or adds it with an empty reference); refuses an existing or non-`[a-z][a-z0-9_]*` id |
+| `compare_run.py` | `make compare`: runs a pattern's cases on both arms, counts calls, tokens and seconds, writes `results/<label>.json`; the model and the clock sit behind interfaces |
+| `compare_load.py`, `compare_check.py` | load `patterns/<id>/compare.py` from any repo root; the "comparisons valid" check |
 | `live.py` | `make live`: runs each `example.py` and matches stdout to `example.expect`; the subprocess call sits behind a runner interface |
 | `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `CodexCli`, `OpenAiCompatible`, `model_from_env` |
 | `notes.py` | `load_notes` reads `notes/*.md` (and `<id>.checks.json`) into note dicts, newest first; a bad file raises `ValueError` naming it |
 | `notes/` | one lesson per `<id>.md` plus optional `<id>.checks.json`; rendered as the Notes band |
-| `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/`; `load_catalogue` reads `catalogue.json` |
+| `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/`; `load_catalogue` reads `catalogue.json`; `load_comparison` reads a pattern's arm descriptions (without running `compare.py`) and its results |
 | `src/page.html` | page template; build fills the hero, ledger, cards, unit containers, Recorded runs band, Building with agents band (only with concepts) and data |
 | `src/app.js` | DOM rendering and events (each unit shows its `summary` under the title and `use_when` before Not for), including the without/with run traces per pattern and the inline questions under each concept |
+| `src/compare.js` | the unit's "With and without" tables (text nodes only; takes the element factory); ES module, tested under node |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
 | `src/review.js` | pure spaced-repetition logic (Leitner boxes, due queue, stats, progress file parse); ES module, tested under node |
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
-| `build.py` | writes `docs/`; `--check` exits 1 naming stale files |
+| `build.py` | writes `docs/` (the Measured band after Coverage, with one row per pattern and result label); `--check` exits 1 naming stale files |
 | `verify.py` | data and site checks |
 | `tests/`, `src/*.test.js` | unittest for build, catalogue, verify, `new_pattern.py` and `live.py` (pattern tests run with `python3 -m unittest discover -s patterns -t .`); `node --test src/*.test.js` for quiz logic |
 | `docs/` | generated site (committed), including `video/aag-demo.mp4` and `video/captions.vtt` |
 
-Build turns `src/quiz.js` and `src/review.js` into classic scripts exposing `window.Quiz` and `window.Review`, because browsers
+Build turns `src/quiz.js`, `src/review.js` and `src/compare.js` into classic scripts exposing `window.Quiz`, `window.Review` and `window.Compare`, because browsers
 block ES modules on `file://`. Each pattern with traces shows them side by side (without, with), labelled by source (`trace_sources`: scripted, recorded, live, illustrative); illustrative traces are hand-written and drawn dashed. The Recorded runs band plays the captioned demo video.
 
 With concepts, the page gains the band (after Choosing), a "Building" nav link, a path filter option, an `agent-configs @ <commit>`
@@ -127,7 +160,9 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                    7 notes valid: every notes/*.md parses (title, ISO date, https refs), `related` ids are patterns,
                      checks pass the quiz schema, no `<id>.checks.json` without its `.md`
                    8 in-page anchors, u-<id>, c-<id> and n-<id> containers   9 no external resource loads
-                   10 leak check against $DENY over every file in the repo but .git/ and caches (mp4 not read)
+                   10 comparisons valid: each compare.py imports and has the six names, case ids unique; each results/<label>.json
+                      has the schema, label = file stem, per_case ids = CASES ids in order, arm totals = per_case sums
+                   11 leak check against $DENY over every file in the repo but .git/ and caches (mp4 not read)
                    patterns complete: every patterns/*/pattern.json has all fields, id equal to its folder,
                    >=1 reference (title, https url, kind paper|vendor|post|book, int year), `reviewed`, valid
                    checks; `example`, when present, has a run command, an `expect` that compiles as a regex, and a file inside the folder

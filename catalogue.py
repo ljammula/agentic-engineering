@@ -1,4 +1,5 @@
 """Normalise the page's sources into Entries: hub patterns (with AAG evidence) and practices."""
+import ast
 import json
 from pathlib import Path
 
@@ -7,6 +8,7 @@ CONCEPT_FIELDS = (
     "id", "title", "aliases", "problem", "flow", "not_for", "cost",
     "confused_with", "requires", "path", "checks", "pitch",
 )
+RESULT_FIELDS = ("label", "adapter", "model", "date", "cases", "arms")
 EVIDENCE_FIELDS = ("state", "result", "traces", "code_label", "scenario", "out_of_scope", "loss")
 
 
@@ -43,6 +45,7 @@ def pattern_entry(pattern_dir, evidence_unit=None):
         canonical=pattern["canonical"], summary=pattern["summary"], use_when=pattern["use_when"],
         requires_tools=pattern["requires_tools"], references=pattern["references"],
         example=_example(pattern_dir, pattern),
+        comparison=load_comparison(pattern_dir),
         evidence=_evidence(evidence_unit) if evidence_unit else None,
     )
     return entry
@@ -56,6 +59,29 @@ def _example(pattern_dir, pattern):
         "file": spec["file"], "run": spec["run"],
         "code": (pattern_dir / spec["file"]).read_text(encoding="utf-8"),
         "href": f'{REPO_BLOB}patterns/{pattern["id"]}/{spec["file"]}',
+    }
+
+
+def _arm_descriptions(source):
+    """WITHOUT and WITH, read as literals from compare.py's source without running it."""
+    found = {}
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", "") in ("WITHOUT", "WITH"):
+            found[node.targets[0].id] = ast.literal_eval(node.value)
+    return found
+
+
+def load_comparison(pattern_dir):
+    """{without, with, results} from patterns/<id>/compare.py and results/*.json (by label); None without compare.py."""
+    pattern_dir = Path(pattern_dir)
+    path = pattern_dir / "compare.py"
+    if not path.is_file():
+        return None
+    arms = _arm_descriptions(path.read_text(encoding="utf-8"))
+    results = [_read_json(f) for f in sorted((pattern_dir / "results").glob("*.json"))]
+    return {
+        "without": arms.get("WITHOUT", ""), "with": arms.get("WITH", ""),
+        "results": [{key: r[key] for key in RESULT_FIELDS} for r in results],
     }
 
 

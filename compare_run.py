@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Run one pattern's with/without comparison on the model AE_MODEL names and write patterns/<id>/results/<label>.json.
+
+    make compare P=<pattern id> LABEL=<label> [JOBS=4] [CASES=<n, a quick slice>]
+
+Each case runs twice on the same model: `without` and `with_pattern` from patterns/<id>/compare.py. Every model call
+is counted (calls, input and output tokens) and timed; `seconds` is the summed wall time of the arm's runs. A run
+that raises counts as wrong and is recorded by exception class only, so no message, URL or setting reaches the file."""
+import json
+import os
+import re
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "harness"))
+from compare_load import load_compare  # noqa: E402
+from model import Request, model_from_env  # noqa: E402
+
+ADAPTERS = ("claude-cli", "codex-cli", "openai")
+LABEL = re.compile(r"[a-z0-9-]+")
+ARMS = ("without", "with")
+TOTALS = ("calls", "input_tokens", "output_tokens", "seconds")
+
+
+@dataclass(frozen=True)
+class Job:
+    """What one run records and how it runs."""
+
+    pattern: str
+    label: str
+    adapter: str
+    jobs: int = 4
+    limit: int = 0  # 0 = every case
+
+
+class SystemClock:
+    """The real clock: a monotonic reading for durations and today's date for the file."""
+
+    def monotonic(self):
+        return time.monotonic()
+
+    def today(self):
+        return date.today().isoformat()
+
+
+class Meter:
+    """Wraps a model as `complete(system, prompt)` and counts what passes through it (thread-safe)."""
+
+    def __init__(self, model):
+        self._model = model
+        self._lock = threading.Lock()
+        self.calls = self.input_tokens = self.output_tokens = 0
+        self.model_name = None
+
+    def complete(self, system, prompt):
+        with self._lock:
+            self.calls += 1  # an attempt counts, even when the model then fails
+        reply = self._model.complete(Request(system=system, prompt=prompt))
+        with self._lock:
+            self.input_tokens += reply.input_tokens
+            self.output_tokens += reply.output_tokens
+            self.model_name = self.model_name or reply.model
+        return reply.text
+
+
+def run_arm(arm, model, clock, case, judge):
+    """One arm on one case: its outcome and what it cost."""
+    meter = Meter(model)
+    started = clock.monotonic()
+    error, right = None, False
+    try:
+        right = bool(judge(arm(meter.complete, case), case))
+    except Exception as exc:  # a failed run is a result, not a crash; only the class name is kept
+        error = type(exc).__name__
+    return {"correct": right, "error": error, "calls": meter.calls, "input_tokens": meter.input_tokens,
+            "output_tokens": meter.output_tokens, "seconds": clock.monotonic() - started,
+            "model": meter.model_name}
+
+
+def run_case(module, model, clock, case):
+    return {"without": run_arm(module.without, model, clock, case, module.correct),
+            "with": run_arm(module.with_pattern, model, clock, case, module.correct)}
+
+
+def arm_totals(runs):
+    """The arm's row: the sums over its per-case runs."""
+    totals = {key: sum(r[key] for r in runs) for key in TOTALS}
+    totals["seconds"] = round(totals["seconds"], 1)
+    return {"correct": sum(r["correct"] for r in runs), "errors": sum(r["error"] is not None for r in runs), **totals}
+
+
+def first_model(runs):
+    return next((r["model"] for pair in runs for r in pair.values() if r["model"]), None)
+
+
+def run_comparison(module, model, clock, job):
+    """Run every case on both arms (cases concurrently) and return the result document."""
+    cases = module.CASES[: job.limit] if job.limit else list(module.CASES)
+    with ThreadPoolExecutor(max_workers=max(1, job.jobs)) as pool:
+        runs = list(pool.map(lambda case: run_case(module, model, clock, case), cases))
+    per_case = [
+        {"id": case["id"], **{arm: {k: pair[arm][k] for k in ("correct", "error", "calls")} for arm in ARMS}}
+        for case, pair in zip(cases, runs)
+    ]
+    return {
+        "pattern": job.pattern, "label": job.label, "adapter": job.adapter,
+        "model": first_model(runs), "date": clock.today(), "cases": len(cases),
+        "arms": {arm: arm_totals([pair[arm] for pair in runs]) for arm in ARMS},
+        "per_case": per_case,
+    }
+
+
+def result_path(root, pattern_id, label):
+    return Path(root) / "patterns" / pattern_id / "results" / f"{label}.json"
+
+
+def write_result(root, pattern_id, result):
+    path = result_path(root, pattern_id, result["label"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
+def summary(result):
+    lines = []
+    for arm in ARMS:
+        a = result["arms"][arm]
+        lines.append(
+            f"{arm:>7}: correct {a['correct']}/{result['cases']}  errors {a['errors']}  calls {a['calls']}  "
+            f"tokens {a['input_tokens']} in / {a['output_tokens']} out  {a['seconds']} s"
+        )
+    return "\n".join(lines)
+
+
+def adapter_of(setting):
+    """The AE_MODEL adapter name only (never its model or any other value)."""
+    adapter = setting.partition(":")[0]
+    if adapter not in ADAPTERS:
+        raise ValueError(f"AE_MODEL must use one of {', '.join(ADAPTERS)} to record a comparison")
+    return adapter
+
+
+def main(argv, environ=os.environ):
+    if len(argv) != 2 or not LABEL.fullmatch(argv[1]):
+        print("usage: compare_run.py <pattern id> <label matching [a-z0-9-]+>", file=sys.stderr)
+        return 2
+    pattern_id, label = argv
+    adapter = adapter_of(environ.get("AE_MODEL", ""))
+    module = load_compare(ROOT, pattern_id)
+    job = Job(pattern_id, label, adapter, int(environ.get("JOBS") or 4), int(environ.get("CASES") or 0))
+    result = run_comparison(module, model_from_env(environ), SystemClock(), job)
+    path = write_result(ROOT, pattern_id, result)
+    print(summary(result))
+    print(f"wrote {path.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

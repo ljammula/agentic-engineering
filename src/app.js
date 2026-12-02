@@ -1,8 +1,9 @@
-// DOM rendering and events. Pure logic lives in quiz.js (window.Quiz) and review.js (window.Review).
+// DOM rendering and events. Pure logic lives in quiz.js (window.Quiz), review.js (window.Review) and compare.js (window.Compare).
 (function () {
   "use strict";
   var Q = window.Quiz;
   var R = window.Review;
+  var C = window.Compare;
   var data = JSON.parse(document.getElementById("data").textContent);
   var unitsById = {};
   data.units.forEach(function (u) { unitsById[u.id] = u; });
@@ -256,6 +257,7 @@
       root.appendChild(section("Where it lives in the source repo", h("p", {}, h("a", { href: codeHref, rel: "noopener" }, h("code", { text: ev.code_label })))));
     }
     if (u.example) root.appendChild(section("Copy the example", exampleBlock(u.example)));
+    if (u.comparison && u.comparison.results.length) root.appendChild(section("With and without", C.comparisonBlock(h, u.comparison)));
     if (u.references && u.references.length) root.appendChild(section("References", referencesList(u.references)));
 
     if (u.checks.length) {

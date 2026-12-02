@@ -1,11 +1,12 @@
 PYTHON ?= python3
 AAG ?= ../agent-approval-gate
 CONFIGS ?= ../agent-configs
+JOBS ?= 4
 VIDEO ?= $(AAG)-notes/release/aag-v2.mp4
 DENY ?= $(HOME)/.config/agentic-engineering/leak-words.txt
 export DENY
 
-.PHONY: verify build sync new live
+.PHONY: verify build sync new live compare
 
 verify:
 	$(PYTHON) build.py --check && $(PYTHON) verify.py && $(PYTHON) -m unittest discover -s tests && $(PYTHON) -m unittest discover -s patterns -t . && node --test src/*.test.js
@@ -24,3 +25,6 @@ new:
 
 live:
 	$(PYTHON) live.py $(P)
+
+compare:
+	JOBS=$(JOBS) CASES=$(CASES) $(PYTHON) compare_run.py $(P) $(LABEL)

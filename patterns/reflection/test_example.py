@@ -47,6 +47,33 @@ class ReflectionTest(unittest.TestCase):
     def test_extract_json_from_prose(self):
         self.assertEqual(example.extract_json('Sure: {"pass": true} done'), {"pass": True})
 
+    def test_hard_checks_take_the_limit_required_words_and_banned_items(self):
+        checks = example.hard_checks
+        self.assertEqual(checks("Solar glow", 3, ("solar",), ("car",)), [])
+        self.assertEqual(checks("Solar car glow", 3, ("solar",), ("car",)), ["must not contain 'car'"])
+        self.assertEqual(checks("Scarlet solar glow", 3, ("solar",), ("car",)), [])  # a word, not a substring
+        self.assertEqual(checks("Solar glow", 3, ("solar",), ("g",)), ["must not contain 'g'"])  # a letter, anywhere
+        self.assertEqual(checks("Solar glow", 3, ("solar", "wind"), ()), ["must contain the word 'wind'"])
+        self.assertEqual(checks("one two three four", 3, (), ()), ["must be at most 3 words"])
+
+    def test_run_builds_the_generator_prompt_and_the_checks_from_its_arguments(self):
+        fake = FakeComplete(["Wind and sun", GOOD])
+        self.assertEqual(example.run(fake, "b", 5, ("wind", "sun"), ("z",)), (True, 1, "Wind and sun"))
+        system = fake.calls[0][0]
+        self.assertIn("3 words or fewer (a hard limit of 5)", system)
+        self.assertIn("the words 'wind' and 'sun'", system)
+        self.assertIn("must not contain: 'z'", system)
+        fake = FakeComplete(["Wind and zen", GOOD, "Wind and sun", GOOD])
+        self.assertEqual(example.run(fake, "b", 5, ("wind",), ("z",))[:2], (True, 2))
+        self.assertIn("must not contain 'z'", fake.calls[2][1])
+
+    def test_defaults_keep_the_original_prompt(self):
+        self.assertEqual(
+            example.GENERATE_SYSTEM,
+            "Write a product tagline of 6 words or fewer (a hard limit of 8) that contains the word 'solar'. "
+            "Reply with the tagline only. If feedback is given, fix what it names.",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

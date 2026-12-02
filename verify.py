@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from catalogue import load_paths
+from compare_check import check_comparisons
 from notes import checks_path, note_files, parse_note
 
 ROOT = Path(__file__).resolve().parent
@@ -456,6 +457,7 @@ def run(root=ROOT, deny=None, require_deny=None):
         ("in-page anchors and u-, c-, n-<id> containers", lambda: check_anchors(docs, raw_patterns(root), configs, note_ids(root))),
         ("no external resource loads", lambda: check_no_external_loads(docs)),
         ("patterns complete", lambda: check_patterns(root)),
+        ("comparisons valid", lambda: check_comparisons(root)),
     ]
     if configs:
         checks[1:1] = [

@@ -9,15 +9,24 @@ After MAX_ROUNDS the last draft is returned marked as not passing.
 """
 import json
 import os
+import re
 import sys
 
 MAX_ROUNDS = 3
 MAX_WORDS = 8
 REQUIRED_WORD = "solar"
-GENERATE_SYSTEM = (
-    f"Write a product tagline of {MAX_WORDS - 2} words or fewer (a hard limit of {MAX_WORDS}) that contains the word '{REQUIRED_WORD}'. "
-    "Reply with the tagline only. If feedback is given, fix what it names."
-)
+
+
+def generate_system(max_words, required, banned):
+    """The generator's instructions for one set of hard checks."""
+    words = " and ".join(f"'{w}'" for w in required)
+    rule = f"Write a product tagline of {max_words - 2} words or fewer (a hard limit of {max_words}) that contains the word{'s' if len(required) > 1 else ''} {words}."
+    if banned:
+        rule += f" It must not contain: {', '.join(repr(b) for b in banned)}."
+    return rule + " Reply with the tagline only. If feedback is given, fix what it names."
+
+
+GENERATE_SYSTEM = generate_system(MAX_WORDS, (REQUIRED_WORD,), ())
 EVALUATE_SYSTEM = (
     "You review product taglines. Pass one that is clear, on topic and makes no false promise; fail it only "
     "for a concrete flaw, and do not ask for perfection. Reply with JSON only, shaped exactly as "
@@ -37,32 +46,38 @@ def extract_json(text):
     return None
 
 
-def hard_checks(draft):
-    """Return the problems code finds itself; empty means the draft passes."""
+def hard_checks(draft, max_words=MAX_WORDS, required=(REQUIRED_WORD,), banned=()):
+    """Return the problems code finds itself; empty means the draft passes.
+    A banned item of one character is a letter (found anywhere); a longer one is a whole word."""
     problems = []
-    if len(draft.split()) > MAX_WORDS:
-        problems.append(f"must be at most {MAX_WORDS} words")
-    if REQUIRED_WORD not in draft.lower():
-        problems.append(f"must contain the word '{REQUIRED_WORD}'")
+    text = draft.lower()
+    if len(draft.split()) > max_words:
+        problems.append(f"must be at most {max_words} words")
+    problems += [f"must contain the word '{w}'" for w in required if w not in text]
+    for item in banned:
+        found = item in text if len(item) == 1 else re.search(rf"\b{re.escape(item)}\b", text)
+        if found:
+            problems.append(f"must not contain '{item}'")
     return problems
 
 
-def evaluate(complete, draft):
+def evaluate(complete, draft, checks=()):
     """Return (passed, feedback). An unreadable evaluator reply counts as not passing."""
     verdict = extract_json(complete(EVALUATE_SYSTEM, draft))
     model_pass = bool(verdict) and verdict.get("pass") is True
     feedback = "evaluator reply was not valid JSON" if not verdict else str(verdict.get("feedback", ""))
     feedback = "" if model_pass else feedback
-    problems = hard_checks(draft)
+    problems = hard_checks(draft, *checks)
     return model_pass and not problems, "; ".join([feedback] + problems if feedback else problems)
 
 
-def run(complete, brief):
-    """Return (passed, rounds, draft)."""
+def run(complete, brief, max_words=MAX_WORDS, required=(REQUIRED_WORD,), banned=()):
+    """Return (passed, rounds, draft). The word limit, required words and banned items are the hard checks."""
+    system = generate_system(max_words, required, banned)
     prompt = brief
     for rounds in range(1, MAX_ROUNDS + 1):
-        draft = complete(GENERATE_SYSTEM, prompt).strip().strip('"')
-        passed, feedback = evaluate(complete, draft)
+        draft = complete(system, prompt).strip().strip('"')
+        passed, feedback = evaluate(complete, draft, (max_words, required, banned))
         if passed:
             return True, rounds, draft
         prompt = f"{brief}\nPrevious draft: {draft}\nFeedback: {feedback}"

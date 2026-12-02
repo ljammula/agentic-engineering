@@ -56,6 +56,19 @@ class AgentLoopTest(unittest.TestCase):
     def test_lookup_unknown_fact(self):
         self.assertEqual(example.lookup("moon"), "no such fact")
 
+    def test_a_case_brings_its_own_facts(self):
+        facts = {"apples in the crate": "12"}
+        fake = FakeComplete(["Action: lookup[Apples in the crate]", "Action: lookup[height of mount alder in meters]", "Final Answer: 12"])
+        self.assertEqual(example.run(fake, "q", facts=facts), "12")
+        self.assertIn("Known facts: apples in the crate.", fake.calls[0][0])
+        self.assertNotIn("mount alder", fake.calls[0][0])
+        self.assertIn("Observation: 12", fake.calls[1][1])
+        self.assertIn("Observation: no such fact", fake.calls[2][1])
+
+    def test_default_facts_and_prompt_are_unchanged(self):
+        self.assertIn("Known facts: height of mount alder in meters, depth of lake quill in meters", example.SYSTEM)
+        self.assertEqual(example.lookup("Depth of Lake Quill in meters"), "460")
+
 
 if __name__ == "__main__":
     unittest.main()

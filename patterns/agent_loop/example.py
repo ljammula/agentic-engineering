@@ -18,14 +18,21 @@ FACTS = {
     "depth of lake quill in meters": "460",
     "length of the harbour road in meters": "3200",
 }
-SYSTEM = (
-    "Answer the question using tools. Each turn write either\n"
-    "Thought: <reasoning>\nAction: <tool>[<input>]\n"
-    "or\nFinal Answer: <answer>\n"
-    "Tools: calculator[arithmetic using numbers and + - * / ( )], lookup[name of a fact].\n"
-    f"Known facts: {', '.join(FACTS)}.\n"
-    "Write one Action per turn and then stop; you will be given the Observation."
-)
+
+
+def system_prompt(facts):
+    """The system prompt for a fact table: the model sees the fact names, never the values."""
+    return (
+        "Answer the question using tools. Each turn write either\n"
+        "Thought: <reasoning>\nAction: <tool>[<input>]\n"
+        "or\nFinal Answer: <answer>\n"
+        "Tools: calculator[arithmetic using numbers and + - * / ( )], lookup[name of a fact].\n"
+        f"Known facts: {', '.join(facts)}.\n"
+        "Write one Action per turn and then stop; you will be given the Observation."
+    )
+
+
+SYSTEM = system_prompt(FACTS)
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
 
@@ -50,12 +57,12 @@ def calculator(text):
     return str(int(result)) if float(result).is_integer() else str(round(result, 6))
 
 
-def lookup(text):
-    """Return a stored fact by name."""
-    return FACTS.get(text.strip().lower(), "no such fact")
+def lookup(text, facts=None):
+    """Return a stored fact by name (from `facts`, default the module FACTS)."""
+    return (FACTS if facts is None else facts).get(text.strip().lower(), "no such fact")
 
 
-TOOLS = {"calculator": calculator, "lookup": lookup}
+TOOLS = {"calculator": lambda text, facts: calculator(text), "lookup": lookup}
 
 
 def parse_turn(reply):
@@ -67,27 +74,28 @@ def parse_turn(reply):
     return ("action", (action.group(1), action.group(2))) if action else ("bad", None)
 
 
-def observe(tool, argument):
+def observe(tool, argument, facts=None):
     """Run one tool from the registry; failures become an Observation, not a crash."""
     if tool not in TOOLS:
         return f"unknown tool {tool!r}; use one of {', '.join(TOOLS)}"
     try:
-        return TOOLS[tool](argument)
+        return TOOLS[tool](argument, facts)
     except (ValueError, SyntaxError, ZeroDivisionError) as err:
         return f"error: {err}"
 
 
-def run(complete, question):
-    """Loop until a Final Answer; raise StepCapError after MAX_STEPS turns."""
+def run(complete, question, facts=None):
+    """Loop until a Final Answer; raise StepCapError after MAX_STEPS turns. `facts` defaults to FACTS."""
+    system = SYSTEM if facts is None else system_prompt(facts)
     transcript = f"Question: {question}\n"
     for _ in range(MAX_STEPS):
-        reply = complete(SYSTEM, transcript).strip()
+        reply = complete(system, transcript).strip()
         kind, value = parse_turn(reply)
         if kind == "final":
             return value
         # Keep only the model's turn up to its Action: it must not write its own Observation.
         turn = reply.split("Observation:")[0].rstrip()
-        result = observe(*value) if kind == "action" else "could not parse; write Action: tool[input] or Final Answer: text"
+        result = observe(*value, facts) if kind == "action" else "could not parse; write Action: tool[input] or Final Answer: text"
         transcript += f"{turn}\nObservation: {result}\n"
     raise StepCapError(f"no Final Answer in {MAX_STEPS} steps")
 

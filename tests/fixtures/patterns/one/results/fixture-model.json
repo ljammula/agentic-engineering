@@ -1,0 +1,16 @@
+{
+ "pattern": "one",
+ "label": "fixture-model",
+ "adapter": "claude-cli",
+ "model": "claude-cli:fixture",
+ "date": "2026-12-01",
+ "cases": 2,
+ "arms": {
+  "without": {"correct": 1, "errors": 0, "calls": 2, "input_tokens": 100, "output_tokens": 20, "seconds": 3.5},
+  "with": {"correct": 2, "errors": 0, "calls": 5, "input_tokens": 250, "output_tokens": 50, "seconds": 9.5}
+ },
+ "per_case": [
+  {"id": "c1", "without": {"correct": true, "error": null, "calls": 1}, "with": {"correct": true, "error": null, "calls": 2}},
+  {"id": "c2", "without": {"correct": false, "error": null, "calls": 1}, "with": {"correct": true, "error": null, "calls": 3}}
+ ]
+}
