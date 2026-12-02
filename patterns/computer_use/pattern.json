@@ -54,20 +54,31 @@
   "1": {
    "actor": "tool",
    "steps": [
-    "screen"
+    4,
+    8,
+    12
    ]
   },
   "2": {
    "actor": "model",
    "steps": [
-    "run",
-    "parse_action"
+    1,
+    2,
+    5,
+    6,
+    9,
+    10,
+    13,
+    14
    ]
   },
   "3": {
    "actor": "tool",
    "steps": [
-    "apply_action"
+    3,
+    7,
+    11,
+    15
    ]
   }
  }

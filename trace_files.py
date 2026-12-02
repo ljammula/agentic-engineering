@@ -1,5 +1,5 @@
 """The step player's data: one `docs/traces/<id>.js` per pattern with a recorded run, and the map from each
-trace step to the diagram stage it belongs to (declared as `steps` per stage in `pattern.json` `diagram`)."""
+trace step to the diagram stage it belongs to (declared as `steps` per stage in `pattern.json` `diagram`: the trace step numbers `n`)."""
 import json
 from pathlib import Path
 
@@ -21,12 +21,12 @@ def player_trace(trace):
 
 
 def step_stages(diagram, trace):
-    """{"<step index, 0-based>": <stage number>} for every trace step whose name some stage lists."""
+    """{"<step index, 0-based>": <stage number>} for every trace step some stage lists."""
     stage_of = {}
     for key, entry in (diagram or {}).items():
-        for name in entry.get("steps", []):
-            stage_of[name] = int(key)
-    return {str(i): stage_of[s["name"]] for i, s in enumerate(trace["steps"]) if s["name"] in stage_of}
+        for n in entry.get("steps", []):
+            stage_of[n] = int(key)
+    return {str(i): stage_of[s["n"]] for i, s in enumerate(trace["steps"]) if s["n"] in stage_of}
 
 
 def escape_script(text):

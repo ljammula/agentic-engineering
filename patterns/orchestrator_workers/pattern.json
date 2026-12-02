@@ -116,26 +116,35 @@
   "2": {
    "actor": "model",
    "steps": [
-    "first_json_object"
+    1,
+    2
    ]
   },
   "3": {
    "actor": "code",
    "steps": [
-    "parse_plan"
+    3
    ]
   },
   "4": {
    "actor": "model",
    "steps": [
-    "model"
+    5,
+    6,
+    7
    ]
   },
   "5": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    8
+   ]
   },
   "6": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    9
+   ]
   }
  }
 }

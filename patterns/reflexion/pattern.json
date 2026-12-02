@@ -129,14 +129,14 @@
   "1": {
    "actor": "model",
    "steps": [
-    "run"
+    1
    ]
   },
   "2": {
    "actor": "code",
    "steps": [
-    "parse_words",
-    "judge"
+    2,
+    3
    ]
   },
   "3": {

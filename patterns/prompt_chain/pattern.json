@@ -100,19 +100,25 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
-  },
-  "2": {
-   "actor": "model"
-  },
-  "3": {
-   "actor": "code",
+   "actor": "model",
    "steps": [
-    "gate"
+    1
    ]
   },
-  "4": {
+  "2": {
+   "actor": "model",
+   "steps": [
+    2
+   ]
+  },
+  "3": {
    "actor": "code"
+  },
+  "4": {
+   "actor": "code",
+   "steps": [
+    3
+   ]
   }
  }
 }

@@ -132,19 +132,23 @@
   "1": {
    "actor": "model",
    "steps": [
-    "model"
+    1,
+    2,
+    3,
+    4,
+    5
    ]
   },
   "2": {
    "actor": "code",
    "steps": [
-    "extract_answer"
+    6
    ]
   },
   "3": {
    "actor": "code",
    "steps": [
-    "vote"
+    7
    ]
   }
  }

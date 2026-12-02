@@ -132,17 +132,23 @@
   "1": {
    "actor": "model",
    "steps": [
-    "judge_once",
-    "extract_json"
+    1,
+    2,
+    3
    ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    4,
+    5,
+    6
+   ]
   },
   "3": {
    "actor": "code",
    "steps": [
-    "run"
+    7
    ]
   }
  }

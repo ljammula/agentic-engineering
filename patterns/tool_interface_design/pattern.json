@@ -46,17 +46,22 @@
   "1": {
    "actor": "code",
    "steps": [
-    "run"
+    1
    ]
   },
   "2": {
    "actor": "code",
    "steps": [
-    "book_room"
+    2,
+    4
    ]
   },
   "3": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    3,
+    5
+   ]
   }
  }
 }

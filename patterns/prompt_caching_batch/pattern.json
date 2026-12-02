@@ -127,15 +127,15 @@
   "2": {
    "actor": "model",
    "steps": [
-    "run",
-    "first_json"
+    1
    ]
   },
   "3": {
    "actor": "code",
    "steps": [
-    "valid_answer",
-    "accept_batch"
+    2,
+    3,
+    4
    ]
   }
  }

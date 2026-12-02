@@ -138,7 +138,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `src/player.js` | the step player's pure logic (current step, Next/Prev/first/last, "Step 3 of 9", key to move, step to diagram stage); ES module, tested under node |
 | `src/player_view.js` | the "Step through a recorded run" block under each flow diagram: loads `traces/<id>.js` on first click, shows one step, lights the step's stage with `Diagram.highlight`; classic script |
 | `trace_files.py` | build helpers: the player's fields of a trace, the step-to-stage map, the `traces/<id>.js` script text |
-| `diagram.py`, `diagram_check.py` | the swimlane diagram of each `pattern.json` `diagram`, and its "diagrams valid" check: one `{actor, steps?}` per flow stage; `steps` lists the trace step `name`s that belong to the stage (optional, only with a `trace.json`; each name must occur in the trace, in at most one stage; unlisted steps light no stage) |
+| `diagram.py`, `diagram_check.py` | the swimlane diagram of each `pattern.json` `diagram`, and its "diagrams valid" check: one `{actor, steps?}` per flow stage; `steps` lists the trace step numbers (`n`) that belong to the stage (optional, only with a `trace.json`; each an integer that exists in the trace, in at most one stage; unlisted steps, such as a run's closing return, light no stage) |
 | `src/review.js` | pure spaced-repetition logic (Leitner boxes, due queue, stats, progress file parse); ES module, tested under node |
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
 | `build.py` | writes `docs/` (the Measured band after Coverage, with one row per pattern and result label); `--check` exits 1 naming stale files |

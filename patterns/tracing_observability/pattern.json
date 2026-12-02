@@ -51,7 +51,8 @@
   "2": {
    "actor": "code",
    "steps": [
-    "traced"
+    1,
+    2
    ]
   },
   "3": {

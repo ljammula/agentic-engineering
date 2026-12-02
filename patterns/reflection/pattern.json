@@ -109,15 +109,20 @@
   "1": {
    "actor": "model",
    "steps": [
-    "evaluate",
-    "extract_json",
-    "hard_checks"
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10
    ]
   },
   "2": {
    "actor": "model",
    "steps": [
-    "run"
+    6
    ]
   },
   "3": {

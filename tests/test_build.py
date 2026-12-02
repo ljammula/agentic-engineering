@@ -375,9 +375,9 @@ class TraceFilesTest(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def map_main_to_stage_2(self):
+    def map_step_1_to_stage_2(self):
         edit_json(self.root / "patterns" / "one" / "pattern.json",
-                  lambda p: p["diagram"]["2"].update(steps=["main"]))
+                  lambda p: p["diagram"]["2"].update(steps=[1]))
 
     def page_data(self):
         page = (self.root / "docs" / "index.html").read_text()
@@ -401,12 +401,23 @@ class TraceFilesTest(unittest.TestCase):
         self.assertNotIn("</script>", text)
 
     def test_page_data_marks_traced_units_and_maps_steps_to_stages(self):
-        self.map_main_to_stage_2()
+        self.map_step_1_to_stage_2()
         build.write(self.root)
         one = next(u for u in self.page_data()["units"] if u["id"] == "one")
         self.assertIs(one["has_trace"], True)
         self.assertEqual(one["trace_steps"], 1)
         self.assertEqual(one["step_stages"], {"0": 2})
+
+    def test_the_map_is_by_step_number_so_a_repeated_name_can_split_across_stages(self):
+        def three_steps(t):
+            t["steps"] = [{"n": 1, "actor": "model", "name": "run"}, {"n": 2, "actor": "code", "name": "gate"},
+                          {"n": 3, "actor": "model", "name": "run"}]
+        edit_json(self.trace, three_steps)
+        edit_json(self.root / "patterns" / "one" / "pattern.json",
+                  lambda p: (p["diagram"]["1"].update(steps=[1]), p["diagram"]["2"].update(steps=[3])))
+        build.write(self.root)
+        one = next(u for u in self.page_data()["units"] if u["id"] == "one")
+        self.assertEqual(one["step_stages"], {"0": 1, "2": 2})
 
     def test_unmapped_steps_are_left_out_of_the_map(self):
         build.write(self.root)

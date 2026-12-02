@@ -132,7 +132,8 @@
   "1": {
    "actor": "model",
    "steps": [
-    "choose"
+    1,
+    2
    ]
   },
   "2": {
@@ -141,7 +142,7 @@
   "3": {
    "actor": "model",
    "steps": [
-    "run"
+    3
    ]
   }
  }

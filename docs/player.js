@@ -64,5 +64,29 @@ function tokensLine(tokens) {
     " input tokens (a CLI run counts the CLI's own prompt too)";
 }
 
-window.Player = { create, next, prev, first, last, goto, current, atStart, atEnd, label, announcement, keyAction, apply, stageOf, sourceLine, tokensLine };
+// "model" -> "Model": the actor badge text.
+function actorLabel(actor) {
+  return actor.charAt(0).toUpperCase() + actor.slice(1);
+}
+
+// A trace loader with one in-flight load per id. `registry` is where a loaded trace appears (window.AE_TRACES);
+// `inject(id, finished)` starts the load and calls `finished(true|false)` exactly once, after cleaning up after itself.
+// `done(error, trace)` of every caller waiting on the same id is called once.
+function createLoader(registry, inject) {
+  const pending = {};
+  return function load(id, done) {
+    if (registry[id]) { done(null, registry[id]); return; }
+    if (pending[id]) { pending[id].push(done); return; }
+    pending[id] = [done];
+    inject(id, function (ok) {
+      const waiting = pending[id];
+      delete pending[id];
+      const trace = ok ? registry[id] : undefined;
+      const error = trace ? null : new Error("could not load " + id);
+      waiting.forEach(function (cb) { cb(error, trace); });
+    });
+  };
+}
+
+window.Player = { create, next, prev, first, last, goto, current, atStart, atEnd, label, announcement, keyAction, apply, stageOf, sourceLine, tokensLine, actorLabel, createLoader };
 })();

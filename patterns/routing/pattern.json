@@ -106,12 +106,15 @@
   "1": {
    "actor": "model",
    "steps": [
-    "run",
-    "validate_label"
+    1,
+    2
    ]
   },
   "2": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    3
+   ]
   }
  }
 }

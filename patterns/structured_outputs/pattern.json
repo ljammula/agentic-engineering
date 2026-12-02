@@ -128,14 +128,14 @@
   "1": {
    "actor": "model",
    "steps": [
-    "run",
-    "extract_json"
+    1
    ]
   },
   "2": {
    "actor": "code",
    "steps": [
-    "validate"
+    2,
+    3
    ]
   },
   "3": {

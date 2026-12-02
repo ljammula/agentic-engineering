@@ -129,19 +129,25 @@
   "1": {
    "actor": "model",
    "steps": [
-    "parse_tasks"
+    1,
+    2,
+    3
    ]
   },
   "2": {
    "actor": "model",
    "steps": [
-    "parse_order"
+    4,
+    5,
+    6,
+    7
    ]
   },
   "3": {
    "actor": "model",
    "steps": [
-    "parse_summary"
+    8,
+    9
    ]
   }
  }

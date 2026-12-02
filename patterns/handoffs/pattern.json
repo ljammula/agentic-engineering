@@ -140,25 +140,31 @@
   "1": {
    "actor": "model",
    "steps": [
-    "run"
+    1,
+    6
    ]
   },
   "2": {
    "actor": "code",
    "steps": [
-    "parse_json",
-    "next_step"
+    2,
+    3,
+    7,
+    8
    ]
   },
   "3": {
    "actor": "code",
    "steps": [
-    "system_for",
-    "prompt_for"
+    4,
+    5
    ]
   },
   "4": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    9
+   ]
   }
  }
 }

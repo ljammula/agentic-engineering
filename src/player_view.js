@@ -7,16 +7,22 @@
   var D = window.Diagram;
   var SVG_NS = "http://www.w3.org/2000/svg";
 
-  // Register the pattern's trace by loading traces/<id>.js (a script, so it works from file://).
-  function loadTrace(id, done) {
-    var registry = (window.AE_TRACES = window.AE_TRACES || {});
-    if (registry[id]) { done(null, registry[id]); return; }
+  // Load traces/<id>.js (a script, so it works from file://); the script registers the trace on window.AE_TRACES.
+  // The script element is removed again whether it loaded or failed.
+  function injectScript(id, finished) {
     var script = document.createElement("script");
+    function end(ok) {
+      script.onload = script.onerror = null;
+      if (script.parentNode) script.parentNode.removeChild(script);
+      finished(ok);
+    }
     script.src = "traces/" + id + ".js";
-    script.onload = function () { done(registry[id] ? null : new Error("empty"), registry[id]); };
-    script.onerror = function () { done(new Error("missing")); };
+    script.onload = function () { end(true); };
+    script.onerror = function () { end(false); };
     document.head.appendChild(script);
   }
+  window.AE_TRACES = window.AE_TRACES || {};
+  var loadTrace = P.createLoader(window.AE_TRACES, injectScript);
 
   function glyph(actor) {
     var svg = document.createElementNS(SVG_NS, "svg");
@@ -40,7 +46,7 @@
     var step = P.current(state);
     var card = h("div", { class: "pl-card" },
       h("p", { class: "pl-head" },
-        h("span", { class: "pl-actor pl-actor-" + step.actor }, glyph(step.actor), " " + step.actor),
+        h("span", { class: "pl-actor pl-actor-" + step.actor }, glyph(step.actor), " " + P.actorLabel(step.actor)),
         h("span", { class: "pl-name", text: step.name })));
     if (step.system) card.appendChild(textBlock(h, "System", step.system));
     if (step.input) card.appendChild(textBlock(h, "Input", step.input));
@@ -95,12 +101,15 @@
       if (announce) live.textContent = P.announcement(state);
     }
     function move(action) {
+      var before = state.index;
       state = P.apply(state, action);
-      show(true);
+      show(state.index !== before);  // no announcement when Next/Prev hit an end and nothing changed
     }
     prevBtn.addEventListener("click", function () { move("prev"); });
     nextBtn.addEventListener("click", function () { move("next"); });
     root.addEventListener("keydown", function (e) {
+      // Only the player's own buttons (or the group itself) steer it; a scrollable text block keeps its arrow keys.
+      if (e.target !== root && e.target.tagName !== "BUTTON") return;
       var action = P.keyAction(e.key);
       if (!action || e.altKey || e.ctrlKey || e.metaKey) return;
       e.preventDefault();
@@ -116,11 +125,13 @@
     var start = h("button", { type: "button", class: "btn", text: "Step through the run (" + u.trace_steps + " steps)" });
     var problem = h("p", { class: "muted", role: "status" });
     start.addEventListener("click", function () {
+      if (start.getAttribute("aria-disabled") === "true") return;  // a load is already under way
       start.setAttribute("aria-disabled", "true");
+      problem.textContent = "";
       loadTrace(u.id, function (err, trace) {
         if (err) {
           start.setAttribute("aria-disabled", "false");
-          problem.textContent = "The recorded run could not be loaded.";
+          problem.textContent = "Could not load the recorded run.";
           return;
         }
         var body = playerBody(h, u, trace);

@@ -46,21 +46,30 @@
   "1": {
    "actor": "model",
    "steps": [
-    "run",
-    "extract"
+    1,
+    2,
+    6,
+    7,
+    11,
+    12
    ]
   },
   "2": {
    "actor": "code",
    "steps": [
-    "validate",
-    "run_cases"
+    3,
+    4,
+    8,
+    9,
+    13,
+    14
    ]
   },
   "3": {
    "actor": "code",
    "steps": [
-    "retrieve"
+    5,
+    10
    ]
   }
  }
