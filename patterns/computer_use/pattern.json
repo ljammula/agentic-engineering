@@ -49,5 +49,16 @@
   "prompt": "Explain how an agent uses the visible interface and why actions need validation and a sandbox. 60 seconds.",
   "rubric": ["describes the observe-act loop", "checks action and target against current screen", "names screenshot cost and sandbox need"]
  },
- "reviewed": {"by": "ljammula", "date": "2026-12-01"}
+ "reviewed": {"by": "ljammula", "date": "2026-12-01"},
+ "diagram": {
+  "1": {
+   "actor": "tool"
+  },
+  "2": {
+   "actor": "model"
+  },
+  "3": {
+   "actor": "tool"
+  }
+ }
 }

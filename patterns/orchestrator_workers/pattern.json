@@ -108,5 +108,25 @@
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/orchestrator_workers/example.py",
   "expect": "(?s)^(?=.*postgres)(?=.*sqlite)(?=.*redis)"
+ },
+ "diagram": {
+  "1": {
+   "actor": "code"
+  },
+  "2": {
+   "actor": "model"
+  },
+  "3": {
+   "actor": "code"
+  },
+  "4": {
+   "actor": "model"
+  },
+  "5": {
+   "actor": "model"
+  },
+  "6": {
+   "actor": "code"
+  }
  }
 }

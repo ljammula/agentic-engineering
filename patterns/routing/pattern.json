@@ -101,5 +101,13 @@
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/routing/example.py",
   "expect": "route=billing"
+ },
+ "diagram": {
+  "1": {
+   "actor": "model"
+  },
+  "2": {
+   "actor": "code"
+  }
  }
 }

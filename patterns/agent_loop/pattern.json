@@ -100,5 +100,16 @@
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/agent_loop/example.py",
   "expect": "2,?300"
+ },
+ "diagram": {
+  "1": {
+   "actor": "model"
+  },
+  "2": {
+   "actor": "tool"
+  },
+  "3": {
+   "actor": "code"
+  }
  }
 }

@@ -49,6 +49,24 @@ class BuildTest(unittest.TestCase):
         )
         self.assertIn('"repo":"https://github.com/ljammula/agent-approval-gate"', page)
 
+    def test_cards_have_an_actor_strip_one_sprite_and_a_legend(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertEqual(page.count('<svg class="dg-sprite"'), 1)
+        self.assertEqual(page.count('id="glyph-model"'), 1)
+        self.assertEqual(page.count('class="card-actors" aria-hidden="true"'), 2)
+        self.assertIn('class="dg-legend" aria-label=', page)
+        for name in ("Person", "Model", "Code", "Tool", "Gate"):
+            self.assertIn(f"<span>{name}</span>", page)
+        strip = page.split('class="card-actors" aria-hidden="true">')[1].split("</span>")[0]
+        self.assertEqual(strip.count("<use "), 2)  # pattern "one": model, code
+
+    def test_unit_shell_holds_its_flow_diagram_and_the_script_ships(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        shell = page.split('id="u-one"')[1].split("</article>")[0]
+        self.assertIn("2 stages: 1 ask by the model, 2 check by code", shell)
+        self.assertIn("window.Diagram", (self.root / "docs" / "diagram.js").read_text())
+        self.assertIn('<script src="diagram.js"></script>', page)
+
     def test_every_unit_has_a_container_and_card(self):
         page = (self.root / "docs" / "index.html").read_text()
         for unit in ("one", "two"):

@@ -117,5 +117,19 @@
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"
+ },
+ "diagram": {
+  "1": {
+   "actor": "code"
+  },
+  "2": {
+   "actor": "model"
+  },
+  "3": {
+   "actor": "code"
+  },
+  "4": {
+   "actor": "model"
+  }
  }
 }

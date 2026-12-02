@@ -10,9 +10,9 @@
  "summary": "Record each finished step of a long run in a journal, so after a crash the run replays finished steps from the journal and continues from the failure point.",
  "problem": "A multi-step run that dies at step 3 starts over from step 1, paying again for the model calls and repeating side effects it already made.",
  "flow": [
-  "input --> [step 1] --> journal(step 1, input hash)",
-  "journal --> [step 2] --> journal(step 2, input hash)   (crash here)",
-  "rerun: step 1, 2 replayed from journal (no model call) --> [step 3] --> output"
+  "input --> [1 extract] --> journal(step 1, input hash)",
+  "journal --> [2 reorder] --> journal(step 2, input hash)   (crash here)",
+  "rerun: step 1, 2 replayed from journal (no model call) --> [3 summary] --> output"
  ],
  "use_when": "A run has several costly or slow steps, or steps with side effects, and a crash or restart partway must not redo finished work.",
  "not_for": "short single-call tasks; steps that cannot be recorded or made idempotent. Production needs a workflow engine such as Temporal, not a JSON file: concurrent workers, retries, timers and long waits are out of scope for this sketch",
@@ -124,5 +124,16 @@
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"
+ },
+ "diagram": {
+  "1": {
+   "actor": "model"
+  },
+  "2": {
+   "actor": "model"
+  },
+  "3": {
+   "actor": "model"
+  }
  }
 }

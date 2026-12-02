@@ -6,7 +6,7 @@
  "summary": "Native summary of two.",
  "problem": "Native problem of two.",
  "flow": [
-  "two --> flow"
+  "in --> [1 read] --> [2 approve] --> out"
  ],
  "use_when": "when two",
  "not_for": "nothing two",
@@ -52,5 +52,13 @@
    "says what two does",
    "names its limit"
   ]
+ },
+ "diagram": {
+  "1": {
+   "actor": "tool"
+  },
+  "2": {
+   "actor": "person"
+  }
  }
 }

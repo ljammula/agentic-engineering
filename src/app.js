@@ -231,7 +231,9 @@
     if (u.aliases.length) root.appendChild(h("p", { class: "aliases", text: "Also called: " + u.aliases.join(", ") }));
     if (u.explain) root.appendChild(section(E.walkthroughTitle(u.explain), E.walkthroughBlock(h, u.explain)));
     root.appendChild(section("The problem", para(u.problem)));
-    root.appendChild(section("How it flows", h("pre", { class: "flow", tabindex: "0" }, u.flow.join("\n"))));
+    var flowPre = h("pre", { class: "flow", tabindex: "0" }, u.flow.join("\n"));
+    // The diagram is drawn at build time inside the shell; it leads the section, the text flow stays below it.
+    root.appendChild(section("How it flows", h("div", {}, root.querySelector(".dg-wrap"), flowPre)));
     root.appendChild(section("What it costs", para(u.cost)));
     if (u.use_when) root.appendChild(section("Use it when", para(u.use_when)));
     root.appendChild(section("Not for", para(u.not_for)));

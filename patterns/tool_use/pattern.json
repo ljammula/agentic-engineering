@@ -120,5 +120,16 @@
   "file": "example.py",
   "run": "AE_MODEL=openai:<model> python3 patterns/tool_use/example.py",
   "expect": "40,?875"
+ },
+ "diagram": {
+  "1": {
+   "actor": "model"
+  },
+  "2": {
+   "actor": "tool"
+  },
+  "3": {
+   "actor": "model"
+  }
  }
 }

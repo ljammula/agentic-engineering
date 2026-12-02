@@ -43,5 +43,16 @@
   "prompt": "Explain how a trace helps find the source of a failed multi-step run. 60 seconds.",
   "rubric": ["distinguishes a run from its individual spans", "names timings and captured inputs or outputs", "states a storage or privacy cost"]
  },
- "reviewed": {"by": "ljammula", "date": "2026-12-01"}
+ "reviewed": {"by": "ljammula", "date": "2026-12-01"},
+ "diagram": {
+  "1": {
+   "actor": "code"
+  },
+  "2": {
+   "actor": "code"
+  },
+  "3": {
+   "actor": "person"
+  }
+ }
 }
