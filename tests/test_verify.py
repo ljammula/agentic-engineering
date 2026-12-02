@@ -440,6 +440,10 @@ class VerifyTest(unittest.TestCase):
         (self.root / ".git").mkdir()
         (self.root / ".git" / "HEAD").write_text("sentinelword\n")
         self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 0)
+        # `make promptfoo` writes git-ignored local results that echo prompts and paths.
+        (self.root / ".promptfoo" / "routing").mkdir(parents=True)
+        (self.root / ".promptfoo" / "routing" / "results.json").write_text("sentinelword\n")
+        self.assertEqual(verify.run(self.root, deny=str(deny), require_deny=True), 0)
 
     def edit_manifest(self, mutate):
         import json
