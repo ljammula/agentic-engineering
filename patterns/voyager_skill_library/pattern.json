@@ -1,0 +1,45 @@
+{
+ "id": "voyager_skill_library",
+ "title": "Voyager skill library",
+ "aliases": ["executable skill library"],
+ "canonical": "Voyager skill library",
+ "summary": "The agent writes small executable skills, keeps only skills that pass checks, and retrieves relevant saved skills for later tasks.",
+ "problem": "A capable agent repeats solved subproblems because its useful procedures are neither checked nor saved for reuse.",
+ "flow": [
+  "task + relevant saved source --> [1 write function] --> candidate skill",
+  "candidate + test cases --> [2 validate, run] --> store only passing skill",
+  "next task --> [3 retrieve by description] --> reuse checked source"
+ ],
+ "use_when": "Tasks recur as small, testable procedures whose implementations can be reused safely.",
+ "not_for": "untrusted code with access to secrets, files, networks or production systems; this teaching sandbox is not a security boundary and production needs a container or VM",
+ "cost": "Every skill needs tests and child-process execution, and a weak check can save a bad procedure; this teaching sandbox is not a security boundary, so production needs a container or VM.",
+ "confused_with": [
+  {"id": "memory", "difference": "memory stores information for later context; a skill library stores checked executable procedures"},
+  {"id": "learning", "difference": "learning adapts from feedback; a skill library retains only functions that pass explicit cases"}
+ ],
+ "requires": [],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {"title": "Voyager: An Open-Ended Embodied Agent with Large Language Models", "url": "https://arxiv.org/abs/2305.16291", "kind": "paper", "year": 2023}
+ ],
+ "checks": [
+  {"question": "When does a proposed skill enter the library?", "options": [
+   {"text": "After its code passes the supplied checks", "correct": true, "why": "The library retains skills only after verification."},
+   {"text": "As soon as the model writes it", "correct": false, "why": "Unverified code may be wrong or unsafe."},
+   {"text": "After a similar task has been requested twice", "correct": false, "why": "Reuse depends on passing checks, not request count."}
+  ]},
+  {"question": "How should a later task reuse a skill?", "options": [
+   {"text": "Retrieve relevant saved source and include it in the next prompt", "correct": true, "why": "The next function can call or build on the checked procedure."},
+   {"text": "Assume the model remembers the old implementation", "correct": false, "why": "A library makes the saved implementation explicit."},
+   {"text": "Load every skill into every prompt", "correct": false, "why": "Retrieval should select relevant skills."}
+  ]}
+ ],
+ "pitch": {"prompt": "Explain how an agent can reuse a useful string function on a later task. 60 seconds.", "rubric": [
+  "says the model writes a small procedure",
+  "says only passing functions are saved and later retrieved by relevance",
+  "names the extra cost of tests and isolated execution"
+ ]},
+ "reviewed": {"by": "ljammula", "date": "2026-12-01"},
+ "example": {"file": "example.py", "run": "AE_MODEL=claude-cli python3.12 patterns/voyager_skill_library/example.py", "expect": "^stored=is_palindrome,word_count,sentence_words\\n3$"}
+}

@@ -11,7 +11,8 @@
     "parallelization",
     "human_in_the_loop",
     "context_engineering",
-    "structured_outputs"
+    "structured_outputs",
+    "tool_interface_design"
    ],
    "requires": [],
    "summary": "The building blocks every later pattern uses, and the one that keeps a person in charge."
@@ -67,7 +68,9 @@
     "learning",
     "exploration",
     "handoffs",
-    "agents_as_tools"
+    "agents_as_tools",
+    "codeact",
+    "voyager_skill_library"
    ],
    "requires": [
     "foundations"
