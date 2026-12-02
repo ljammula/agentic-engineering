@@ -17,7 +17,7 @@ from notes import checks_path, note_files, parse_note
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DENY = os.path.expanduser("~/.config/agentic-engineering/leak-words.txt")
-SKIPPED_PARTS = {".git", "__pycache__", "node_modules"}  # not published, or compiled from scanned files
+SKIPPED_PARTS = {".git", "__pycache__", "node_modules", ".promptfoo"}  # not published (local run output), or compiled from scanned files
 LOADING_TAGS = {"script": "src", "img": "src", "iframe": "src", "source": "src",
                 "audio": "src", "video": "src", "track": "src", "link": "href"}
 EXTRA_LOADS = {("video", "poster")}

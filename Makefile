@@ -3,11 +3,12 @@ AAG ?= ../agent-approval-gate
 CONFIGS ?= ../agent-configs
 JOBS ?= 4
 REPEATS ?= 3
+CASES ?= 0
 VIDEO ?= $(AAG)-notes/release/aag-v2.mp4
 DENY ?= $(HOME)/.config/agentic-engineering/leak-words.txt
 export DENY
 
-.PHONY: verify build sync new live trace compare
+.PHONY: verify build sync new live trace compare promptfoo
 
 verify:
 	$(PYTHON) build.py --check && $(PYTHON) verify.py && $(PYTHON) -m unittest discover -s tests && $(PYTHON) -m unittest discover -s patterns -t . && node --test src/*.test.js
@@ -32,3 +33,7 @@ trace:
 
 compare:
 	JOBS=$(JOBS) REPEATS=$(REPEATS) CASES=$(CASES) $(PYTHON) compare_run.py $(P) $(LABEL)
+
+promptfoo:
+	$(if $(P),,$(error P=<pattern id> is required))
+	PYTHON=$(PYTHON) sh scripts/promptfoo.sh $(P) $(CASES) $(JOBS) $(REPEATS)

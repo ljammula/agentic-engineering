@@ -1,0 +1,18 @@
+[
+ {
+  "question": "In Langfuse terms, what is one model call inside a recorded agent run?",
+  "options": [
+   {"text": "A generation, one kind of observation inside the run's trace", "correct": true, "why": "A trace is the whole request; each step inside it is an observation, and a model call is the generation type."},
+   {"text": "A trace", "correct": false, "why": "The trace is the whole run from question to answer, not one step in it."},
+   {"text": "A session", "correct": false, "why": "A session groups several traces, such as the turns of one conversation."}
+  ]
+ },
+ {
+  "question": "promptfoo shows the with arm passing 36 of 40 and the without arm 33 of 40, over 3 repeats. What does the hub need before it calls this a gain?",
+  "options": [
+   {"text": "The lowest with-run must beat the highest without-run", "correct": true, "why": "Pass rates alone can differ by noise; make compare counts a gain only when the ranges do not overlap."},
+   {"text": "Nothing: a higher pass rate is a gain", "correct": false, "why": "Over 3 runs the two arms' ranges can overlap, and then the difference may be run-to-run noise."},
+   {"text": "A promptfoo llm-rubric assertion", "correct": false, "why": "A rubric grades each answer; it does not compare the spread of two arms across runs."}
+  ]
+ }
+]
