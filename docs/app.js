@@ -1,9 +1,10 @@
-// DOM rendering and events. Pure logic lives in quiz.js (window.Quiz), review.js (window.Review) and compare.js (window.Compare).
+// DOM rendering and events. Pure logic lives in quiz.js (window.Quiz), review.js (window.Review), compare.js (window.Compare) and explain.js (window.Explain).
 (function () {
   "use strict";
   var Q = window.Quiz;
   var R = window.Review;
   var C = window.Compare;
+  var E = window.Explain;
   var data = JSON.parse(document.getElementById("data").textContent);
   var unitsById = {};
   data.units.forEach(function (u) { unitsById[u.id] = u; });
@@ -228,6 +229,7 @@
     if (u.summary) root.appendChild(h("p", { class: "unit-summary", text: u.summary }));
     root.appendChild(badges);
     if (u.aliases.length) root.appendChild(h("p", { class: "aliases", text: "Also called: " + u.aliases.join(", ") }));
+    if (u.explain) root.appendChild(section(E.walkthroughTitle(u.explain), E.walkthroughBlock(h, u.explain)));
     root.appendChild(section("The problem", para(u.problem)));
     root.appendChild(section("How it flows", h("pre", { class: "flow", tabindex: "0" }, u.flow.join("\n"))));
     root.appendChild(section("What it costs", para(u.cost)));
@@ -268,6 +270,7 @@
       root.appendChild(section("Check yourself", quiz));
     }
     if (u.pitch) root.appendChild(section("Explain it in 60 seconds", pitchBlock(u.pitch)));
+    if (u.learn_prompt) root.appendChild(section("Learn more with an LLM", E.learnPromptBlock(h, u.learn_prompt, copyButton)));
     root.dataset.rendered = "1";
   }
 

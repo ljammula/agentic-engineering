@@ -447,6 +447,7 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
         "app.js": (src / "app.js").read_bytes(),
         "quiz.js": classic_script((src / "quiz.js").read_text(encoding="utf-8"), "Quiz").encode("utf-8"),
         "review.js": classic_script((src / "review.js").read_text(encoding="utf-8"), "Review").encode("utf-8"),
+        "explain.js": classic_script((src / "explain.js").read_text(encoding="utf-8"), "Explain").encode("utf-8"),
         "compare.js": classic_script((src / "compare.js").read_text(encoding="utf-8"), "Compare").encode("utf-8"),
         "style.css": (src / "style.css").read_bytes(),
         ".nojekyll": b"",

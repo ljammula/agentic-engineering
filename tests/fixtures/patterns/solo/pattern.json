@@ -50,5 +50,12 @@
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"
+ },
+ "pitch": {
+  "prompt": "Explain solo in 60 seconds.",
+  "rubric": [
+   "says what solo does",
+   "names its limit"
+  ]
  }
 }

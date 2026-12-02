@@ -3,6 +3,8 @@ import ast
 import json
 from pathlib import Path
 
+from explain import explain_fields
+
 REPO_BLOB = "https://github.com/ljammula/agentic-engineering/blob/main/"
 CONCEPT_FIELDS = (
     "id", "title", "aliases", "problem", "flow", "not_for", "cost",
@@ -48,6 +50,7 @@ def pattern_entry(pattern_dir, evidence_unit=None):
         comparison=load_comparison(pattern_dir),
         evidence=_evidence(evidence_unit) if evidence_unit else None,
     )
+    entry.update(explain_fields(entry))
     return entry
 
 

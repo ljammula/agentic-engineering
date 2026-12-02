@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
-from helpers import GOOD_CHECKS, add_configs, add_note, make_site  # noqa: E402
+from helpers import GOOD_CHECKS, add_configs, add_note, edit_json, make_site  # noqa: E402
 
 
 class BuildTest(unittest.TestCase):
@@ -186,6 +186,21 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(sorted(k for k in files if k.startswith("video")), [])
         self.assertNotIn("<video", files["index.html"].decode())
         self.assertNotIn("<track", files["index.html"].decode())
+
+    def test_learn_prompt_and_walkthrough_ship_in_page_data_escaped(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertIn('"learn_prompt":"You are a tutor.', page)
+        self.assertIn("Pattern: Native one", page)
+        self.assertIn('"explain":{"minutes":', page)
+        self.assertNotIn("Pattern: Native one\\n<", page)
+        self.assertTrue((self.root / "docs" / "explain.js").is_file())
+
+    def test_learn_prompt_escapes_angle_brackets(self):
+        edit_json(self.root / "patterns" / "one" / "pattern.json", lambda p: p.update(cost="a <b> cost"))
+        build.write(self.root)
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertIn("Cost: a \\u003cb\\u003e cost", page)
+        self.assertNotIn("Cost: a <b>", page)
 
     def test_trace_text_is_escaped_in_page_data(self):
         page = (self.root / "docs" / "index.html").read_text()
