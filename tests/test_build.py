@@ -482,6 +482,7 @@ class HeroRunTest(unittest.TestCase):
         self.assertIn('<span class="pl-name">run</span>', self.figure)
         self.assertIn("Run outcome: passed=true rounds=2 / Solar could help cut your power bill.", self.figure)
         self.assertRegex(self.figure, r'<p class="hr-controls" hidden>')
+        self.assertNotIn("aria-pressed", self.figure)
         self.assertNotIn("aria-current", self.figure)  # the last step (n=11) belongs to no diagram stage
 
     def test_step_card_shows_labelled_input_and_output_and_omits_a_missing_one(self):

@@ -88,7 +88,6 @@
       tick.className = (i < H.ticksDone(state) ? "done" : "") + (i === state.index ? " now" : "");
     });
     toggleBtn.textContent = H.toggleLabel(state);
-    toggleBtn.setAttribute("aria-pressed", H.pressed(state) ? "true" : "false");
     prevBtn.setAttribute("aria-disabled", state.index === 0 ? "true" : "false");
     nextBtn.setAttribute("aria-disabled", P.atEnd(view) ? "true" : "false");
     if (announce) live.textContent = P.announcement(view);
@@ -132,8 +131,9 @@
   toggleBtn.addEventListener("click", function () { act(H.toggle); });
   prevBtn.addEventListener("click", function () { act(H.prev); });
   nextBtn.addEventListener("click", function () { act(H.next); });
-  // Keyboard focus or a press entering the figure ends autoplay. The toggle's own press is left to its click, which
-  // would otherwise find autoplay already stopped and read the press as Play; mouse focus is the press, handled below.
+  // Autoplay ends when keyboard focus (:focus-visible, on any control including the toggle) or a pointer press enters
+  // the figure. Mouse focus is ignored here because its pointerdown already did this, except on the toggle: there the
+  // press is left to the click, which would otherwise find autoplay stopped and read the press as Play.
   root.addEventListener("focusin", function (e) {
     if (keyboardFocus(e.target)) act(H.engage);
   });

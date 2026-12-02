@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  INTERVAL_MS, create, atEnd, isPlaying, tick, setReason, engage, prev, next, toggle, toggleLabel, pressed, ticksDone,
+  INTERVAL_MS, create, atEnd, isPlaying, tick, setReason, engage, prev, next, toggle, toggleLabel, ticksDone,
 } from "./hero.js";
 
 // The recorded reflection run has 11 steps.
@@ -22,7 +22,6 @@ test("a new run starts on step 1 and is playing", () => {
   assert.equal(s.index, 0);
   assert.ok(isPlaying(s));
   assert.equal(toggleLabel(s), "Pause");
-  assert.equal(pressed(s), true);
 });
 
 test("ticks advance one step each and the run holds on the last step, then reads Replay", () => {
@@ -55,7 +54,7 @@ test("offscreen and a hidden tab pause, and lift on their own", () => {
   assert.ok(!isPlaying(s));
   s = setReason(s, "hidden", false);
   assert.ok(isPlaying(s));
-  assert.equal(toggleLabel(setReason(create(STEPS), "hidden", true)), "Play");
+  assert.equal(toggleLabel(setReason(create(STEPS), "hidden", true)), "Pause");
 });
 
 test("an unknown reason changes nothing", () => {
@@ -90,7 +89,6 @@ test("pause stops for good; play resumes from the same step", () => {
   assert.ok(!isPlaying(s));
   assert.equal(s.index, 2);
   assert.equal(toggleLabel(s), "Play");
-  assert.equal(pressed(s), false);
   s = toggle(s);
   assert.ok(isPlaying(s));
   assert.equal(s.index, 2);
@@ -102,7 +100,7 @@ test("reduced motion starts on the last step and never plays", () => {
   assert.ok(!isPlaying(s));
   assert.equal(tick(s).index, 10);
   assert.equal(prev(s).index, 9);
-  assert.equal(toggleLabel(s), "Replay");
+  assert.equal(toggleLabel(s), "Start over");
 });
 
 test("states are never mutated", () => {
@@ -110,4 +108,40 @@ test("states are never mutated", () => {
   const frozen = JSON.stringify(s);
   tick(s); next(s); prev(s); engage(s); toggle(s); setReason(s, "hidden", true);
   assert.equal(JSON.stringify(s), frozen);
+});
+
+test("under reduced motion the toggle starts over at step 1 and stays stopped", () => {
+  const s = toggle(create(STEPS, { reducedMotion: true }));
+  assert.equal(s.index, 0);
+  assert.ok(!isPlaying(s));
+  assert.equal(tick(s).index, 0);
+  assert.equal(toggleLabel(s), "Start over");
+  assert.ok(!isPlaying(toggle(next(s))));
+});
+
+test("prev or next away from the last step clears ended, so the toggle reads Play and resumes in place", () => {
+  let s = prev(prev(prev(prev(prev(runToEnd(create(STEPS)))))));
+  assert.equal(s.index, 5);
+  assert.equal(s.ended, false);
+  assert.equal(toggleLabel(s), "Play");
+  s = toggle(s);
+  assert.equal(s.index, 5);
+  assert.ok(isPlaying(s));
+});
+
+test("next back onto the last step after the run ended still offers Replay", () => {
+  const s = next(prev(runToEnd(create(STEPS))));
+  assert.equal(s.index, 10);
+  assert.equal(toggleLabel(s), "Replay");
+});
+
+test("a transient pause keeps the label on Pause, and Pause then stops for good", () => {
+  let s = setReason(create(STEPS), "offscreen", true);
+  assert.ok(!isPlaying(s));
+  assert.equal(toggleLabel(s), "Pause");
+  s = setReason(setReason(create(STEPS), "hidden", true), "hidden", false);
+  assert.equal(toggleLabel(s), "Pause");
+  s = toggle(setReason(create(STEPS), "offscreen", true));
+  assert.equal(s.stopped, true);
+  assert.equal(toggleLabel(s), "Play");
 });

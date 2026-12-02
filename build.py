@@ -171,7 +171,7 @@ def render_hero_run(units, traces):
         + f'<div class="hr-meta"><span class="pl-count">Step {len(steps)} of {len(steps)}</span>'
         + f'<ol class="hr-ticks" aria-hidden="true">{ticks}</ol></div>'
         + '<p class="hr-controls" hidden>'
-        '<button type="button" class="btn hr-toggle" aria-pressed="false">Replay</button> '
+        '<button type="button" class="btn hr-toggle">Replay</button> '
         '<button type="button" class="btn hr-prev">Prev</button> '
         '<button type="button" class="btn hr-next">Next</button> '
         f'<a class="hr-open" href="#u-{esc(HERO_PATTERN)}">Step through it yourself</a></p>'

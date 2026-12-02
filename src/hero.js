@@ -12,6 +12,7 @@ export function create(count, options) {
   const reduced = !!(options && options.reducedMotion);
   return {
     count,
+    reduced,            // reduced motion: nothing ever plays on its own
     index: reduced ? count - 1 : 0,
     stopped: reduced,   // a user action, or reduced motion, ended autoplay for good
     ended: false,       // autoplay ran to the last step
@@ -20,6 +21,9 @@ export function create(count, options) {
 }
 
 export function atEnd(state) { return state.index === state.count - 1; }
+
+// The user's intent: autoplay was neither stopped nor finished. A transient pause does not change it.
+function wantsPlay(state) { return !state.stopped && !state.ended; }
 
 export function isPlaying(state) {
   return !state.stopped && !state.ended && !TRANSIENT.some((r) => state.reasons[r]);
@@ -44,23 +48,28 @@ export function setReason(state, reason, on) {
 export function engage(state) { return moved(state, { stopped: true }); }
 
 // A manual move; it also ends autoplay for good.
-export function prev(state) { return moved(state, { stopped: true, index: Math.max(0, state.index - 1) }); }
-export function next(state) { return moved(state, { stopped: true, index: Math.min(state.count - 1, state.index + 1) }); }
+// Leaving the last step also clears `ended`, so the toggle no longer offers a Replay from the middle of the run.
+function manual(state, index) {
+  return moved(state, { stopped: true, index, ended: index === state.count - 1 ? state.ended : false });
+}
+export function prev(state) { return manual(state, Math.max(0, state.index - 1)); }
+export function next(state) { return manual(state, Math.min(state.count - 1, state.index + 1)); }
 
-// The toggle: Pause stops for good, Play resumes, Replay restarts from step 1 (also from the reduced-motion start).
+// The toggle: Pause stops for good, Play resumes, Replay restarts from step 1. Under reduced motion it only goes back
+// to step 1 and stays stopped.
 export function toggle(state) {
-  if (isPlaying(state)) return moved(state, { stopped: true });
+  if (state.reduced) return moved(state, { index: 0, stopped: true, ended: false });
+  if (wantsPlay(state)) return moved(state, { stopped: true });
   if (state.ended || atEnd(state)) return moved(state, { index: 0, stopped: false, ended: false });
   return moved(state, { stopped: false });
 }
 
+// Named for what pressing it does; a transient pause (offscreen, hidden tab) keeps "Pause", as autoplay comes back.
 export function toggleLabel(state) {
-  if (isPlaying(state)) return "Pause";
+  if (state.reduced) return "Start over";
+  if (wantsPlay(state)) return "Pause";
   return state.ended || atEnd(state) ? "Replay" : "Play";
 }
-
-// aria-pressed of the toggle: true while the run is stepping on its own.
-export function pressed(state) { return isPlaying(state); }
 
 // How many progress ticks are done, counting the current step.
 export function ticksDone(state) { return state.index + 1; }
