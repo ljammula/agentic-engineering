@@ -2,6 +2,7 @@ PYTHON ?= python3
 AAG ?= ../agent-approval-gate
 CONFIGS ?= ../agent-configs
 JOBS ?= 4
+REPEATS ?= 3
 VIDEO ?= $(AAG)-notes/release/aag-v2.mp4
 DENY ?= $(HOME)/.config/agentic-engineering/leak-words.txt
 export DENY
@@ -27,4 +28,4 @@ live:
 	$(PYTHON) live.py $(P)
 
 compare:
-	JOBS=$(JOBS) CASES=$(CASES) $(PYTHON) compare_run.py $(P) $(LABEL)
+	JOBS=$(JOBS) REPEATS=$(REPEATS) CASES=$(CASES) $(PYTHON) compare_run.py $(P) $(LABEL)

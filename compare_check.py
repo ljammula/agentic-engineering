@@ -8,7 +8,7 @@ from compare_load import ATTRIBUTES, load_compare
 LABEL = re.compile(r"[a-z0-9-]+")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ADAPTERS = {"claude-cli", "codex-cli", "openai"}
-HEADER = ("pattern", "label", "adapter", "model", "date", "cases", "arms", "per_case")
+HEADER = ("pattern", "label", "adapter", "model", "date", "cases", "runs")
 ARM_COUNTS = ("correct", "errors", "calls", "retries", "input_tokens", "cached_input_tokens", "output_tokens")
 ARMS = ("without", "with")
 
@@ -95,16 +95,32 @@ def check_per_case(label, per_case, ids):
     return problems
 
 
-def check_totals(label, result):
+def check_totals(label, run):
     """Each arm's correct, errors and calls equal the sums over per_case (assumes the rows are well formed)."""
     problems = []
     for arm in ARMS:
-        rows = [c[arm] for c in result["per_case"]]
+        rows = [c[arm] for c in run["per_case"]]
         sums = {"correct": sum(r["correct"] for r in rows), "errors": sum(r["error"] is not None for r in rows),
                 "calls": sum(r["calls"] for r in rows)}
-        problems += [f"{label} arms.{arm}.{k}: {result['arms'][arm][k]} but per_case sums to {v}"
-                     for k, v in sums.items() if result["arms"][arm][k] != v]
+        problems += [f"{label} arms.{arm}.{k}: {run['arms'][arm][k]} but per_case sums to {v}"
+                     for k, v in sums.items() if run["arms"][arm][k] != v]
     return problems
+
+
+def check_run(label, run, cases, ids):
+    """One repeat: {arms, per_case} validated like a whole document was before repeats existed."""
+    if not (isinstance(run, dict) and list(run) == ["arms", "per_case"]):
+        return [f"{label}: keys must be arms, per_case"]
+    per_case = run["per_case"]
+    problems = []
+    if not (isinstance(per_case, list) and cases == len(per_case)):
+        problems.append(f"{label}: cases must equal the number of per_case rows")
+    arms = run["arms"] if isinstance(run["arms"], dict) else {}
+    for arm in ARMS:
+        problems += check_arm(label, arm, arms.get(arm), cases)
+    if ids is not None:
+        problems += check_per_case(label, per_case, ids)
+    return problems or (check_totals(label, run) if ids is not None else [])
 
 
 def check_result(pid, path, ids):
@@ -116,14 +132,13 @@ def check_result(pid, path, ids):
     if not isinstance(result, dict):
         return [f"{label}: must be a JSON object"]
     problems = check_header(label, result, pid, Path(path).stem)
-    if not (is_count(result.get("cases")) and result["cases"] == len(result.get("per_case") or [])):
-        problems.append(f"{label}: cases must equal the number of per_case rows")
-    arms = result.get("arms") if isinstance(result.get("arms"), dict) else {}
-    for arm in ARMS:
-        problems += check_arm(label, arm, arms.get(arm), result.get("cases") if is_count(result.get("cases")) else 0)
-    if ids is not None:
-        problems += check_per_case(label, result.get("per_case"), ids)
-    return problems or (check_totals(label, result) if ids is not None else [])
+    runs = result.get("runs")
+    if not (isinstance(runs, list) and runs):
+        return problems + [f"{label}: runs must be a non-empty list"]
+    cases = result["cases"] if is_count(result.get("cases")) else 0
+    for index, run in enumerate(runs):
+        problems += check_run(f"{label} runs[{index}]", run, cases, ids)
+    return problems
 
 
 def check_comparisons(root):

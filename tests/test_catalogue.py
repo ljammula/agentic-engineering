@@ -41,11 +41,12 @@ class CatalogueTest(unittest.TestCase):
         for label in ("b-run", "a-run"):
             (results / f"{label}.json").write_text(json.dumps({
                 "label": label, "adapter": "openai", "model": "m", "date": "2026-12-01", "cases": 1,
-                "arms": {}, "per_case": [{"id": "x"}]}))
+                "runs": [{"arms": {}, "per_case": [{"id": "x"}]}]}))
         comparison = catalogue.load_entries(self.root)[0]["comparison"]
         self.assertEqual(comparison["without"], "plain arm")
         self.assertEqual(comparison["with"], "pattern arm")
         self.assertEqual([r["label"] for r in comparison["results"]], ["a-run", "b-run"])
+        self.assertEqual(set(comparison["results"][0]), set(catalogue.RESULT_FIELDS))
         self.assertNotIn("per_case", comparison["results"][0])
 
     def test_pattern_without_compare_py_has_no_comparison(self):

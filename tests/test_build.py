@@ -127,6 +127,23 @@ class BuildTest(unittest.TestCase):
         self.assertLess(page.index('id="coverage"'), page.index('id="measured"'))
         self.assertLess(page.index('id="measured"'), page.index('id="runs"'))
 
+    def test_format_range_is_one_value_when_equal_else_min_max(self):
+        self.assertEqual(build.format_range([20, 20, 20]), "20")
+        self.assertEqual(build.format_range([17, 15, 16]), "15-17")
+        self.assertEqual(build.format_range([4.04, 4.01], 1), "4.0")
+        self.assertEqual(build.format_range([42.3, 41.0, 167.94], 1), "41.0-167.9")
+
+    def test_noise_note_uses_the_run_count(self):
+        self.assertEqual(build.noise_note(1), build.ONE_RUN_NOTE)
+        self.assertEqual(build.noise_note(3), "3 runs of each arm; a range shows the lowest and highest run.")
+
+    def test_measured_row_shows_a_range_per_arm_over_the_runs(self):
+        def run(without, with_, calls):
+            return {"arms": {"without": {"correct": without, "calls": calls}, "with": {"correct": with_, "calls": 9}}}
+        result = {"model": "m", "cases": 20, "runs": [run(15, 20, 2), run(17, 20, 3), run(16, 20, 2)]}
+        row = build.render_measured_row({"id": "u", "title": "U"}, result)
+        self.assertIn("<td>15-17/20 -&gt; 20/20</td><td>2-3 -&gt; 9</td>", row)
+
     def test_no_results_means_no_measured_band_or_nav_link(self):
         import shutil
         shutil.rmtree(self.root / "patterns/one/results")
