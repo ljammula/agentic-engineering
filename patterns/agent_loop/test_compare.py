@@ -24,6 +24,27 @@ EXPECTED = {
     "al18": 5128 * 346 - 612470,
     "al19": 19840 * 18 - 47260,
     "al20": 48750 * 380 - 7384500,
+    # Hard tier: a*b - c*d + e, each value read from the fact of that role by name.
+    "al21": 94245 * 635 - 4149 * 989 + 521809,
+    "al22": 43337 * 557 - 8726 * 994 + 616223,
+    "al23": 11523 * 281 - 4489 * 306 + 230837,
+    "al24": 95207 * 459 - 4143 * 405 + 406242,
+    "al25": 60326 * 500 - 9538 * 880 + 700652,
+    "al26": 35971 * 701 - 6314 * 115 + 184838,
+    "al27": 43009 * 984 - 9182 * 828 + 416964,
+    "al28": 17148 * 998 - 1254 * 276 + 463814,
+    "al29": 23270 * 292 - 3569 * 752 + 113447,
+    "al30": 35530 * 634 - 2417 * 310 + 532221,
+    "al31": 97298 * 582 - 3830 * 174 + 335664,
+    "al32": 64782 * 161 - 6128 * 618 + 758082,
+    "al33": 58680 * 418 - 3503 * 355 + 299726,
+    "al34": 80645 * 668 - 2950 * 357 + 961350,
+    "al35": 38907 * 476 - 7845 * 733 + 587688,
+    "al36": 41153 * 856 - 4523 * 333 + 186529,
+    "al37": 30663 * 553 - 1336 * 818 + 147361,
+    "al38": 61919 * 114 - 1351 * 139 + 415584,
+    "al39": 96357 * 685 - 8385 * 475 + 810810,
+    "al40": 44170 * 921 - 4495 * 522 + 795009,
 }
 
 
@@ -41,16 +62,27 @@ class CompareTest(unittest.TestCase):
     def test_every_case_answer_matches_the_independent_computation(self):
         self.assertEqual({c["id"]: c["answer"] for c in compare.CASES}, EXPECTED)
 
-    def test_each_case_has_three_facts_whose_first_two_multiply_and_third_subtracts(self):
-        for case in compare.CASES:
+    def test_each_easy_case_has_three_facts_whose_first_two_multiply_and_third_subtracts(self):
+        for case in [c for c in compare.CASES if c["tier"] == "easy"]:
             first, second, third = (int(v) for v in case["facts"].values())
             self.assertEqual(len(case["facts"]), 3, case["id"])
             self.assertEqual(first * second - third, case["answer"], case["id"])
             self.assertGreaterEqual(len(str(first)), 4, case["id"])
             self.assertTrue(all(name == name.lower() for name in case["facts"]), case["id"])
 
-    def test_ids_are_unique_and_there_are_twenty(self):
-        self.assertEqual(len({c["id"] for c in compare.CASES}), 20)
+    def test_each_hard_case_has_five_facts_two_distractors_and_fits_the_step_cap(self):
+        hard = [c for c in compare.CASES if c["tier"] == "hard"]
+        self.assertEqual(len(hard), 20)
+        for case in hard:
+            self.assertEqual(len(case["facts"]), 7, case["id"])
+            self.assertTrue(all(name == name.lower() for name in case["facts"]), case["id"])
+        # 5 lookups + 1 calculator call + 1 Final Answer, with 2 to spare.
+        self.assertEqual(compare.MAX_STEPS, 5 + 1 + 1 + 2)
+        self.assertIn(f"up to {compare.MAX_STEPS} steps", compare.WITH)
+
+    def test_ids_are_unique_and_there_are_forty_in_two_tiers(self):
+        self.assertEqual(len({c["id"] for c in compare.CASES}), 40)
+        self.assertEqual([c["tier"] for c in compare.CASES], ["easy"] * 20 + ["hard"] * 20)
 
     def test_without_puts_the_facts_in_one_prompt(self):
         fake = FakeComplete(["quick\nAnswer: 3445120"])
