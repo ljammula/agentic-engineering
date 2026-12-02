@@ -1,0 +1,128 @@
+{
+ "id": "reflexion",
+ "title": "Reflexion",
+ "aliases": [
+  "verbal reinforcement learning"
+ ],
+ "canonical": "Reflexion",
+ "summary": "After a failed attempt that an external check judged, the model writes a short lesson in words; the lessons, not the old attempts, are stored and given to the next trial.",
+ "problem": "A retry that repeats the same prompt repeats the same mistake, and a retry that carries the whole failed transcript spends its context on the error instead of on the fix.",
+ "flow": [
+  "task + lessons so far --> [1 attempt] --> an answer",
+  "answer --> [2 judge] --> external check by code: solved | list of failed constraints",
+  "failed --> [3 reflect] --> one-sentence lesson --> memory",
+  "memory --> next trial (at most 4) | stop unsolved"
+ ],
+ "use_when": "The task is tried more than once and something outside the model (tests, a checker, an environment) says exactly what failed.",
+ "not_for": "tasks with no external signal, where the model would judge its own failure, or one-shot tasks that cannot be retried",
+ "cost": "Up to 4 attempts plus up to 3 reflection calls instead of 1 call; a vague or wrong lesson sends later trials the wrong way, and the memory grows with every failure unless it is capped.",
+ "confused_with": [
+  {
+   "id": "reflection",
+   "difference": "reflection critiques and revises one draft inside a single run and keeps nothing; reflexion keeps lessons from failed trials, judged by an outside signal, for the next trial"
+  },
+  {
+   "id": "learning",
+   "difference": "reflexion's lessons last for one task's trials; learning keeps what was learned across tasks, with a person approving the change"
+  }
+ ],
+ "requires": [
+  "reflection",
+  "memory"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/reflexion/example.py",
+  "expect": "solved=true trials=[1-4] lessons=\\d\\n(b\\w{5}, ){4}b\\w{5}$"
+ },
+ "references": [
+  {
+   "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+   "url": "https://arxiv.org/abs/2303.11366",
+   "kind": "paper",
+   "year": 2023
+  },
+  {
+   "title": "Self-Refine: Iterative Refinement with Self-Feedback",
+   "url": "https://arxiv.org/abs/2303.17651",
+   "kind": "paper",
+   "year": 2023
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why does the next trial get the lesson and not the failed attempt?",
+   "options": [
+    {
+     "text": "The lesson is short and says what to change; the transcript repeats the error and fills the context",
+     "correct": true,
+     "why": "Reflexion stores reflective text in an episodic memory, not the trajectory."
+    },
+    {
+     "text": "The model cannot read its earlier output",
+     "correct": false,
+     "why": "It could; carrying it is a choice that costs context."
+    },
+    {
+     "text": "Lessons are cheaper to verify",
+     "correct": false,
+     "why": "Code verifies the attempt, not the lesson."
+    }
+   ]
+  },
+  {
+   "question": "What judges whether a trial failed?",
+   "options": [
+    {
+     "text": "An external check, here code that tests each constraint",
+     "correct": true,
+     "why": "The signal is what makes the lesson specific and honest."
+    },
+    {
+     "text": "The same model, asked if it is happy with its answer",
+     "correct": false,
+     "why": "A self-judgment is reflection, and can pass a wrong answer."
+    },
+    {
+     "text": "The lesson itself",
+     "correct": false,
+     "why": "A lesson is written after the verdict, not before."
+    }
+   ]
+  },
+  {
+   "question": "What stops the loop?",
+   "options": [
+    {
+     "text": "A solved check or the trial cap, whichever comes first",
+     "correct": true,
+     "why": "A cap bounds cost; a loop that waits for success may never end."
+    },
+    {
+     "text": "The model decides it has learned enough",
+     "correct": false,
+     "why": "Control flow stays in code."
+    },
+    {
+     "text": "The memory filling up",
+     "correct": false,
+     "why": "The memory is not the stop rule."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a colleague why a retry loop writes a one-sentence lesson after each failure instead of just retrying. 60 seconds.",
+  "rubric": [
+   "names the failure: the same mistake repeated, or a context full of failed transcript",
+   "says what judges failure and what is carried forward",
+   "names the cost: more calls, a possibly wrong lesson, the cap"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

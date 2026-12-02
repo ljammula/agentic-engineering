@@ -256,7 +256,7 @@
   {
    "id": "reflexion",
    "title": "Reflexion",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
     "url": "https://arxiv.org/abs/2303.11366",
@@ -267,7 +267,7 @@
   {
    "id": "tree_of_thoughts",
    "title": "Tree of Thoughts",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
     "url": "https://arxiv.org/abs/2305.10601",
@@ -432,7 +432,7 @@
   {
    "id": "structured_outputs",
    "title": "Structured outputs",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Structured outputs - Claude Platform Docs",
     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",

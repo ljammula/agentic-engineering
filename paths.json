@@ -10,7 +10,8 @@
     "routing",
     "parallelization",
     "human_in_the_loop",
-    "context_engineering"
+    "context_engineering",
+    "structured_outputs"
    ],
    "requires": [],
    "summary": "The building blocks every later pattern uses, and the one that keeps a person in charge."
@@ -43,7 +44,9 @@
     "reasoning",
     "evaluation",
     "self_consistency",
-    "llm_as_judge"
+    "llm_as_judge",
+    "reflexion",
+    "tree_of_thoughts"
    ],
    "requires": [
     "foundations"
