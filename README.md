@@ -135,14 +135,18 @@ shows a Notes band, newest date first, only when notes exist.
 | `src/compare.js` | the unit's "With and without" tables (text nodes only; takes the element factory); ES module, tested under node |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
 | `src/explain.js` | the unit's first section "Explain it in 10 minutes" and last section "Learn more with an LLM" (copy button); ES module, tested under node |
+| `src/player.js` | the step player's pure logic (current step, Next/Prev/first/last, "Step 3 of 9", key to move, step to diagram stage); ES module, tested under node |
+| `src/player_view.js` | the "Step through a recorded run" block under each flow diagram: loads `traces/<id>.js` on first click, shows one step, lights the step's stage with `Diagram.highlight`; classic script |
+| `trace_files.py` | build helpers: the player's fields of a trace, the step-to-stage map, the `traces/<id>.js` script text |
+| `diagram.py`, `diagram_check.py` | the swimlane diagram of each `pattern.json` `diagram`, and its "diagrams valid" check: one `{actor, steps?}` per flow stage; `steps` lists the trace step `name`s that belong to the stage (optional, only with a `trace.json`; each name must occur in the trace, in at most one stage; unlisted steps light no stage) |
 | `src/review.js` | pure spaced-repetition logic (Leitner boxes, due queue, stats, progress file parse); ES module, tested under node |
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
 | `build.py` | writes `docs/` (the Measured band after Coverage, with one row per pattern and result label); `--check` exits 1 naming stale files |
 | `verify.py` | data and site checks |
 | `tests/`, `src/*.test.js` | unittest for build, catalogue, verify, `new_pattern.py` and `live.py` (pattern tests run with `python3 -m unittest discover -s patterns -t .`); `node --test src/*.test.js` for quiz logic |
-| `docs/` | generated site (committed), including `video/aag-demo.mp4` and `video/captions.vtt` |
+| `docs/` | generated site (committed), including `video/aag-demo.mp4`, `video/captions.vtt` and `traces/<id>.js`, one per pattern with a `trace.json` (`window.AE_TRACES[<id>]` = source, model, outcome, steps; loaded by a script tag, so it works from `file://`; `build.py --check` also names a trace file no pattern owns) |
 
-Build turns `src/quiz.js`, `src/review.js` and `src/compare.js` into classic scripts exposing `window.Quiz`, `window.Review` and `window.Compare`, because browsers
+Build turns `src/quiz.js`, `src/review.js`, `src/compare.js`, `src/explain.js`, `src/diagram.js` and `src/player.js` into classic scripts exposing `window.Quiz`, `window.Review`, `window.Compare`, `window.Explain`, `window.Diagram` and `window.Player`, because browsers
 block ES modules on `file://`. Each pattern with traces shows them side by side (without, with), labelled by source (`trace_sources`: scripted, recorded, live, illustrative); illustrative traces are hand-written and drawn dashed. The Recorded runs band plays the captioned demo video.
 
 With concepts, the page gains the band (after Choosing), a "Building" nav link, a path filter option, an `agent-configs @ <commit>`

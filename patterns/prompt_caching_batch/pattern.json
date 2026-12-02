@@ -125,10 +125,18 @@
    "actor": "code"
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run",
+    "first_json"
+   ]
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "valid_answer",
+    "accept_batch"
+   ]
   }
  }
 }

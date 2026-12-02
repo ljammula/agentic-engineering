@@ -106,7 +106,10 @@
    "actor": "model"
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "gate"
+   ]
   },
   "4": {
    "actor": "code"

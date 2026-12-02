@@ -52,13 +52,23 @@
  "reviewed": {"by": "ljammula", "date": "2026-12-01"},
  "diagram": {
   "1": {
-   "actor": "tool"
+   "actor": "tool",
+   "steps": [
+    "screen"
+   ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run",
+    "parse_action"
+   ]
   },
   "3": {
-   "actor": "tool"
+   "actor": "tool",
+   "steps": [
+    "apply_action"
+   ]
   }
  }
 }

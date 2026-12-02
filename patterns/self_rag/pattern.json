@@ -136,16 +136,29 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "decide"
+   ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "top_docs",
+    "relevant_docs"
+   ]
   },
   "3": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "answer_once"
+   ]
   },
   "4": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "supported"
+   ]
   }
  }
 }

@@ -133,7 +133,11 @@
    "actor": "model"
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "validate_plan",
+    "validate_fields"
+   ]
   },
   "4": {
    "actor": "tool"

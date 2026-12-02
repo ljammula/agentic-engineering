@@ -1,0 +1,141 @@
+// The "Step through a recorded run" block of a unit: loads the pattern's trace on first use, shows one step at a
+// time and lights the matching stage of the unit's flow diagram. Classic script (window.PlayerView); the logic is in
+// player.js (window.Player) and the diagram mark in diagram.js (window.Diagram). Every value goes in as a text node.
+(function () {
+  "use strict";
+  var P = window.Player;
+  var D = window.Diagram;
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  // Register the pattern's trace by loading traces/<id>.js (a script, so it works from file://).
+  function loadTrace(id, done) {
+    var registry = (window.AE_TRACES = window.AE_TRACES || {});
+    if (registry[id]) { done(null, registry[id]); return; }
+    var script = document.createElement("script");
+    script.src = "traces/" + id + ".js";
+    script.onload = function () { done(registry[id] ? null : new Error("empty"), registry[id]); };
+    script.onerror = function () { done(new Error("missing")); };
+    document.head.appendChild(script);
+  }
+
+  function glyph(actor) {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "dg-glyph");
+    svg.setAttribute("viewBox", "0 0 26 18");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var use = document.createElementNS(SVG_NS, "use");
+    use.setAttribute("href", "#glyph-" + actor);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function textBlock(h, title, text) {
+    return h("div", { class: "pl-block" },
+      h("p", { class: "pl-label", text: title }),
+      h("pre", { class: "pl-text", tabindex: "0", text: text }));
+  }
+
+  function stepCard(h, trace, state) {
+    var step = P.current(state);
+    var card = h("div", { class: "pl-card" },
+      h("p", { class: "pl-head" },
+        h("span", { class: "pl-actor pl-actor-" + step.actor }, glyph(step.actor), " " + step.actor),
+        h("span", { class: "pl-name", text: step.name })));
+    if (step.system) card.appendChild(textBlock(h, "System", step.system));
+    if (step.input) card.appendChild(textBlock(h, "Input", step.input));
+    if (step.output) card.appendChild(textBlock(h, "Output", step.output));
+    var tokens = trace.source === "scripted" ? null : P.tokensLine(step.tokens);
+    if (tokens) card.appendChild(h("p", { class: "pl-line muted", text: "Tokens: " + tokens }));
+    if (step.note) card.appendChild(h("p", { class: "pl-line", text: "Note: " + step.note }));
+    if (P.atEnd(state)) card.appendChild(h("p", { class: "pl-outcome", text: "Run outcome: " + trace.outcome }));
+    return card;
+  }
+
+  // Scroll the diagram sideways, never the page, so the lit stage is in view.
+  function revealStage(svg) {
+    var scroller = svg.closest(".dg-scroll");
+    var node = svg.querySelector('[aria-current="step"]');
+    if (!scroller || !node || scroller.scrollWidth <= scroller.clientWidth) return;
+    var box = scroller.getBoundingClientRect();
+    var at = node.getBoundingClientRect();
+    scroller.scrollLeft = Math.max(0, scroller.scrollLeft + (at.left - box.left) - (box.width - at.width) / 2);
+  }
+
+  function markDiagram(root, stage) {
+    var svg = root.closest(".unit") && root.closest(".unit").querySelector(".dg-svg");
+    if (!svg) return;
+    D.highlight(svg, stage);
+    if (stage !== null) revealStage(svg);
+  }
+
+  function setDisabled(btn, off) {
+    // aria-disabled, not disabled: a disabled button would drop the focus the keyboard user is on.
+    btn.setAttribute("aria-disabled", off ? "true" : "false");
+  }
+
+  function playerBody(h, u, trace) {
+    var state = P.create(trace.steps);
+    var prevBtn = h("button", { type: "button", class: "btn", text: "Prev" });
+    var nextBtn = h("button", { type: "button", class: "btn primary", text: "Next" });
+    var count = h("span", { class: "pl-count" });
+    var cardHost = h("div", { class: "pl-card-host" });
+    var live = h("p", { class: "visually-hidden", "aria-live": "polite" });
+    var root = h("div", { class: "pl-body", role: "group", "aria-label": "Step player" },
+      h("p", { class: "muted pl-source", text: P.sourceLine(trace) }),
+      h("p", { class: "pl-controls" }, prevBtn, " ", nextBtn, " ", count), cardHost, live);
+
+    function show(announce) {
+      count.textContent = P.label(state);
+      setDisabled(prevBtn, P.atStart(state));
+      setDisabled(nextBtn, P.atEnd(state));
+      cardHost.textContent = "";
+      cardHost.appendChild(stepCard(h, trace, state));
+      markDiagram(root, P.stageOf(u.step_stages, state));
+      if (announce) live.textContent = P.announcement(state);
+    }
+    function move(action) {
+      state = P.apply(state, action);
+      show(true);
+    }
+    prevBtn.addEventListener("click", function () { move("prev"); });
+    nextBtn.addEventListener("click", function () { move("next"); });
+    root.addEventListener("keydown", function (e) {
+      var action = P.keyAction(e.key);
+      if (!action || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      move(action);
+    });
+    root.show = show;
+    return root;
+  }
+
+  // `h` is the page's element factory. The unit `u` carries `has_trace`, `trace_steps` and `step_stages`.
+  function block(h, u) {
+    var host = h("div", { class: "player" });
+    var start = h("button", { type: "button", class: "btn", text: "Step through the run (" + u.trace_steps + " steps)" });
+    var problem = h("p", { class: "muted", role: "status" });
+    start.addEventListener("click", function () {
+      start.setAttribute("aria-disabled", "true");
+      loadTrace(u.id, function (err, trace) {
+        if (err) {
+          start.setAttribute("aria-disabled", "false");
+          problem.textContent = "The recorded run could not be loaded.";
+          return;
+        }
+        var body = playerBody(h, u, trace);
+        host.textContent = "";
+        host.appendChild(h("h5", { class: "pl-title", text: "Step through a recorded run" }));
+        host.appendChild(body);
+        body.show(false);
+        body.querySelector(".btn.primary").focus();
+      });
+    });
+    host.appendChild(h("h5", { class: "pl-title", text: "Step through a recorded run" }));
+    host.appendChild(h("p", { class: "muted", text: "Walk the example's recorded run one step at a time; the stage it belongs to lights up above." }));
+    host.appendChild(h("p", {}, start, " ", problem));
+    return host;
+  }
+
+  window.PlayerView = { block: block };
+})();

@@ -141,10 +141,18 @@
    "actor": "code"
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run"
+   ]
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "french_translator",
+    "spanish_translator",
+    "run_specialist"
+   ]
   },
   "4": {
    "actor": "model"

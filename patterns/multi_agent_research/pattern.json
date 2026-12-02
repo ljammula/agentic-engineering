@@ -134,10 +134,18 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "parse_plan"
+   ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "retrieve",
+    "subagent",
+    "parse_findings"
+   ]
   },
   "3": {
    "actor": "model"

@@ -44,10 +44,16 @@
  "example": {"file": "example.py", "run": "AE_MODEL=openai:<model> python3.12 patterns/tool_interface_design/example.py", "expect": "Booked Cedar on 2026-12-10"},
  "diagram": {
   "1": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "run"
+   ]
   },
   "2": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "book_room"
+   ]
   },
   "3": {
    "actor": "model"

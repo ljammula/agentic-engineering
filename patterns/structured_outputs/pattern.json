@@ -126,10 +126,17 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run",
+    "extract_json"
+   ]
   },
   "2": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "validate"
+   ]
   },
   "3": {
    "actor": "model"

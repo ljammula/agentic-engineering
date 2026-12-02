@@ -130,13 +130,19 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "choose"
+   ]
   },
   "2": {
    "actor": "code"
   },
   "3": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run"
+   ]
   }
  }
 }

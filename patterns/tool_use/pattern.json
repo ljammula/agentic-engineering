@@ -123,10 +123,17 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run"
+   ]
   },
   "2": {
-   "actor": "tool"
+   "actor": "tool",
+   "steps": [
+    "get_exchange_rate",
+    "convert"
+   ]
   },
   "3": {
    "actor": "model"

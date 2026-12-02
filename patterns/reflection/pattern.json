@@ -107,10 +107,18 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "evaluate",
+    "extract_json",
+    "hard_checks"
+   ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run"
+   ]
   },
   "3": {
    "actor": "person"

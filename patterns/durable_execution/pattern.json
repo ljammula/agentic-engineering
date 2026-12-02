@@ -127,13 +127,22 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "parse_tasks"
+   ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "parse_order"
+   ]
   },
   "3": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "parse_summary"
+   ]
   }
  }
 }

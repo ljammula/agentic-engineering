@@ -114,13 +114,22 @@
    "actor": "code"
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "first_json_object"
+   ]
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "parse_plan"
+   ]
   },
   "4": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "model"
+   ]
   },
   "5": {
    "actor": "model"

@@ -170,8 +170,39 @@ class CheckDiagramsTest(unittest.TestCase):
         self.assertIn("actor 'robot' is not one of", problems[0])
 
     def test_extra_field_on_a_stage(self):
-        self.edit(lambda p: p["diagram"].update({"1": {"actor": "model", "steps": []}}))
+        self.edit(lambda p: p["diagram"].update({"1": {"actor": "model", "colour": "red"}}))
         self.assertEqual(len(verify.check_diagrams(self.root)), 1)
+
+    def set_steps(self, stage, steps):
+        self.edit(lambda p: p["diagram"][stage].update(steps=steps))
+
+    def test_steps_named_in_the_trace_pass(self):
+        self.set_steps("1", ["main"])
+        self.assertEqual(verify.check_diagrams(self.root), [])
+
+    def test_unknown_step_name(self):
+        self.set_steps("2", ["main", "nope"])
+        self.assertEqual(verify.check_diagrams(self.root),
+                         ["diagram one: stage 2 step 'nope' is not a step name in trace.json"])
+
+    def test_name_in_two_stages(self):
+        self.set_steps("1", ["main"])
+        self.set_steps("2", ["main"])
+        self.assertEqual(verify.check_diagrams(self.root),
+                         ["diagram one: step 'main' is in stages 1, 2; it may be in one"])
+
+    def test_steps_without_a_trace(self):
+        (self.path.parent / "trace.json").unlink()
+        self.set_steps("1", ["main"])
+        self.assertEqual(verify.check_diagrams(self.root),
+                         ["diagram one: stage 1 has steps but the pattern has no trace.json"])
+
+    def test_steps_must_be_a_non_empty_list_of_names(self):
+        for bad in ([], "main", [""], [3]):
+            with self.subTest(bad=bad):
+                self.set_steps("1", bad)
+                self.assertEqual(verify.check_diagrams(self.root),
+                                 ["diagram one: stage 1 steps must be a non-empty list of non-empty names"])
 
     def test_stage_label_over_80_characters(self):
         long = "x" * 81

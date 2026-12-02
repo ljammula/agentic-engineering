@@ -44,7 +44,10 @@
  "example": {"file": "example.py", "run": "AE_MODEL=claude-cli python3.12 patterns/codeact/example.py", "expect": "^25$"},
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run"
+   ]
   },
   "2": {
    "actor": "code"

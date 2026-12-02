@@ -120,16 +120,29 @@
  },
  "diagram": {
   "1": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "render",
+    "size"
+   ]
   },
   "2": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "summarise"
+   ]
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "compact"
+   ]
   },
   "4": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run"
+   ]
   }
  }
 }

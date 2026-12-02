@@ -104,7 +104,11 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run",
+    "validate_label"
+   ]
   },
   "2": {
    "actor": "code"

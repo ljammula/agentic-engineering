@@ -138,13 +138,24 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "run"
+   ]
   },
   "2": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "parse_json",
+    "next_step"
+   ]
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "system_for",
+    "prompt_for"
+   ]
   },
   "4": {
    "actor": "code"

@@ -49,7 +49,10 @@
    "actor": "code"
   },
   "2": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "traced"
+   ]
   },
   "3": {
    "actor": "person"

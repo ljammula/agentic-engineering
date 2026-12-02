@@ -115,7 +115,10 @@
    "actor": "tool"
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "run"
+   ]
   }
  }
 }

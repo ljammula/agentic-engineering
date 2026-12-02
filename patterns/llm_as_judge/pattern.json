@@ -130,13 +130,20 @@
  },
  "diagram": {
   "1": {
-   "actor": "model"
+   "actor": "model",
+   "steps": [
+    "judge_once",
+    "extract_json"
+   ]
   },
   "2": {
    "actor": "model"
   },
   "3": {
-   "actor": "code"
+   "actor": "code",
+   "steps": [
+    "run"
+   ]
   }
  }
 }

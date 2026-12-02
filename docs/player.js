@@ -1,0 +1,68 @@
+(function () {
+// The step player's logic over a recorded run: which step is current, how it is labelled, what a key does.
+// No DOM access, no mutation: every move returns a new state. Works as an ES module under node;
+// build.py turns it into window.Player.
+
+function create(steps) {
+  return { steps, index: 0 };
+}
+
+function at(state, index) {
+  const last = state.steps.length - 1;
+  return { steps: state.steps, index: Math.max(0, Math.min(last, index)) };
+}
+
+function next(state) { return at(state, state.index + 1); }
+function prev(state) { return at(state, state.index - 1); }
+function first(state) { return at(state, 0); }
+function last(state) { return at(state, state.steps.length - 1); }
+function goto(state, i) { return at(state, Number.isInteger(i) ? i : state.index); }
+
+function current(state) { return state.steps[state.index]; }
+function atStart(state) { return state.index === 0; }
+function atEnd(state) { return state.index === state.steps.length - 1; }
+
+function label(state) {
+  return "Step " + (state.index + 1) + " of " + state.steps.length;
+}
+
+// The text a screen reader hears after a move.
+function announcement(state) {
+  const step = current(state);
+  return label(state) + ": " + step.actor + ", " + step.name;
+}
+
+const KEY_ACTIONS = { ArrowRight: "next", ArrowLeft: "prev", Home: "first", End: "last" };
+
+// The move a key stands for, or null for any other key.
+function keyAction(key) {
+  return Object.prototype.hasOwnProperty.call(KEY_ACTIONS, key) ? KEY_ACTIONS[key] : null;
+}
+
+const MOVES = { next, prev, first, last };
+
+function apply(state, action) {
+  return Object.prototype.hasOwnProperty.call(MOVES, action) ? MOVES[action](state) : state;
+}
+
+// The diagram stage the current step belongs to, from build's {"<step index>": stage} map; null when unmapped.
+function stageOf(stepStages, state) {
+  const n = stepStages ? stepStages[String(state.index)] : undefined;
+  return n === undefined ? null : n;
+}
+
+// "Recorded live on claude-cli:haiku" / "Scripted model: canned answers, no live call".
+function sourceLine(trace) {
+  if (trace.source === "live") return "Recorded live on " + trace.model;
+  if (trace.source === "scripted") return "Scripted model: canned answers, no live call";
+  return "Recorded run (" + trace.source + ", " + trace.model + ")";
+}
+
+function tokensLine(tokens) {
+  if (!tokens) return null;
+  return tokens.output + " output tokens; " + tokens.input +
+    " input tokens (a CLI run counts the CLI's own prompt too)";
+}
+
+window.Player = { create, next, prev, first, last, goto, current, atStart, atEnd, label, announcement, keyAction, apply, stageOf, sourceLine, tokensLine };
+})();
