@@ -289,7 +289,7 @@
   {
    "id": "self_rag",
    "title": "Self-RAG",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
     "url": "https://arxiv.org/abs/2310.11511",
@@ -322,7 +322,7 @@
   {
    "id": "multi_agent_research",
    "title": "Multi-agent research system",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "How we built our multi-agent research system",
     "url": "https://www.anthropic.com/research/multi-agent-research-system",
@@ -344,7 +344,7 @@
   {
    "id": "agent_skills",
    "title": "Agent skills",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Equipping agents with Agent Skills",
     "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",

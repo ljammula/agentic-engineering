@@ -1,0 +1,131 @@
+{
+ "id": "agent_skills",
+ "title": "Agent skills",
+ "aliases": [
+  "progressive disclosure",
+  "skills"
+ ],
+ "canonical": "Agent Skills",
+ "summary": "Each skill is a folder of instructions; only its name and one-line description sit in the agent's context, and the full instructions load only when the agent picks that skill for the task.",
+ "problem": "Putting every procedure the agent might need into one prompt fills the context window with instructions that mostly do not apply, so the prompt grows with every capability added and the relevant rules compete with the rest.",
+ "flow": [
+  "task + skill names and descriptions --> [1 choose] --> one skill name (unknown name = error)",
+  "skill name --> [2 load] --> that skill's full instructions into the system prompt",
+  "task --> [3 do] --> result, checked in code against the output format the skill promises"
+ ],
+ "use_when": "The agent has many reusable procedures, each long, and any one task needs only one or two of them.",
+ "not_for": "a few short rules every task needs (put them in the prompt), or skills that need no instructions beyond a tool call",
+ "cost": "An extra model call to choose, and a wrong or missing choice means the right instructions never load. Descriptions must stay accurate and distinct or skills get confused. Third-party skills are instructions your agent will follow, so they need the same audit as code.",
+ "confused_with": [
+  {
+   "id": "context_engineering",
+   "difference": "context engineering is the whole job of deciding what the model sees; skills are one technique inside it, loading procedures on demand"
+  },
+  {
+   "id": "tool_use",
+   "difference": "a tool is something the model calls and gets a result back from; a skill is text that changes how the model works once loaded"
+  },
+  {
+   "id": "routing",
+   "difference": "routing sends an input to a separate handler; a skill picks which instructions the same agent reads"
+  }
+ ],
+ "requires": [
+  "context_engineering"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/agent_skills/example.py",
+  "expect": "skill=unit_convert\\s+result=RESULT: 42\\.2 km"
+ },
+ "references": [
+  {
+   "title": "Equipping agents for the real world with Agent Skills",
+   "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Agent Skills overview",
+   "url": "https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "What is in the context before the agent has picked a skill?",
+   "options": [
+    {
+     "text": "Each skill's name and one-line description",
+     "correct": true,
+     "why": "That is enough to choose; the full instructions stay out until needed."
+    },
+    {
+     "text": "Every skill's full instructions",
+     "correct": false,
+     "why": "That is the cost progressive disclosure avoids."
+    },
+    {
+     "text": "Nothing about skills, which are found by search",
+     "correct": false,
+     "why": "The agent needs the descriptions to pick one."
+    }
+   ]
+  },
+  {
+   "question": "The model replies 'I would use date_math'. What does the code do?",
+   "options": [
+    {
+     "text": "Rejects it as an unknown skill name",
+     "correct": true,
+     "why": "Only an exact name loads instructions; the code does not guess."
+    },
+    {
+     "text": "Loads date_math because the name appears",
+     "correct": false,
+     "why": "Substring matching lets stray text choose a skill."
+    },
+    {
+     "text": "Loads every skill to be safe",
+     "correct": false,
+     "why": "That defeats the point and hides the error."
+    }
+   ]
+  },
+  {
+   "question": "Why does the code check the skill's reply format?",
+   "options": [
+    {
+     "text": "The skill promised a format, and code can verify that promise cheaply",
+     "correct": true,
+     "why": "A reply that does not match shows the instructions were not followed."
+    },
+    {
+     "text": "To pick the next skill",
+     "correct": false,
+     "why": "Format checking does not choose anything."
+    },
+    {
+     "text": "To shorten the context",
+     "correct": false,
+     "why": "The check runs after the reply and saves no context."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a colleague why an agent's procedures are kept as skills instead of one long prompt. 60 seconds.",
+  "rubric": [
+   "names the failure: a prompt that grows with every capability and buries the relevant rules",
+   "says only name and description are loaded up front, and full instructions load on the pick, which code validates",
+   "names the cost: a bad pick means the right instructions never load, and skills are instructions to audit"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

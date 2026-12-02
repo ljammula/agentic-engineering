@@ -1,0 +1,132 @@
+{
+ "id": "multi_agent_research",
+ "title": "Multi-agent research system",
+ "aliases": [
+  "lead agent with parallel subagents",
+  "breadth-first research agents"
+ ],
+ "canonical": "Multi-agent research system",
+ "summary": "A lead agent plans a research question, spawns subagents that each search in their own context in parallel, then combines their findings into one answer with citations.",
+ "problem": "One agent working through a broad question fills its context with every search result, runs the directions one after another, and loses early findings as the window fills.",
+ "flow": [
+  "question --> [1 plan] --> 1-4 research questions (shape and count validated)",
+  "each question --> [2 subagent, own context, concurrent] --> findings, each with a source id it was actually given",
+  "findings --> [3 synthesise] --> answer citing source ids; a citation no finding backs is rejected"
+ ],
+ "use_when": "The question is broad and splits into independent directions to search at once, and the answer is worth several times the cost of a single chat.",
+ "not_for": "tasks where every step depends on the last, or where agents need one shared context; the source reports multi-agent runs using about 15 times the tokens of a chat",
+ "cost": "Many more tokens than one agent (the source measured about 15 times a chat), a plan call, one call per subagent and a synthesis call. A subagent that misreads a passage sends a wrong finding up, and the citation check only proves the source was supplied, not that it says that.",
+ "confused_with": [
+  {
+   "id": "orchestrator_workers",
+   "difference": "there the orchestrator splits a task into fixed subtasks for workers; here subagents run open-ended searches, each in its own context, and report findings with sources"
+  },
+  {
+   "id": "agents_as_tools",
+   "difference": "there a manager calls specialist agents like tools and keeps control of the conversation; here the lead hands off whole research questions and only reads back the findings"
+  },
+  {
+   "id": "parallelization",
+   "difference": "parallelization runs fixed calls at once; here a model decides how many searches there are and each search is an agent"
+  }
+ ],
+ "requires": [
+  "orchestrator_workers",
+  "parallelization"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/multi_agent_research/example.py",
+  "expect": "answer=[^\\n]*Brindle Band[^\\n]*249"
+ },
+ "references": [
+  {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/research/multi-agent-research-system",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why does each subagent get its own context instead of the lead's full history?",
+   "options": [
+    {
+     "text": "It reads only its question and its own passages, so one direction cannot crowd out another",
+     "correct": true,
+     "why": "Separate windows add capacity for parallel reasoning and keep results from mixing."
+    },
+    {
+     "text": "It lets the subagents see each other's findings and agree",
+     "correct": false,
+     "why": "They run concurrently and cannot see each other."
+    },
+    {
+     "text": "It saves tokens compared with one agent",
+     "correct": false,
+     "why": "Total tokens go up, not down."
+    }
+   ]
+  },
+  {
+   "question": "The lead's answer cites [d15], but no subagent returned d15. What happens?",
+   "options": [
+    {
+     "text": "Code rejects the answer",
+     "correct": true,
+     "why": "A citation must trace to a finding; code checks that, not the model."
+    },
+    {
+     "text": "The answer is kept and d15 is looked up",
+     "correct": false,
+     "why": "The lead may only cite what the subagents returned."
+    },
+    {
+     "text": "The lead is asked whether it is sure",
+     "correct": false,
+     "why": "That would hand a check back to the model."
+    }
+   ]
+  },
+  {
+   "question": "Which task suits this pattern least?",
+   "options": [
+    {
+     "text": "A chain of steps where each one needs the result of the one before",
+     "correct": true,
+     "why": "Nothing can run in parallel and the agents would need a shared context."
+    },
+    {
+     "text": "Comparing three products on price and specs",
+     "correct": false,
+     "why": "Independent lookups that split cleanly."
+    },
+    {
+     "text": "Listing the members of many separate teams",
+     "correct": false,
+     "why": "Breadth-first and independent, the case it was built for."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a team lead why a research question is split across several agents instead of one. 60 seconds.",
+  "rubric": [
+   "names the failure: one context filling with every search, directions run one at a time",
+   "says what code checks: plan size, finding shape, sources the subagent was given, citations backed by findings",
+   "names the cost: many times the tokens, and a wrong finding still gets cited"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}
