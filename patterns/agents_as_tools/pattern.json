@@ -135,5 +135,19 @@
   "file": "example.py",
   "run": "AE_MODEL=openai:<model> python3 patterns/agents_as_tools/example.py",
   "expect": "(?s)^(?=.*bonjour)(?=.*buen)"
+ },
+ "diagram": {
+  "1": {
+   "actor": "code"
+  },
+  "2": {
+   "actor": "model"
+  },
+  "3": {
+   "actor": "code"
+  },
+  "4": {
+   "actor": "model"
+  }
  }
 }

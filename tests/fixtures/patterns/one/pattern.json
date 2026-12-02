@@ -8,7 +8,7 @@
  "summary": "Native summary of one.",
  "problem": "Native problem of one.",
  "flow": [
-  "native --> flow"
+  "in --> [1 ask] --> [2 check] --> out"
  ],
  "use_when": "when native",
  "not_for": "nothing native",
@@ -57,5 +57,13 @@
    "says what one does",
    "names its limit"
   ]
+ },
+ "diagram": {
+  "1": {
+   "actor": "model"
+  },
+  "2": {
+   "actor": "code"
+  }
  }
 }

@@ -8,7 +8,7 @@
  "summary": "Native summary of solo.",
  "problem": "Native problem of solo.",
  "flow": [
-  "native --> flow"
+  "in --> [1 ask] --> out"
  ],
  "use_when": "when native",
  "not_for": "nothing native",
@@ -57,5 +57,10 @@
    "says what solo does",
    "names its limit"
   ]
+ },
+ "diagram": {
+  "1": {
+   "actor": "model"
+  }
  }
 }

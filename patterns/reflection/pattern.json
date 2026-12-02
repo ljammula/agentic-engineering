@@ -104,5 +104,16 @@
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/reflection/example.py",
   "expect": "passed=true.*\\n.*solar"
+ },
+ "diagram": {
+  "1": {
+   "actor": "model"
+  },
+  "2": {
+   "actor": "model"
+  },
+  "3": {
+   "actor": "person"
+  }
  }
 }

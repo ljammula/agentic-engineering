@@ -11,6 +11,7 @@ from pathlib import Path
 from catalogue import load_entries, load_paths
 from compare_check import check_comparisons
 from live import Outcome, examples, judge
+from diagram_check import check_diagrams
 from explain import BUDGET_MINUTES, HEADINGS, PROMPT_MAX_WORDS, explain_minutes, learn_prompt
 from notes import checks_path, note_files, parse_note
 
@@ -618,6 +619,7 @@ def run(root=ROOT, deny=None, require_deny=None):
         ("no external resource loads", lambda: check_no_external_loads(docs)),
         ("patterns complete", lambda: check_patterns(root)),
         ("comparisons valid", lambda: check_comparisons(root)),
+        ("diagrams valid", lambda: check_diagrams(root)),
         ("explain walkthrough within budget, learn prompt complete", lambda: check_explain(root)),
         ("traces current, in schema and within budget", lambda: check_traces(root)),
     ]

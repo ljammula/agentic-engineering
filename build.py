@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from catalogue import load_catalogue, load_entries, load_paths, load_practices
+from diagram import render_diagram, render_legend, render_strip, sprite
 from notes import load_notes
 
 ROOT = Path(__file__).resolve().parent
@@ -137,13 +138,14 @@ def render_card(u):
         f'<li><a class="card" data-state="{esc(state)}" href="#u-{esc(u["id"])}">'
         f'<span class="card-title">{esc(u["title"])}</span>'
         f'<span class="badges">{badges}</span>'
+        f'{render_strip(u)}'
         f'<span class="card-problem">{esc(u["problem"])}</span></a></li>'
     )
 
 
 def render_map(bundle):
     by_id = {u["id"]: u for u in bundle["units"]}
-    out = []
+    out = [render_legend()]
     for p in content_paths(bundle):
         cards = "".join(render_card(by_id[i]) for i in p["units"])
         out.append(
@@ -155,9 +157,9 @@ def render_map(bundle):
 
 
 def render_unit_shells(bundle):
-    # Server-rendered containers: app.js fills them, so every u-<id> anchor exists without JS.
+    # Server-rendered containers: app.js fills them (and moves each flow diagram into its section), so every u-<id> anchor exists without JS.
     return "".join(
-        f'<article class="unit" id="u-{esc(u["id"])}" data-unit="{esc(u["id"])}" hidden></article>'
+        f'<article class="unit" id="u-{esc(u["id"])}" data-unit="{esc(u["id"])}" hidden>{render_diagram(u)}</article>'
         for u in ordered_units(bundle)
     )
 
@@ -422,6 +424,7 @@ def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, 
         "LEDGER": render_ledger(bundle),
         "VERDICT_TALLY": esc(verdict_tally(bundle)),
         "MAP": render_map(bundle),
+        "SPRITE": sprite(),
         "UNITS": render_unit_shells(bundle),
         "RUNS": render_runs(bundle, manifest),
         "CHOOSING_TITLE": esc(choosing["title"]),
@@ -449,6 +452,7 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
         "review.js": classic_script((src / "review.js").read_text(encoding="utf-8"), "Review").encode("utf-8"),
         "explain.js": classic_script((src / "explain.js").read_text(encoding="utf-8"), "Explain").encode("utf-8"),
         "compare.js": classic_script((src / "compare.js").read_text(encoding="utf-8"), "Compare").encode("utf-8"),
+        "diagram.js": classic_script((src / "diagram.js").read_text(encoding="utf-8"), "Diagram").encode("utf-8"),
         "style.css": (src / "style.css").read_bytes(),
         ".nojekyll": b"",
     }

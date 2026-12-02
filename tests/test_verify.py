@@ -135,6 +135,49 @@ class CheckPatternsTest(unittest.TestCase):
         self.assertEqual(verify.check_patterns(self.root), ["pattern solo: example file is missing"])
 
 
+class CheckDiagramsTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        shutil.copytree(PATTERNS_FIXTURE / "one", self.root / "patterns" / "one")
+        self.path = self.root / "patterns" / "one" / "pattern.json"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def edit(self, mutate):
+        edit_json(self.path, mutate)
+
+    def test_matching_diagram_passes(self):
+        self.assertEqual(verify.check_diagrams(self.root), [])
+
+    def test_missing_diagram(self):
+        self.edit(lambda p: p.pop("diagram"))
+        self.assertEqual(verify.check_diagrams(self.root), ["diagram one: missing diagram"])
+
+    def test_stage_without_actor(self):
+        self.edit(lambda p: p["diagram"].pop("2"))
+        self.assertEqual(verify.check_diagrams(self.root), ["diagram one: stage 2 has no actor"])
+
+    def test_extra_key(self):
+        self.edit(lambda p: p["diagram"].update({"3": {"actor": "code"}}))
+        self.assertEqual(verify.check_diagrams(self.root), ["diagram one: diagram key '3' is not a stage of the flow"])
+
+    def test_unknown_actor(self):
+        self.edit(lambda p: p["diagram"].update({"1": {"actor": "robot"}}))
+        problems = verify.check_diagrams(self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("actor 'robot' is not one of", problems[0])
+
+    def test_extra_field_on_a_stage(self):
+        self.edit(lambda p: p["diagram"].update({"1": {"actor": "model", "steps": []}}))
+        self.assertEqual(len(verify.check_diagrams(self.root)), 1)
+
+    def test_flow_without_stages(self):
+        self.edit(lambda p: p.update(flow=["in --> out"], diagram={}))
+        self.assertEqual(verify.check_diagrams(self.root), ["diagram one: flow has no stages"])
+
+
 class VerifyTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

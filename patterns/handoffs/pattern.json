@@ -135,5 +135,19 @@
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/handoffs/example.py",
   "expect": "(?s)^path=triage->cooking\\n(?=.*(6|7|six|seven))(?=.*(minute|min))"
+ },
+ "diagram": {
+  "1": {
+   "actor": "model"
+  },
+  "2": {
+   "actor": "code"
+  },
+  "3": {
+   "actor": "code"
+  },
+  "4": {
+   "actor": "code"
+  }
  }
 }

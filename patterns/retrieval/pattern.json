@@ -106,5 +106,16 @@
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/retrieval/example.py",
   "expect": "(?s)^(?=.*\\b(4|four)\\b)(?=.*\\[d2\\])"
+ },
+ "diagram": {
+  "1": {
+   "actor": "code"
+  },
+  "2": {
+   "actor": "tool"
+  },
+  "3": {
+   "actor": "code"
+  }
  }
 }
