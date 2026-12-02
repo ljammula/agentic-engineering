@@ -39,7 +39,7 @@
  "example": {
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/multi_agent_research/example.py",
-  "expect": "answer=[^\\n]*Brindle"
+  "expect": "answer=[^\\n]*Brindle Band[^\\n]*249"
  },
  "references": [
   {
