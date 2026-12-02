@@ -48,6 +48,28 @@ EXPECTED = {
 }
 
 
+# Hard-tier roles by fact-name stem, in the order a, b, c, d, e of a*b - c*d + e. One stem matches one fact.
+HARD_ROLES = [
+    ("jars sold at", "cents per jar sold at", "jars returned to", "cents refunded per returned jar", "cents paid by"),
+    ("households served by", "liters per household per month", "households on the free allowance",
+     "free liters per allowance household", "billed to the"),
+    ("boxes packed at", "screws per box", "pallets recalled from", "screws per recalled pallet", "loose screws sold"),
+    ("flights flown by", "passenger miles per flight", "cancelled bookings at", "passenger miles per cancelled booking",
+     "charter flights"),
+    ("hectares harvested at", "kilograms of grain per hectare", "sacks spoiled in", "kilograms per spoiled sack",
+     "bought from neighbours"),
+    ("copies printed by", "pages per copy", "proof sets made at", "pages per proof set", "pages printed for the"),
+]
+
+
+def hard_values(case):
+    """a, b, c, d, e read from the case's facts by role, or None when no family matches exactly once per role."""
+    for stems in HARD_ROLES:
+        hits = [[v for name, v in case["facts"].items() if stem in name] for stem in stems]
+        if all(len(h) == 1 for h in hits):
+            return [int(h[0]) for h in hits]
+    return None
+
 class FakeComplete:
     def __init__(self, replies):
         self.replies = list(replies)
@@ -75,6 +97,10 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(len(hard), 20)
         for case in hard:
             self.assertEqual(len(case["facts"]), 7, case["id"])
+            values = hard_values(case)
+            self.assertIsNotNone(values, case["id"])
+            a, b, c, d, e = values
+            self.assertEqual(a * b - c * d + e, case["answer"], case["id"])
             self.assertTrue(all(name == name.lower() for name in case["facts"]), case["id"])
         # 5 lookups + 1 calculator call + 1 Final Answer, with 2 to spare.
         self.assertEqual(compare.MAX_STEPS, 5 + 1 + 1 + 2)

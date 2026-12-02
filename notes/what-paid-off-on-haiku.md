@@ -14,7 +14,7 @@ On Haiku:
 
 On Codex, only agent_loop cleared the spread:
 
-- agent_loop: easy 11-12/20 without and 16-18/20 with; hard 5-8/20 without and 17-18/20 with, at about 6.5x the calls. Before its prompt said to finish with a Final Answer line and do all arithmetic in the calculator, it was 9-13 to 9-14 on the easy tier: bare-number replies and head arithmetic, not the loop, were losing cases.
+- agent_loop: easy 11-12/20 without and 16-18/20 with; hard 5-8/20 without and 17-18/20 with, at about 6.7x the calls. Before its prompt said to finish with a Final Answer line and do all arithmetic in the calculator, it was 9-13 to 9-14 on the easy tier: bare-number replies and head arithmetic, not the loop, were losing cases.
 - reflection and self_consistency were 19-20 on both arms. routing went from 20 to 19-20.
 - llm_as_judge, prompt_injection_defences, structured_outputs and retrieval scored full marks on both arms.
 
