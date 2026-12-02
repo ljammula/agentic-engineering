@@ -9,7 +9,8 @@
     "prompt_chain",
     "routing",
     "parallelization",
-    "human_in_the_loop"
+    "human_in_the_loop",
+    "context_engineering"
    ],
    "requires": [],
    "summary": "The building blocks every later pattern uses, and the one that keeps a person in charge."
@@ -23,7 +24,9 @@
     "exception_handling",
     "resource_aware",
     "prioritization",
-    "goal_monitoring"
+    "goal_monitoring",
+    "prompt_injection_defences",
+    "durable_execution"
    ],
    "requires": [
     "foundations"

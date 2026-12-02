@@ -245,7 +245,7 @@
   {
    "id": "context_engineering",
    "title": "Context engineering",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Effective context engineering for AI agents",
     "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
@@ -366,7 +366,7 @@
   {
    "id": "prompt_injection_defences",
    "title": "Prompt-injection defences",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Design Patterns for Securing LLM Agents against Prompt Injections",
     "url": "https://arxiv.org/abs/2506.08837",
@@ -388,7 +388,7 @@
   {
    "id": "durable_execution",
    "title": "Durable execution",
-   "status": "planned",
+   "status": "written",
    "reference": {
     "title": "Understanding Temporal",
     "url": "https://docs.temporal.io/evaluate/understanding-temporal",

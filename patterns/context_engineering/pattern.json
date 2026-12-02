@@ -1,0 +1,121 @@
+{
+ "id": "context_engineering",
+ "title": "Context engineering",
+ "aliases": [
+  "Context management",
+  "Context compaction"
+ ],
+ "canonical": "Context engineering",
+ "summary": "Treat the context window as a finite budget: decide what goes into each model call, and compact, trim or fetch the rest so the tokens that remain are the ones that matter.",
+ "problem": "A long conversation keeps growing until it hits the window limit, and well before that the model recalls details from the middle of it less reliably, so an early requirement is missed or the call fails.",
+ "flow": [
+  "history over budget --> [1 keep system prompt + last N turns verbatim]",
+  "older turns --> [2 model summary] --> [3 code checks key facts survive; retry once, else code-built note]",
+  "compacted context + question --> [4 model answer]"
+ ],
+ "use_when": "Conversations or agent runs are long enough to approach the window limit, or later steps depend on details stated early.",
+ "not_for": "short exchanges that fit comfortably; facts that must persist across sessions (that is memory); looking up knowledge outside the conversation (that is retrieval)",
+ "cost": "A summarisation call, and every summary loses detail: what the summary drops is gone from that run. Code needs a list of values that must survive, or a wrong summary passes unnoticed. Tuning what to keep, trim or fetch is ongoing work.",
+ "confused_with": [
+  {
+   "id": "memory",
+   "difference": "memory stores facts to bring back in later sessions; context engineering shapes what is in the window for the current call"
+  },
+  {
+   "id": "retrieval",
+   "difference": "retrieval fetches outside documents into the context; compaction shrinks what is already in it"
+  }
+ ],
+ "requires": [
+  "memory"
+ ],
+ "requires_tools": false,
+ "path": "foundations",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/context_engineering/example.py",
+  "expect": "answer=\\W*2027-03-14\\W*$"
+ },
+ "references": [
+  {
+   "title": "Effective context engineering for AI agents",
+   "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "In the example, what happens if the model's summary drops the deadline?",
+   "options": [
+    {
+     "text": "Code detects the missing value, retries once, then uses a note it builds itself",
+     "correct": true,
+     "why": "The check is in code, so a lossy summary is caught instead of silently used."
+    },
+    {
+     "text": "The model is trusted and the answer is wrong",
+     "correct": false,
+     "why": "The example validates the summary against the values that must survive."
+    },
+    {
+     "text": "The whole history is sent anyway",
+     "correct": false,
+     "why": "That would exceed the budget the pattern exists to keep."
+    }
+   ]
+  },
+  {
+   "question": "Why keep the last few turns verbatim and summarise only the older ones?",
+   "options": [
+    {
+     "text": "Recent turns hold the live thread of the task, and summarising them risks losing exact wording",
+     "correct": true,
+     "why": "Older turns are the safer ones to compress."
+    },
+    {
+     "text": "Summaries cannot be longer than six turns",
+     "correct": false,
+     "why": "There is no such limit; the split is a design choice."
+    },
+    {
+     "text": "It is cheaper to send recent turns",
+     "correct": false,
+     "why": "The aim is quality within the budget, not that recent turns cost less."
+    }
+   ]
+  },
+  {
+   "question": "How does context engineering differ from memory?",
+   "options": [
+    {
+     "text": "It decides what is in the window for this call; memory keeps facts for later sessions",
+     "correct": true,
+     "why": "Different scope: one call versus across sessions."
+    },
+    {
+     "text": "They are the same thing under two names",
+     "correct": false,
+     "why": "Memory persists beyond a run; compaction does not."
+    },
+    {
+     "text": "Context engineering only applies to retrieval",
+     "correct": false,
+     "why": "Retrieval is one source of context, not the whole practice."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a customer why a long agent session summarises its older history instead of sending all of it. 60 seconds.",
+  "rubric": [
+   "names the failure: the window fills and early details are missed or lost",
+   "says recent turns stay verbatim, older ones are summarised, and code checks the key facts survived",
+   "names the cost: a summary loses detail and the call to write it"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}

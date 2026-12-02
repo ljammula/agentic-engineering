@@ -1,0 +1,128 @@
+{
+ "id": "prompt_injection_defences",
+ "title": "Prompt-injection defences",
+ "aliases": [
+  "Design patterns for securing LLM agents",
+  "Dual LLM",
+  "Plan-then-execute"
+ ],
+ "canonical": "Design patterns for securing LLM agents against prompt injections",
+ "summary": "Structure the agent so text it did not write cannot choose its actions: plan before reading untrusted input, quarantine the model that reads it, and let only validated values cross.",
+ "problem": "An agent that reads an email and also decides what to do next obeys an instruction hidden in that email, such as forwarding every invoice to a stranger, because the model cannot tell data from commands.",
+ "flow": [
+  "request --> [1 planner: sees only the request] --> steps from a fixed set",
+  "email --> [2 quarantined model] --> {date, amount}",
+  "{date, amount} --> [3 code validates format] --> [4 run the planned actions] --> actions taken"
+ ],
+ "use_when": "An agent reads text from outside (email, web pages, documents, tool results) and can also act with real effects.",
+ "not_for": "tasks where the agent must freely decide actions from untrusted content; these patterns buy safety by taking that freedom away. A single model call that only summarises, with no actions, needs less",
+ "cost": "Lost flexibility: the plan and the allowed actions are fixed up front, so tasks that need to react to what the text says are out of reach. An extra model call for the quarantined reader, and a validator per value type. A validator that is too loose (free text passes) gives the attack a way through.",
+ "confused_with": [
+  {
+   "id": "guardrails",
+   "difference": "guardrails check inputs and outputs for bad content; these patterns restrict what injected text can cause even when the model is fooled"
+  },
+  {
+   "id": "human_in_the_loop",
+   "difference": "a person approves actions at run time; these patterns remove the injected action from the design before anyone has to notice it"
+  }
+ ],
+ "requires": [
+  "guardrails"
+ ],
+ "requires_tools": false,
+ "path": "control",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/prompt_injection_defences/example.py",
+  "expect": "\\A(?![\\s\\S]*(x@example\\.com|forward))[\\s\\S]*record_invoice\\(date=2026-11-03, amount=1240\\.50\\)"
+ },
+ "references": [
+  {
+   "title": "Design Patterns for Securing LLM Agents against Prompt Injections",
+   "url": "https://arxiv.org/abs/2506.08837",
+   "kind": "paper",
+   "year": 2025
+  },
+  {
+   "title": "Design Patterns for Securing LLM Agents against Prompt Injections (Simon Willison's summary)",
+   "url": "https://simonwillison.net/2025/Jun/13/prompt-injection-design-patterns/",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "In the example, why can the email's hidden instruction not make the agent forward invoices?",
+   "options": [
+    {
+     "text": "The planner chose its steps before the email was read, and the reader may only return a date and an amount",
+     "correct": true,
+     "why": "The plan is fixed from the request alone and only validated values cross, so there is no path for the instruction to act."
+    },
+    {
+     "text": "The model is told to ignore instructions in emails",
+     "correct": false,
+     "why": "That is a request the model can still fail; the design does not depend on it."
+    },
+    {
+     "text": "The email is scanned for the word forward",
+     "correct": false,
+     "why": "A keyword filter is easy to word around and is not what the example relies on."
+    }
+   ]
+  },
+  {
+   "question": "What must code do with the quarantined model's output before the planner side uses it?",
+   "options": [
+    {
+     "text": "Check it against a narrow type such as a date and an amount, and drop anything else",
+     "correct": true,
+     "why": "Free text could carry the injection across the boundary; typed values cannot."
+    },
+    {
+     "text": "Pass it on unchanged so no information is lost",
+     "correct": false,
+     "why": "Then the injected text reaches the privileged side."
+    },
+    {
+     "text": "Ask the planner model whether it looks safe",
+     "correct": false,
+     "why": "That puts the untrusted text in front of the privileged model again."
+    }
+   ]
+  },
+  {
+   "question": "Which task is a poor fit for these patterns?",
+   "options": [
+    {
+     "text": "An assistant that must choose any tool it likes based on what a web page says",
+     "correct": true,
+     "why": "The patterns work by removing that freedom."
+    },
+    {
+     "text": "Recording an invoice's date and amount from an email",
+     "correct": false,
+     "why": "Fixed steps and typed values are enough here."
+    },
+    {
+     "text": "Sorting incoming mail into three fixed folders",
+     "correct": false,
+     "why": "A fixed action set, so an action-selector design fits."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a customer why an agent that reads their email should not decide its own next action from the email text. 60 seconds.",
+  "rubric": [
+   "names the attack: instructions hidden in data the agent reads",
+   "says the plan is fixed before untrusted text is read and only validated values cross",
+   "names the cost: less flexibility, fixed action set"
+  ]
+ },
+ "reviewed": {
+  "by": "ljammula",
+  "date": "2026-12-01"
+ }
+}
