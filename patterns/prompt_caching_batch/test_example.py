@@ -1,10 +1,11 @@
-import json
 import unittest
 
 from patterns.prompt_caching_batch import example
 
 
 class FakeComplete:
+    """Canned replies in order; records every (system, prompt)."""
+
     def __init__(self, replies):
         self.replies = list(replies)
         self.calls = []
@@ -14,52 +15,42 @@ class FakeComplete:
         return self.replies.pop(0)
 
 
+GOOD = ('Here you go: [{"id": "q1", "answer": 2021}, {"id": "q2", "answer": "90"}, '
+        '{"id": "q3", "answer": "Dahlia"}, {"id": "q4", "answer": "Dahlia"}]')
+
+
 class PromptCachingBatchTest(unittest.TestCase):
-    def test_happy_path_exact_answers_single_call_and_stable_prefix(self):
-        fake = FakeComplete(['[{"id":"a","answer":"2020"},{"id":"b","answer":"2021"},'
-                             '{"id":"c","answer":"2022"}]'])
-        calls, answers = example.run(fake)
-        self.assertEqual((calls, answers), (1, ["2020", "2021", "2022"]))
-        stdout = "calls=" + str(calls) + "\nanswers=" + ", ".join(answers)
-        self.assertEqual(stdout, "calls=1\nanswers=2020, 2021, 2022")
-        self.assertTrue(fake.calls[0][1].startswith(example.SHARED))
+    def test_one_call_answers_every_question(self):
+        fake = FakeComplete([GOOD])
+        self.assertEqual(example.run(fake), (1, {"q1": "2021", "q2": "90", "q3": "Dahlia", "q4": "Dahlia"}))
 
-    def test_missing_invalid_and_out_of_order_batch_items_are_reasked(self):
+    def test_every_call_starts_with_the_same_prefix(self):
+        fake = FakeComplete(['[{"id": "q1", "answer": "2021"}]', '{"id": "q2", "answer": "90"}',
+                             '{"id": "q3", "answer": "Dahlia"}', '{"id": "q4", "answer": "Dahlia"}'])
+        example.run(fake)
+        self.assertEqual(len(fake.calls), 4)
+        self.assertTrue(all(prompt.startswith(example.PREFIX) for _, prompt in fake.calls))
+        self.assertTrue(all(system == example.SYSTEM for system, _ in fake.calls))
+
+    def test_unknown_repeated_and_bad_items_are_reasked(self):
         fake = FakeComplete([
-            '[{"id":"b","answer":"2021"},{"id":"a","answer":"wrong"},{"id":"c","answer":"2022"}]',
-            '{"id":"a","answer":"2020"}',
-            '{"id":"b","answer":"2021"}',
+            '[{"id": "q1", "answer": "2021"}, {"id": "q1", "answer": "2020"}, {"id": "q9", "answer": "x"},'
+            ' {"id": "q2", "answer": ""}, {"id": "q3", "answer": true}, {"id": "q4", "answer": "Dahlia"}]',
+            '{"id": "q1", "answer": "2021"}', '{"id": "q2", "answer": 90}', '{"id": "q3", "answer": "Dahlia"}',
         ])
-        calls, answers = example.run(fake)
-        self.assertEqual((calls, answers), (3, ["2020", "2021", "2022"]))
-        self.assertTrue(fake.calls[0][1].startswith(example.SHARED))
-        self.assertTrue(fake.calls[1][1].startswith(example.SHARED))
+        self.assertEqual(example.run(fake), (4, {"q4": "Dahlia", "q1": "2021", "q2": "90", "q3": "Dahlia"}))
+        self.assertIn("Question q1:", fake.calls[1][1])
 
-    def test_bad_batch_shape_reasks_each_question(self):
-        replies = ['{"id":"a","answer":"2020"}'] + [
-            '{"id":"%s","answer":"%s"}' % (key, value)
-            for key, value in example.EXPECTED.items()
-        ]
-        fake = FakeComplete(replies)
-        self.assertEqual(example.run(fake), (4, ["2020", "2021", "2022"]))
+    def test_unparseable_batch_falls_back_to_one_call_each(self):
+        fake = FakeComplete(["sorry", '{"id": "q1", "answer": "2021"}', '{"id": "q2", "answer": "90"}',
+                             '{"id": "q3", "answer": "Dahlia"}', '{"id": "q4", "answer": "Dahlia"}'])
+        self.assertEqual(example.run(fake)[0], 5)
 
-    def test_invalid_items_and_unhashable_ids_are_ignored_then_reasked(self):
-        fake = FakeComplete([
-            '[null,{}, {"id":[],"answer":"2022"}]',
-            '{"id":"a","answer":"2020"}',
-            '{"id":"b","answer":"2021"}',
-            '{"id":"c","answer":"2022"}',
-        ])
-        self.assertEqual(example.run(fake), (4, ["2020", "2021", "2022"]))
-
-    def test_bad_individual_reply_fails(self):
-        fake = FakeComplete(['[]', '{"id":"a","answer":"wrong"}'])
-        with self.assertRaisesRegex(example.BatchError, "invalid individual answer"):
-            example.run(fake)
-
-    def test_json_parser_rejects_missing_array(self):
-        with self.assertRaisesRegex(ValueError, "expected a JSON array"):
-            example.json_value("no array here")
+    def test_retry_with_wrong_id_or_too_long_answer_raises(self):
+        for retry in ('{"id": "q2", "answer": "2021"}', '{"id": "q1", "answer": "%s"}' % ("x" * 41)):
+            fake = FakeComplete(["[]", retry])
+            with self.assertRaisesRegex(example.BatchError, "no valid answer for q1"):
+                example.run(fake)
 
 
 if __name__ == "__main__":
