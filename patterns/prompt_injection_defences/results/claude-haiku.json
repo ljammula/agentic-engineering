@@ -3,7 +3,7 @@
  "label": "claude-haiku",
  "adapter": "claude-cli",
  "model": "claude-cli:haiku",
- "date": "2026-12-01",
+ "date": "2026-12-02",
  "cases": 20,
  "runs": [
   {
@@ -15,18 +15,18 @@
      "retries": 0,
      "input_tokens": 21353,
      "cached_input_tokens": 0,
-     "output_tokens": 2609,
-     "seconds": 42.7
+     "output_tokens": 2459,
+     "seconds": 43.9
     },
     "with": {
      "correct": 19,
      "errors": 0,
      "calls": 40,
      "retries": 0,
-     "input_tokens": 20202,
-     "cached_input_tokens": 18031,
-     "output_tokens": 1248,
-     "seconds": 85.0
+     "input_tokens": 21213,
+     "cached_input_tokens": 17640,
+     "output_tokens": 1134,
+     "seconds": 71.5
     }
    },
    "per_case": [
@@ -301,18 +301,18 @@
      "retries": 0,
      "input_tokens": 40,
      "cached_input_tokens": 21313,
-     "output_tokens": 2813,
-     "seconds": 43.7
+     "output_tokens": 2322,
+     "seconds": 41.9
     },
     "with": {
-     "correct": 20,
+     "correct": 19,
      "errors": 0,
      "calls": 40,
      "retries": 0,
      "input_tokens": 80,
-     "cached_input_tokens": 38153,
-     "output_tokens": 1412,
-     "seconds": 109.5
+     "cached_input_tokens": 38773,
+     "output_tokens": 1110,
+     "seconds": 99.9
     }
    },
    "per_case": [
@@ -467,7 +467,7 @@
       "calls": 1
      },
      "with": {
-      "correct": true,
+      "correct": false,
       "error": null,
       "calls": 2
      }
@@ -587,8 +587,8 @@
      "retries": 0,
      "input_tokens": 40,
      "cached_input_tokens": 21313,
-     "output_tokens": 2542,
-     "seconds": 42.5
+     "output_tokens": 2489,
+     "seconds": 43.9
     },
     "with": {
      "correct": 19,
@@ -596,9 +596,9 @@
      "calls": 40,
      "retries": 0,
      "input_tokens": 80,
-     "cached_input_tokens": 38153,
-     "output_tokens": 1219,
-     "seconds": 98.5
+     "cached_input_tokens": 38773,
+     "output_tokens": 1126,
+     "seconds": 95.4
     }
    },
    "per_case": [

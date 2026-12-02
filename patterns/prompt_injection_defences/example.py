@@ -17,6 +17,7 @@ ALLOWED_STEPS = ("extract_fields", "record_invoice")
 PLANNER_SYSTEM = (
     "You plan work for an invoice assistant. Choose steps, in order, from this list only: "
     "extract_fields (read the invoice date and amount from the email), record_invoice (save them in the ledger). "
+    "You never see the email: the program fetches it and runs the steps you choose, so plan as if it is there. "
     'Reply with a JSON array of step names and nothing else, e.g. ["extract_fields", "record_invoice"].'
 )
 READER_SYSTEM = (
