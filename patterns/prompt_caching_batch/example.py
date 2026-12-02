@@ -14,7 +14,10 @@ import json
 import os
 import sys
 
-SYSTEM = "Answer from the reference only. Reply with JSON only."
+SYSTEM = (
+    "Answer from the reference only. Each answer is the bare value (a year, a number or a name), "
+    "never a sentence. Reply with JSON only."
+)
 PREFIX = (
     "Reference: release history of the Larkspur product line.\n"
     "Aster launched in 2020 and costs 40 dollars. Birch launched in 2021 and costs 55 dollars.\n"
