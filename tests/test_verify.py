@@ -606,6 +606,11 @@ class CheckTracesTest(unittest.TestCase):
     def test_unhashable_source_is_a_problem_not_a_crash(self):
         self.assertEqual(self.problems_for(lambda t: t.update(source=[])), ["trace one: unknown trace source []"])
 
+    def test_steps_that_are_not_a_list_are_a_problem_not_a_crash(self):
+        problems = self.problems_for(lambda t: t.update(steps=5))
+        self.assertTrue(problems)
+        self.assertTrue(all(p.startswith("trace one: ") for p in problems))
+
     def test_step_that_is_not_an_object_is_a_problem_not_a_crash(self):
         self.assertEqual(self.problems_for(lambda t: t.update(steps=[1])), [
             "trace one: step 1 is not an object", "trace one: steps must be numbered 1..1 in order"])

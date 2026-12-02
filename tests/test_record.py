@@ -50,8 +50,15 @@ class RecordTest(unittest.TestCase):
     def record_tiny(self, answers):
         return record.record("tiny", self.root, record.model_layer.ScriptedModel(answers))
 
+    def test_a_reply_that_trips_the_leak_check_is_not_written(self):
+        with self.assertRaises(SystemExit) as caught:
+            self.record_tiny(["0xDEADBEEF12", "b"])
+        self.assertIn("trace not written", str(caught.exception))
+        self.assertFalse((self.root / "patterns" / "tiny" / "trace.json").exists())
+
     def test_truncate_marks_the_cut_and_leaves_short_text(self):
-        self.assertEqual(record.truncate("abcdef", 4), "abcd… [truncated 2 chars]")
+        self.assertEqual(record.truncate("a" * 40, 30), "a" * 8 + "… [truncated 32 chars]")
+        self.assertLessEqual(len(record.truncate("a" * 2005, 2000)), 2000)
         self.assertEqual(record.truncate("abcd", 4), "abcd")
 
     def test_steps_come_in_run_order_with_names_and_values(self):
@@ -82,7 +89,7 @@ class RecordTest(unittest.TestCase):
 
     def test_long_reply_is_truncated_in_the_step(self):
         trace = self.record_tiny(["x" * 2005, "y"])
-        self.assertEqual(trace["steps"][0]["output"], "x" * 2000 + "… [truncated 5 chars]")
+        self.assertEqual(trace["steps"][0]["output"], "x" * 1976 + "… [truncated 29 chars]")
 
     def test_tool_call_and_observation_are_recorded_and_the_tool_function_is_not_repeated(self):
         trace = record.record("tools", self.root, FakeToolModel(), source="scripted")

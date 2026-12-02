@@ -502,14 +502,15 @@ MODEL_LABEL = re.compile(r"^[a-z-]+(:[A-Za-z0-9._-]+)?$")
 TRACES_REQUIRED_FOR_EVERY_EXAMPLE = False
 
 
-TRACE_LEAK = re.compile(r"/Us" r"ers/|/home/|/private/|[A-Za-z]:\\|0x[0-9a-f]{6,}")
+TRACE_LEAK = re.compile(r"/Us" r"ers/|/home/|/private/|[A-Za-z]:\\|0x[0-9a-fA-F]{6,}")
 TOKEN_KEYS = {"input", "output"}
 
 
 def trace_text_values(trace):
     """(field label, text) for every string field of the trace and of its object steps."""
     fields = [(f, trace.get(f)) for f in TRACE_TEXT_FIELDS]
-    for step in trace.get("steps") or []:
+    steps = trace.get("steps")
+    for step in steps if isinstance(steps, list) else []:
         if isinstance(step, dict):
             fields += [(f"step {step.get('n')} {f}", step.get(f)) for f in STEP_TEXT_FIELDS]
     return [(label, value) for label, value in fields if isinstance(value, str)]

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "harness"))
 import model as model_layer  # noqa: E402  (the module the examples import, by that name)
 from live import examples  # noqa: E402
+from verify import trace_text_problems  # noqa: E402
 
 SCHEMA = 1
 TEXT_LIMIT = 2000
@@ -33,10 +34,11 @@ MONITOR_NAME = "record"
 
 
 def truncate(text, limit=TEXT_LIMIT):
-    """`text` cut to `limit` characters, with a visible suffix saying how many were dropped."""
+    """`text` cut to at most `limit` characters, suffix included, which says how many were dropped."""
     if len(text) <= limit:
         return text
-    return f"{text[:limit]}… [truncated {len(text) - limit} chars]"
+    keep = limit - len(f"… [truncated {len(text)} chars]")
+    return f"{text[:keep]}… [truncated {len(text) - keep} chars]"
 
 
 def is_plain(value, depth=RENDER_DEPTH):
@@ -289,6 +291,9 @@ def record(pid, root=ROOT, inner=None, source=None):
         raise SystemExit(f"{pid}: stdout does not match example.expect {expect!r}: {stdout[:200]!r}")
     source = source or ("scripted" if isinstance(inner, model_layer.ScriptedModel) else "live")
     trace = build_trace(path, steps, stdout, source)
+    problems = trace_text_problems(pid, trace)
+    if problems:
+        raise SystemExit(f"{pid}: trace not written: " + "; ".join(problems))
     (Path(file).parent / "trace.json").write_text(json.dumps(trace, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return trace
 
