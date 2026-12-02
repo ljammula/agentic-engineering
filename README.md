@@ -75,6 +75,16 @@ AE_MODEL=claude-cli:haiku make compare P=reflection LABEL=claude-haiku
 as its exception class. A call that raises `ModelError` is retried once (the retry is a call and counts in `retries`); a second failure is the error. `seconds` is the summed wall time of the arm's runs; a failed model call still counts as a call.
 `CASES=<n>` runs a slice for a smoke test; `make verify` rejects a result that does not cover every case.
 
+### Browse a comparison in promptfoo
+
+```text
+AE_MODEL=claude-cli:haiku make promptfoo P=<pattern id> [CASES=<n>] [JOBS=4] [REPEATS=3] PYTHON=python3.12
+PROMPTFOO_CONFIG_DIR=$PWD/.promptfoo/home npx promptfoo@0.126.0 view
+```
+
+Needs Node and `AE_MODEL`. promptfoo runs the same cases on both arms and judges each answer with the pattern's own `correct`; it is a viewer
+only (local, never CI, output in the git-ignored `.promptfoo/<id>/`). `make compare` makes the gain claims.
+
 `patterns/<id>/compare.py` (stdlib; imports the example as `from .example import ...`) holds:
 
 | Name | Contract |
