@@ -2,7 +2,7 @@
 // it paused. No DOM access, no timers, no mutation: every move returns a new state. Works as an ES module under
 // node; build.py turns it into window.Hero. hero_view.js owns the timer and the DOM.
 
-export const INTERVAL_MS = 2200;
+export const INTERVAL_MS = 3000;
 
 // Reasons that clear on their own: the figure scrolled away, the tab is hidden.
 const TRANSIENT = ["offscreen", "hidden"];

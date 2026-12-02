@@ -13,8 +13,8 @@ function runToEnd(state) {
   return s;
 }
 
-test("the interval is 2200 ms", () => {
-  assert.equal(INTERVAL_MS, 2200);
+test("the interval is 3000 ms", () => {
+  assert.equal(INTERVAL_MS, 3000);
 });
 
 test("a new run starts on step 1 and is playing", () => {

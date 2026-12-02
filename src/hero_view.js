@@ -55,7 +55,13 @@
     head.appendChild(badge);
     head.appendChild(el("span", "pl-name", step.name));
     box.appendChild(head);
-    box.appendChild(el("p", "hr-text", step.output || step.input || ""));
+    [["Input", step.input, 2], ["Output", step.output, 3]].forEach(function (part) {
+      if (!part[1]) return;
+      var block = el("div", "hr-block");
+      block.appendChild(el("p", "pl-label", part[0]));
+      block.appendChild(el("p", "hr-text hr-clamp-" + part[2], part[1]));
+      box.appendChild(block);
+    });
     if (atEnd) box.appendChild(el("p", "pl-outcome", "Run outcome: " + trace.outcome));
     return box;
   }

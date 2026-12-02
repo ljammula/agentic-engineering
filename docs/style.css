@@ -61,7 +61,8 @@ p { margin: 0 0 .75rem; }
   background: var(--bg); border-bottom: 1px solid var(--line);
 }
 .brand { font-family: var(--serif); font-weight: 700; color: var(--ink); text-decoration: none; }
-.topbar nav { display: flex; gap: 1.25rem; }
+.topbar nav { display: flex; gap: 1.25rem; max-width: 100%; overflow-x: auto; }
+.topbar nav a { white-space: nowrap; }
 .topbar nav a { color: var(--ink); text-decoration: none; padding: .25rem 0; border-bottom: 2px solid transparent; }
 .topbar nav a:hover { border-bottom-color: var(--accent); }
 
@@ -83,10 +84,14 @@ h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.02em; max-width: 14c
 .hr-caption { font: 600 1.05rem var(--serif); }
 .hr-source { display: block; font-size: .85rem; }
 .hero-run .dg-wrap { margin: 0 0 .75rem; box-shadow: 0 0 0 1px var(--line); }
-.hr-card { min-height: 9.5rem; padding: .7rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+.hr-card { height: 16rem; overflow: hidden; padding: .7rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
 .hr-card p { margin: .3rem 0; }
+.hr-block .pl-label { margin: .5rem 0 .15rem; }
+.hr-block p.hr-text { margin: 0; }
+.hr-clamp-2 { -webkit-line-clamp: 2; line-clamp: 2; }
+.hr-clamp-3 { -webkit-line-clamp: 3; line-clamp: 3; }
 .hr-text {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;
   font: .85rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .hr-meta { display: flex; align-items: center; gap: 1rem; margin: .75rem 0 0; }
@@ -224,6 +229,7 @@ code { font-family: var(--mono); font-size: .9em; background: var(--bg); padding
 .compare-result { margin-top: 1rem; overflow-x: auto; }
 .compare-result h5 { margin: 0 0 .4rem; font-size: 1rem; }
 .compare-note { margin: .4rem 0 0; font-size: .9rem; }
+.table-scroll { overflow-x: auto; }
 .measured-table { margin-top: 1rem; }
 .verdict-line { margin-top: .75rem; }
 .note { border-left: 3px solid var(--loss); padding: .25rem .75rem; color: var(--ink); background: var(--loss-bg); }

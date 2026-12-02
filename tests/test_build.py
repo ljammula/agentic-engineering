@@ -484,6 +484,19 @@ class HeroRunTest(unittest.TestCase):
         self.assertRegex(self.figure, r'<p class="hr-controls" hidden>')
         self.assertNotIn("aria-current", self.figure)  # the last step (n=11) belongs to no diagram stage
 
+    def test_step_card_shows_labelled_input_and_output_and_omits_a_missing_one(self):
+        step2 = self.trace["steps"][1]
+        card = build.hero_step_card(step2, None)
+        self.assertIn('<p class="pl-label">Input</p><p class="hr-text hr-clamp-2">Solar power, lower bills, starting today.</p>', card)
+        self.assertIn('<p class="pl-label">Output</p><p class="hr-text hr-clamp-3">{&quot;pass&quot;: false, &quot;feedback&quot;', card)
+        self.assertNotIn("Run outcome", card)
+        only_output = build.hero_step_card({"actor": "model", "name": "x", "output": "o"}, None)
+        self.assertNotIn("Input", only_output)
+        self.assertIn("Output", only_output)
+
+    def test_measured_table_scrolls_in_its_own_region(self):
+        self.assertRegex(self.page, r'<div class="table-scroll" role="region" tabindex="0"[^>]*><table class="result measured-table">')
+
     def test_step_stage_map_matches_the_pattern_diagram(self):
         stages = json.loads(re.search(r'data-step-stages="([^"]*)"', self.figure).group(1).replace("&quot;", '"'))
         self.assertEqual(stages["5"], 2)  # step n=6 is the redraft, stage 2

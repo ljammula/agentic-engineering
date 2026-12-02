@@ -138,12 +138,16 @@ HERO_CAPTION = "Reflection, recorded live: a draft, a check, a redraft."
 def hero_step_card(step, outcome):
     """The hero's step card for one trace step (the no-JS frame is the last one); hero_view.js draws the same markup."""
     actor = step["actor"]
-    text = step.get("output") or step.get("input") or ""
+    blocks = "".join(
+        f'<div class="hr-block"><p class="pl-label">{label}</p><p class="hr-text hr-clamp-{lines}">{esc(step[key])}</p></div>'
+        for label, key, lines in (("Input", "input", 2), ("Output", "output", 3))
+        if step.get(key)
+    )
     return (
         '<div class="hr-card"><p class="pl-head">'
         f'<span class="pl-actor pl-actor-{esc(actor)}">{glyph(actor)} {esc(actor.capitalize())}</span>'
         f'<span class="pl-name">{esc(step["name"])}</span></p>'
-        f'<p class="hr-text">{esc(text)}</p>'
+        + blocks
         + (f'<p class="pl-outcome">Run outcome: {esc(outcome)}</p>' if outcome is not None else "")
         + "</div>"
     )
@@ -355,10 +359,11 @@ def render_measured(units):
         '<p class="lede">' + esc(
             "The same cases run twice on one model, without the pattern and with it. Open a pattern for tokens and seconds."
         ) + "</p>"
+        '<div class="table-scroll" role="region" tabindex="0" aria-label="Measured results, scrolls sideways">'
         '<table class="result measured-table"><thead><tr>'
         '<th scope="col">Pattern</th><th scope="col">Model</th><th scope="col">Runs</th>'
         '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
-        "</tr></thead><tbody>" + body + "</tbody></table>"
+        "</tr></thead><tbody>" + body + "</tbody></table></div>"
         '<p class="muted measured-note">' + esc(band_note(len(r["runs"]) for _, r in rows)) + "</p></section>"
     )
 
