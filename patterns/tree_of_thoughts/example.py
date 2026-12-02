@@ -22,7 +22,8 @@ PROPOSE_SYSTEM = (
 )
 SCORE_SYSTEM = (
     "We play the 24 game: using each of the numbers exactly once with + - * / can we reach 24? "
-    "Reply with exactly one word: sure, likely or impossible."
+    "Try a few combinations briefly, then end with one last line holding one word: sure (you found one), "
+    "likely, or impossible."
 )
 STEP = re.compile(r"(-?\d+(?:/\d+)?)\s*([-+*/])\s*(-?\d+(?:/\d+)?)\s*=\s*(-?\d+(?:/\d+)?)")
 RANK = {"sure": 2, "likely": 1}
@@ -79,13 +80,14 @@ def children(complete, state):
 
 
 def score(complete, state):
-    """Return 2 (sure), 1 (likely) or 0 (impossible or unreadable). A finished state is judged by code."""
+    """Return 2 (sure), 1 (likely) or 0 (impossible or unreadable), from the last verdict word in the reply.
+    A finished state is judged by code."""
     remaining = state[0]
     if len(remaining) == 1:
         return 3 if remaining[0] == TARGET else 0
     reply = complete(SCORE_SYSTEM, "Numbers: " + " ".join(show(n) for n in remaining)).lower()
     words = re.findall(r"sure|likely|impossible", reply)
-    return RANK.get(words[0], 0) if words else 0
+    return RANK.get(words[-1], 0) if words else 0  # the verdict is the last word; the working comes first
 
 
 def run(complete, numbers):

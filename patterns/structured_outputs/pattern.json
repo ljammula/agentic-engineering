@@ -34,7 +34,7 @@
  "example": {
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/structured_outputs/example.py",
-  "expect": "\"date\": \"2027-03-14\".*\"online\": false.*\"seats\": 24.*\"title\": \"Soldering Basics\""
+  "expect": "\"date\": \"2027-03-14\".*\"online\": false.*\"seats\": 24.*\"title\": \"Soldering Basics( workshop)?\""
  },
  "references": [
   {

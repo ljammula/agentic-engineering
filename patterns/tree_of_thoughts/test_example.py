@@ -70,5 +70,11 @@ class TreeOfThoughtsTest(unittest.TestCase):
         self.assertEqual(len(level2), 3)
 
 
+class ScoreTest(unittest.TestCase):
+    def test_the_last_verdict_word_counts_after_the_working(self):
+        reply = "4 + 4 + 10 = 18, impossible that way. (10 - 4) * 4 = 24.\nsure"
+        self.assertEqual(example.score(lambda system, prompt: reply, ((Fraction(4), Fraction(4), Fraction(10)), ())), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
