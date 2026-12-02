@@ -69,7 +69,7 @@
   "prompt": "A colleague asks why an action kind nobody registered is refused instead of allowed. Answer in 60 seconds.",
   "rubric": [
    "says the default is deny: only registered, allow-listed kinds run, whatever the model proposed",
-   "says the refusal is recorded so a person can see what was blocked",
+   "says the refusal is recorded, not silently dropped",
    "names the cost: a rule someone must keep current, and a rule too tight blocks real work"
   ]
  },
