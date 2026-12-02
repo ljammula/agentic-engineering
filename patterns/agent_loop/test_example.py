@@ -40,6 +40,25 @@ class AgentLoopTest(unittest.TestCase):
         self.assertIn("Observation: unknown tool 'shell'", fake.calls[1][1])
         self.assertIn("Observation: could not parse", fake.calls[2][1])
 
+    def test_bare_answer_reply_is_told_to_write_final_answer(self):
+        # Replayed Codex failure (al14, 2026-12-02): a bare number is not a Final Answer and costs a step.
+        fake = FakeComplete(["Action: calculator[2+3]", "5", "Final Answer: 5"])
+        self.assertEqual(example.run(fake, "q"), "5")
+        self.assertIn("Observation: could not parse; write Action: tool[input], or if you are done, Final Answer: <answer>",
+                      fake.calls[2][1])
+
+    def test_max_steps_overrides_the_default_cap(self):
+        fake = FakeComplete([])
+        with self.assertRaisesRegex(example.StepCapError, "in 9 steps"):
+            example.run(fake, "q", max_steps=9)
+        self.assertEqual(len(fake.calls), 9)
+
+    def test_prompt_asks_for_one_fact_per_lookup_and_calculator_arithmetic(self):
+        # Replayed Codex failures: a three-name lookup answered "Unknown"; head arithmetic gave wrong totals.
+        self.assertIn("Look up one fact name per lookup.", example.SYSTEM)
+        self.assertIn("Do all arithmetic with the calculator", example.SYSTEM)
+        self.assertIn("Final Answer: <answer>", example.SYSTEM)
+
     def test_model_written_observation_is_discarded(self):
         fake = FakeComplete(["Action: calculator[2+2]\nObservation: 5", "Final Answer: 4"])
         example.run(fake, "q")

@@ -29,7 +29,9 @@ def system_prompt(facts):
         "or\nFinal Answer: <answer>\n"
         "Tools: calculator[arithmetic using numbers and + - * / ( )], lookup[name of a fact].\n"
         f"Known facts: {', '.join(facts)}.\n"
-        "Write one Action per turn and then stop; you will be given the Observation."
+        "Write one Action per turn and then stop; you will be given the Observation.\n"
+        "Look up one fact name per lookup. Do all arithmetic with the calculator, never in your head. "
+        "When you are done, write the line Final Answer: <answer>."
     )
 
 
@@ -85,20 +87,20 @@ def observe(tool, argument, facts=None):
         return f"error: {err}"
 
 
-def run(complete, question, facts=None):
-    """Loop until a Final Answer; raise StepCapError after MAX_STEPS turns. `facts` defaults to FACTS."""
+def run(complete, question, facts=None, max_steps=MAX_STEPS):
+    """Loop until a Final Answer; raise StepCapError after max_steps turns. `facts` defaults to FACTS."""
     system = SYSTEM if facts is None else system_prompt(facts)
     transcript = f"Question: {question}\n"
-    for _ in range(MAX_STEPS):
+    for _ in range(max_steps):
         reply = complete(system, transcript).strip()
         kind, value = parse_turn(reply)
         if kind == "final":
             return value
         # Keep only the model's turn up to its Action: it must not write its own Observation.
         turn = reply.split("Observation:")[0].rstrip()
-        result = observe(*value, facts) if kind == "action" else "could not parse; write Action: tool[input] or Final Answer: text"
+        result = observe(*value, facts) if kind == "action" else "could not parse; write Action: tool[input], or if you are done, Final Answer: <answer>"
         transcript += f"{turn}\nObservation: {result}\n"
-    raise StepCapError(f"no Final Answer in {MAX_STEPS} steps")
+    raise StepCapError(f"no Final Answer in {max_steps} steps")
 
 
 def _model_complete():
