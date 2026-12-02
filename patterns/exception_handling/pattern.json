@@ -54,7 +54,14 @@
    ]
   }
  ],
- "pitch": null,
+ "pitch": {
+  "prompt": "Explain to a colleague why a failed tool call is classified and escalated instead of retried silently. 60 seconds.",
+  "rubric": [
+   "names the failure: a timeout, bad JSON or a model error can leave a task claimed forever",
+   "says each fault is classified and the task is released to a person, never left hanging",
+   "names the cost: extra code for every fault, and each escalation is work for a person"
+  ]
+ },
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"

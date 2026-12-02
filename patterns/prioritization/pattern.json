@@ -53,7 +53,14 @@
    ]
   }
  ],
- "pitch": null,
+ "pitch": {
+  "prompt": "A colleague asks why the queue is not simply first in, first out. Answer in 60 seconds.",
+  "rubric": [
+   "names the failure: urgent tasks wait behind ones that merely arrived first",
+   "says tasks are claimed in priority order and the lowest priority is still served within a set number of claims",
+   "names the cost: without that starvation rule a low priority may never be served"
+  ]
+ },
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"

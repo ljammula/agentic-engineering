@@ -65,7 +65,14 @@
    ]
   }
  ],
- "pitch": null,
+ "pitch": {
+  "prompt": "A colleague asks why an action kind nobody registered is refused instead of allowed. Answer in 60 seconds.",
+  "rubric": [
+   "says the default is deny: only registered, allow-listed kinds run, whatever the model proposed",
+   "says the refusal is recorded so a person can see what was blocked",
+   "names the cost: a rule someone must keep current, and a rule too tight blocks real work"
+  ]
+ },
  "reviewed": {
   "by": "ljammula",
   "date": "2026-12-01"
