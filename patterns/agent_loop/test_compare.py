@@ -79,6 +79,16 @@ class CompareTest(unittest.TestCase):
         self.assertIn("Observation: 3445120", fake.calls[4][1])
         self.assertIn("crates stored in the orlen depot", fake.calls[0][0])
 
+    def test_the_question_asks_for_a_bare_number_and_working_in_the_final_answer_is_wrong(self):
+        case = compare.CASES[0]
+        messy = FakeComplete(["Final Answer: 3,442,? Wait compute: 4,862 x 735 = 3,573,570 ... leaves **3,445,120 grams**."])
+        answer = compare.with_pattern(messy, case)
+        self.assertIn("Give the Final Answer as one number only, with no working.", messy.calls[0][1])
+        self.assertEqual(answer, "Answer: 3442")
+        self.assertFalse(compare.correct(answer, case))
+        clean = FakeComplete(["Final Answer: 3445120"])
+        self.assertTrue(compare.correct(compare.with_pattern(clean, case), case))
+
     def test_first_number_and_extract_answer(self):
         self.assertEqual(compare.first_number("**3,445,120 grams**, from 4862 x 735 - 128450."), "3445120")
         self.assertEqual(compare.first_number("It is 2.5 liters"), "2.5")

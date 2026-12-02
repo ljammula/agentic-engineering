@@ -13,6 +13,7 @@ SYSTEM = (
     "Answer the question from the facts given. Think briefly, then finish with one last line in exactly "
     "this form: Answer: <number only>"
 )
+FINAL_FORMAT = "Give the Final Answer as one number only, with no working."
 ANSWER_LINE = re.compile(r"^\s*\**Answer:\**\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
 NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 
@@ -185,7 +186,8 @@ def without(complete, case):
 
 
 def with_pattern(complete, case):
-    return "Answer: " + str(first_number(run(complete, case["question"], facts=case["facts"])))
+    question = f"{case['question']} {FINAL_FORMAT}"
+    return "Answer: " + str(first_number(run(complete, question, facts=case["facts"])))
 
 
 def correct(answer, case):

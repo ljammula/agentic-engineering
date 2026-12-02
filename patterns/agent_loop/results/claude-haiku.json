@@ -13,18 +13,18 @@
    "retries": 0,
    "input_tokens": 40,
    "cached_input_tokens": 19313,
-   "output_tokens": 3992,
-   "seconds": 65.8
+   "output_tokens": 4364,
+   "seconds": 65.2
   },
   "with": {
-   "correct": 20,
+   "correct": 19,
    "errors": 0,
-   "calls": 99,
+   "calls": 100,
    "retries": 0,
-   "input_tokens": 121639,
+   "input_tokens": 124882,
    "cached_input_tokens": 0,
-   "output_tokens": 16626,
-   "seconds": 290.6
+   "output_tokens": 14449,
+   "seconds": 287.4
   }
  },
  "per_case": [
@@ -38,7 +38,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 4
+    "calls": 6
    }
   },
   {
@@ -77,7 +77,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 5
+    "calls": 6
    }
   },
   {
@@ -116,7 +116,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 6
+    "calls": 5
    }
   },
   {
@@ -127,9 +127,9 @@
     "calls": 1
    },
    "with": {
-    "correct": true,
+    "correct": false,
     "error": null,
-    "calls": 5
+    "calls": 4
    }
   },
   {
@@ -142,7 +142,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 4
+    "calls": 5
    }
   },
   {
@@ -168,7 +168,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 5
+    "calls": 4
    }
   },
   {
@@ -207,7 +207,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 6
+    "calls": 5
    }
   },
   {
@@ -220,7 +220,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 5
+    "calls": 4
    }
   },
   {
@@ -246,7 +246,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 4
+    "calls": 5
    }
   },
   {
@@ -285,7 +285,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 5
+    "calls": 6
    }
   }
  ]
