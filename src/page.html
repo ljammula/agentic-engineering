@@ -29,12 +29,14 @@
     <ul class="stats">{{STATS}}</ul>
     <p class="source">{{SOURCE}}</p>
   </div>
-  <div class="ledger" aria-labelledby="ledger-h">
-    <h2 id="ledger-h">Passes with the pattern against without it</h2>
-    <ol>{{LEDGER}}</ol>
-    <p class="ledger-key"><span class="key with"></span>with <span class="key without"></span>without. {{VERDICT_TALLY}}</p>
-  </div>
+  {{HERO_RUN}}
 </section>
+
+<div class="ledger" aria-labelledby="ledger-h">
+  <h2 id="ledger-h">Passes with the pattern against without it</h2>
+  <ol>{{LEDGER}}</ol>
+  <p class="ledger-key"><span class="key with"></span>with <span class="key without"></span>without. {{VERDICT_TALLY}}</p>
+</div>
 
 <div class="workspace">
   <section class="map" id="map" aria-labelledby="map-h">
@@ -91,12 +93,15 @@
 <noscript><p class="nojs">The pattern detail and quizzes need JavaScript. The patterns above are listed without it.</p></noscript>
 <footer class="foot"><p>{{SOURCE}}</p></footer>
 <script type="application/json" id="data">{{DATA}}</script>
+{{HERO_TRACE}}
 <script src="quiz.js"></script>
 <script src="review.js"></script>
 <script src="compare.js"></script>
 <script src="diagram.js"></script>
 <script src="player.js"></script>
 <script src="player_view.js"></script>
+<script src="hero.js"></script>
+<script src="hero_view.js"></script>
 <script src="explain.js"></script>
 <script src="app.js"></script>
 </body>

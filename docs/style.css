@@ -77,7 +77,29 @@ h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.02em; max-width: 14c
 .stats b { font: 700 2rem/1 var(--serif); color: var(--ink); margin-right: .25rem; }
 .source { font-size: .9rem; color: var(--muted); }
 
-.ledger { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; }
+/* hero run: the reflection trace stepping on its own; reuses the player's badge and the diagram's lit stage */
+.hero-run { margin: 0; min-width: 0; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.hero-run figcaption { margin: 0 0 .75rem; }
+.hr-caption { font: 600 1.05rem var(--serif); }
+.hr-source { display: block; font-size: .85rem; }
+.hero-run .dg-wrap { margin: 0 0 .75rem; box-shadow: 0 0 0 1px var(--line); }
+.hr-card { min-height: 9.5rem; padding: .7rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+.hr-card p { margin: .3rem 0; }
+.hr-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  font: .85rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.hr-meta { display: flex; align-items: center; gap: 1rem; margin: .75rem 0 0; }
+.hr-ticks { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; gap: 3px; }
+.hr-ticks li { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.hr-ticks li.done { background: var(--muted); }
+.hr-ticks li.now { background: var(--accent); }
+.hr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0 0; }
+.hr-controls[hidden] { display: none; }
+.hr-controls .btn { padding: .4rem .9rem; }
+.hr-open { margin-left: auto; color: var(--accent); font-weight: 600; }
+
+.ledger { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; margin: 0 0 2.5rem; }
 .ledger h2 { font-size: 1.05rem; font-family: var(--sans); font-weight: 600; margin-bottom: .75rem; }
 .ledger ol { list-style: none; margin: 0; padding: 0; }
 .ledger li + li { border-top: 1px solid var(--line); }

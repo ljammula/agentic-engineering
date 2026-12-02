@@ -181,8 +181,9 @@ def _node(node, active, node_h):
     )
 
 
-def render_svg(lay, uid, active=None):
-    """The diagram as an <svg role="img">; `uid` keeps ids unique on a page; `active` marks one stage."""
+def render_svg(lay, uid, active=None, scale=1):
+    """The diagram as an <svg role="img">; `uid` keeps ids unique on a page; `active` marks one stage; `scale` shrinks
+    the drawn size (the viewBox stays, so the drawing scales whole)."""
     width, height = _size(lay)
     node_h = node_h_of(lay)
     bands = "".join(_band(i, width, node_h + LANE_PAD) for i in range(len(lay["lanes"])))
@@ -195,15 +196,15 @@ def render_svg(lay, uid, active=None):
     )
     return (
         f'<svg class="dg-svg" role="img" aria-labelledby="{uid}-t" viewBox="0 0 {width} {height}" '
-        f'width="{width}" height="{height}" data-stages="{len(lay["nodes"])}">'
+        f'width="{round(width * scale)}" height="{round(height * scale)}" data-stages="{len(lay["nodes"])}">'
         f'<title id="{uid}-t">{esc(title_text(lay))}</title><defs>{marker}</defs>'
         + bands + edges + nodes + "</svg>"
     )
 
 
-def render_labels(lay):
+def render_labels(lay, scale=1):
     """The lane names as an HTML column beside the scrolling svg; each row is exactly one lane tall."""
-    lane_h = node_h_of(lay) + LANE_PAD
+    lane_h = round((node_h_of(lay) + LANE_PAD) * scale, 1)
     rows = "".join(
         f'<div class="dg-lane-row dg-band-{i % 2}" style="height:{lane_h}px">{glyph(a)}<span>{ACTOR_NAMES[a]}</span></div>'
         for i, a in enumerate(lay["lanes"])
@@ -211,15 +212,16 @@ def render_labels(lay):
     return f'<div class="dg-labels" aria-hidden="true">{rows}</div>'
 
 
-def render_diagram(unit, active=None):
+def render_diagram(unit, active=None, uid=None, scale=1):
     """The wrapped diagram for a unit (`id`, `flow`, `diagram`), or "" without a diagram: lane labels in a
-    fixed column, the svg beside it in a focusable region that scrolls sideways at natural size."""
+    fixed column, the svg beside it in a focusable region that scrolls sideways at natural size.
+    `uid` (default "dg-<id>") prefixes the svg's ids; a second copy of a unit's diagram on a page needs its own. `scale` draws it smaller."""
     if not unit.get("diagram"):
         return ""
     lay = layout(unit["flow"], unit["diagram"])
-    svg = render_svg(lay, "dg-" + unit["id"], active)
+    svg = render_svg(lay, uid or "dg-" + unit["id"], active, scale)
     return (
-        f'<div class="dg-wrap" style="--label-w:{LABEL_W}px">{render_labels(lay)}'
+        f'<div class="dg-wrap" style="--label-w:{LABEL_W}px">{render_labels(lay, scale)}'
         '<div class="dg-scroll" role="region" tabindex="0" '
         f'aria-label="Flow diagram of {esc(unit["id"])}, scrolls sideways">{svg}</div></div>'
     )
