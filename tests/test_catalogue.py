@@ -1,3 +1,4 @@
+import json
 import shutil
 import sys
 import tempfile
@@ -29,6 +30,27 @@ class CatalogueTest(unittest.TestCase):
 
     def add_paths(self):
         shutil.copy(FIXTURE.parent / "paths.json", self.root / "paths.json")
+
+    def test_comparison_reads_descriptions_and_results_without_running_compare_py(self):
+        self.add_patterns("one")
+        (self.root / "patterns/one/compare.py").write_text(
+            'raise SystemExit("never run")\nWITHOUT = "plain arm"\nWITH = "pattern " "arm"\n')
+        results = self.root / "patterns/one/results"
+        shutil.rmtree(results)
+        results.mkdir()
+        for label in ("b-run", "a-run"):
+            (results / f"{label}.json").write_text(json.dumps({
+                "label": label, "adapter": "openai", "model": "m", "date": "2026-12-01", "cases": 1,
+                "arms": {}, "per_case": [{"id": "x"}]}))
+        comparison = catalogue.load_entries(self.root)[0]["comparison"]
+        self.assertEqual(comparison["without"], "plain arm")
+        self.assertEqual(comparison["with"], "pattern arm")
+        self.assertEqual([r["label"] for r in comparison["results"]], ["a-run", "b-run"])
+        self.assertNotIn("per_case", comparison["results"][0])
+
+    def test_pattern_without_compare_py_has_no_comparison(self):
+        self.add_patterns("solo")
+        self.assertIsNone(catalogue.load_entries(self.root)[0]["comparison"])
 
     def test_pattern_alone_has_no_evidence_and_keeps_its_example(self):
         self.add_patterns("solo")

@@ -14,6 +14,7 @@ PURPOSE = (
     "Agent design patterns, each tested on the same tasks with and without the pattern. "
     "Refresh the concept, quiz yourself, then see what the pattern did to the numbers."
 )
+NOISE_NOTE = "One run of each arm; a difference of one or two cases is within run-to-run noise."
 STATE_LABEL = {"concept": "concept", "implemented": "built", "measured": "measured"}
 VERDICT_LABEL = {"win": "win", "tie": "tie", "loss": "no gain"}
 
@@ -243,6 +244,41 @@ def render_coverage(catalogue):
     )
 
 
+def comparison_rows(units):
+    """(unit, result) for every measured comparison, in page order, results by label."""
+    return [(u, r) for u in units for r in (u.get("comparison") or {}).get("results", [])]
+
+
+def render_measured_row(unit, result):
+    without, with_ = result["arms"]["without"], result["arms"]["with"]
+    return (
+        f'<tr><th scope="row"><a href="#u-{esc(unit["id"])}">{esc(unit["title"])}</a></th>'
+        f'<td>{esc(result["model"])}</td>'
+        f'<td>{without["correct"]}/{result["cases"]} -&gt; {with_["correct"]}/{result["cases"]}</td>'
+        f'<td>{without["calls"]} -&gt; {with_["calls"]}</td></tr>'
+    )
+
+
+def render_measured(units):
+    """The Measured band, after Coverage: one row per pattern and result label; empty when nothing was run."""
+    rows = comparison_rows(units)
+    if not rows:
+        return ""
+    body = "".join(render_measured_row(u, r) for u, r in rows)
+    return (
+        '\n\n<section class="band" id="measured" aria-labelledby="measured-h">'
+        '<h2 id="measured-h">Measured</h2>'
+        '<p class="lede">' + esc(
+            "The same cases run twice on one model, without the pattern and with it. Open a pattern for tokens and seconds."
+        ) + "</p>"
+        '<table class="result measured-table"><thead><tr>'
+        '<th scope="col">Pattern</th><th scope="col">Model</th>'
+        '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
+        "</tr></thead><tbody>" + body + "</tbody></table>"
+        '<p class="muted measured-note">' + esc(NOISE_NOTE) + "</p></section>"
+    )
+
+
 def render_filters(bundle, concepts=(), notes=()):
     opts = ['<option value="all">All paths</option>']
     for p in content_paths(bundle):
@@ -352,6 +388,8 @@ def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, 
         "NOTES": render_notes(notes),
         "NAV_COVERAGE": '\n    <a href="#coverage">Coverage</a>' if catalogue else "",
         "COVERAGE": render_coverage(catalogue) if catalogue else "",
+        "NAV_MEASURED": '\n    <a href="#measured">Measured</a>' if comparison_rows(bundle["units"]) else "",
+        "MEASURED": render_measured(bundle["units"]),
         "LEDGER": render_ledger(bundle),
         "VERDICT_TALLY": esc(verdict_tally(bundle)),
         "MAP": render_map(bundle),
@@ -380,6 +418,7 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
         "app.js": (src / "app.js").read_bytes(),
         "quiz.js": classic_script((src / "quiz.js").read_text(encoding="utf-8"), "Quiz").encode("utf-8"),
         "review.js": classic_script((src / "review.js").read_text(encoding="utf-8"), "Review").encode("utf-8"),
+        "compare.js": classic_script((src / "compare.js").read_text(encoding="utf-8"), "Compare").encode("utf-8"),
         "style.css": (src / "style.css").read_bytes(),
         ".nojekyll": b"",
     }

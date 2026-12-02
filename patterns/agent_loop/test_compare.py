@@ -1,0 +1,100 @@
+import unittest
+
+from patterns.agent_loop import compare
+
+# Each expected value is recomputed here from the numbers in the case's facts, independently of its literal answer.
+EXPECTED = {
+    "al01": 4862 * 735 - 128450,
+    "al02": 38417 * 465 - 912340,
+    "al03": 21586 * 312 - 407215,
+    "al04": 52430 * 164 - 1873000,
+    "al05": 1250 * 3748 - 1935420,
+    "al06": 41750 * 86 - 2381900,
+    "al07": 94218 * 2736 - 4896012,
+    "al08": 28640 * 473 - 586230,
+    "al09": 7315 * 428 - 391750,
+    "al10": 63280 * 391 - 1204600,
+    "al11": 18240 * 842 - 2865400,
+    "al12": 3846 * 9275 - 1782340,
+    "al13": 69300 * 487 - 218475,
+    "al14": 14260 * 625 - 3458750,
+    "al15": 17925 * 684 - 934510,
+    "al16": 86400 * 235 - 4912800,
+    "al17": 26390 * 725 - 3140670,
+    "al18": 5128 * 346 - 612470,
+    "al19": 19840 * 18 - 47260,
+    "al20": 48750 * 380 - 7384500,
+}
+
+
+class FakeComplete:
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.calls = []
+
+    def __call__(self, system, prompt):
+        self.calls.append((system, prompt))
+        return self.replies.pop(0)
+
+
+class CompareTest(unittest.TestCase):
+    def test_every_case_answer_matches_the_independent_computation(self):
+        self.assertEqual({c["id"]: c["answer"] for c in compare.CASES}, EXPECTED)
+
+    def test_each_case_has_three_facts_whose_first_two_multiply_and_third_subtracts(self):
+        for case in compare.CASES:
+            first, second, third = (int(v) for v in case["facts"].values())
+            self.assertEqual(len(case["facts"]), 3, case["id"])
+            self.assertEqual(first * second - third, case["answer"], case["id"])
+            self.assertGreaterEqual(len(str(first)), 4, case["id"])
+            self.assertTrue(all(name == name.lower() for name in case["facts"]), case["id"])
+
+    def test_ids_are_unique_and_there_are_twenty(self):
+        self.assertEqual(len({c["id"] for c in compare.CASES}), 20)
+
+    def test_without_puts_the_facts_in_one_prompt(self):
+        fake = FakeComplete(["quick\nAnswer: 3445120"])
+        case = compare.CASES[0]
+        self.assertEqual(compare.without(fake, case), "quick\nAnswer: 3445120")
+        system, prompt = fake.calls[0]
+        self.assertEqual(system, compare.SYSTEM)
+        self.assertIn("- crates stored in the orlen depot: 4862", prompt)
+        self.assertIn("Question: How many grams of good produce", prompt)
+        self.assertTrue(compare.correct("Answer: 3,445,120", case))
+        self.assertFalse(compare.correct("Answer: 3445121", case))
+
+    def test_with_pattern_looks_up_the_cases_own_facts_and_uses_the_calculator(self):
+        case = compare.CASES[0]
+        fake = FakeComplete([
+            "Action: lookup[crates stored in the orlen depot]",
+            "Action: lookup[grams of produce per crate]",
+            "Action: lookup[grams of spoiled produce in the orlen depot]",
+            "Action: calculator[4862 * 735 - 128450]",
+            "Final Answer: 3,445,120 grams are left.",
+        ])
+        answer = compare.with_pattern(fake, case)
+        self.assertEqual(answer, "Answer: 3445120")
+        self.assertTrue(compare.correct(answer, case))
+        self.assertIn("Observation: 4862", fake.calls[1][1])
+        self.assertIn("Observation: 3445120", fake.calls[4][1])
+        self.assertIn("crates stored in the orlen depot", fake.calls[0][0])
+
+    def test_the_question_asks_for_a_bare_number_and_working_in_the_final_answer_is_wrong(self):
+        case = compare.CASES[0]
+        messy = FakeComplete(["Final Answer: 3,442,? Wait compute: 4,862 x 735 = 3,573,570 ... leaves **3,445,120 grams**."])
+        answer = compare.with_pattern(messy, case)
+        self.assertIn("Give the Final Answer as one number only, with no working.", messy.calls[0][1])
+        self.assertEqual(answer, "Answer: 3442")
+        self.assertFalse(compare.correct(answer, case))
+        clean = FakeComplete(["Final Answer: 3445120"])
+        self.assertTrue(compare.correct(compare.with_pattern(clean, case), case))
+
+    def test_first_number_and_extract_answer(self):
+        self.assertEqual(compare.first_number("**3,445,120 grams**, from 4862 x 735 - 128450."), "3445120")
+        self.assertEqual(compare.first_number("It is 2.5 liters"), "2.5")
+        self.assertIsNone(compare.first_number("no digits"))
+        self.assertIsNone(compare.extract_answer("3445120 without an answer line"))
+
+
+if __name__ == "__main__":
+    unittest.main()
