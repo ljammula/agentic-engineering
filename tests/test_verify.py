@@ -12,6 +12,7 @@ import build  # noqa: E402
 import verify  # noqa: E402
 from helpers import GOOD_CHECKS, REPO, add_note, add_configs, edit_bundle, edit_configs, edit_json, make_site  # noqa: E402
 
+MAC_HOME = "/Us" + "ers/"  # spelled in two parts so this file holds no home path
 PATTERNS_FIXTURE = REPO / "tests" / "fixtures" / "patterns"
 
 
@@ -592,6 +593,38 @@ class CheckTracesTest(unittest.TestCase):
         self.trace["steps"] += [{"n": n, "actor": "code", "name": "f", "output": "z" * 1500} for n in range(3, 40)]
         self.write()
         self.assertEqual(verify.check_traces(self.root), [f"trace one: file is {self.trace_path.stat().st_size} bytes, over 40960"])
+
+    def problems_for(self, mutate):
+        mutate(self.trace)
+        self.write()
+        return verify.check_traces(self.root)
+
+    def test_top_level_list_is_a_problem_not_a_crash(self):
+        self.trace_path.write_text("[]")
+        self.assertEqual(verify.check_traces(self.root), ["trace one: the trace must be a JSON object"])
+
+    def test_unhashable_source_is_a_problem_not_a_crash(self):
+        self.assertEqual(self.problems_for(lambda t: t.update(source=[])), ["trace one: unknown trace source []"])
+
+    def test_step_that_is_not_an_object_is_a_problem_not_a_crash(self):
+        self.assertEqual(self.problems_for(lambda t: t.update(steps=[1])), [
+            "trace one: step 1 is not an object", "trace one: steps must be numbered 1..1 in order"])
+
+    def test_absolute_paths_and_addresses_in_any_text_fail(self):
+        for text in (MAC_HOME + "x/file", "see /home/x", "/private/var/t", "C:\\Users", "<X object at 0x10a2b3c4d>"):
+            with self.subTest(text=text):
+                self.assertEqual(self.problems_for(lambda t: t["steps"][0].update(output=text)), [
+                    "trace one: step 1 output holds an absolute path or a memory address"])
+        self.trace["steps"][0]["output"] = "x"
+        self.assertEqual(self.problems_for(lambda t: t.update(stdout="example of one " + MAC_HOME + "x\n")), [
+            "trace one: stdout holds an absolute path or a memory address"])
+
+    def test_tokens_must_be_non_negative_ints_under_input_and_output(self):
+        self.assertEqual(self.problems_for(lambda t: t["steps"][0].update(tokens={"input": 3, "output": 0})), [])
+        message = "trace one: step 1 tokens must be a dict of input/output non-negative integers"
+        for bad in ({"input": -1}, {"input": 1.5}, {"input": 1, "cached": 2}, [1, 2], {"output": True}):
+            with self.subTest(tokens=bad):
+                self.assertEqual(self.problems_for(lambda t: t["steps"][0].update(tokens=bad)), [message])
 
 
 if __name__ == "__main__":

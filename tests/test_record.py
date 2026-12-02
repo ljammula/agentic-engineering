@@ -30,6 +30,14 @@ class FakeToolModel:
         return self.turns.pop(0)
 
 
+class CallOnlyToolModel:
+    """One turn that calls tool `t`, and nothing after it."""
+
+    def complete_tools(self, messages, tools, timeout_s=180.0):
+        call = ToolCall("c1", "t", {})
+        return ToolTurn("", [call], {"role": "assistant", "content": None}, "fake")
+
+
 class RecordTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -103,6 +111,53 @@ class RecordTest(unittest.TestCase):
     def test_missing_scripted_tools_file_is_a_clear_error(self):
         with self.assertRaisesRegex(SystemExit, "tiny: no scripted_tools.json"):
             record.scripted_tool_model(self.root, "tiny")
+
+    def steps_of(self, pid, inner, **kwargs):
+        trace = record.record(pid, self.root, inner, source="scripted", **kwargs)
+        return [(s["n"], s["actor"], s["name"], s.get("input"), s.get("output"), s.get("note")) for s in trace["steps"]]
+
+    def test_function_that_raises_is_noted_and_has_no_output(self):
+        got = self.steps_of("raiser", record.model_layer.ScriptedModel(["r"]))
+        self.assertEqual(got, [
+            (1, "model", "fails", "p", "r", None),
+            (2, "code", "fails", None, None, "raised"),
+            (3, "code", "swallow", None, "None", None),
+        ])
+
+    def test_objects_and_paths_render_as_type_names_only(self):
+        got = self.steps_of("leaky", record.model_layer.ScriptedModel(["r"]))
+        path_type = type(Path("/x")).__name__
+        self.assertEqual(got[2], (3, "code", "where", "n=3", f"[<{path_type}>, <Thing>, 3, {{'k': (1, 2)}}]", None))
+
+    def test_render_allows_only_plain_values(self):
+        self.assertEqual(record.render({"a": [1, (2.5, None)], "b": True}), "{'a': [1, (2.5, None)], 'b': True}")
+        self.assertEqual(record.render(("x",)), "('x',)")
+        self.assertEqual(record.render(object()), "<object>")
+        self.assertEqual(record.render([[[[[1]]]]]), "[[[[<list>]]]]")
+        self.assertFalse(record.is_plain(Path("/x")))
+
+    def test_model_calls_from_worker_threads_get_unique_contiguous_numbers_and_names(self):
+        trace = record.record("threads", self.root, record.model_layer.ScriptedModel(list("wxyz")), source="scripted")
+        steps = trace["steps"]
+        self.assertEqual([s["n"] for s in steps], list(range(1, 10)))
+        self.assertEqual([s["name"] for s in steps if s["actor"] == "model"], ["classify"] * 4)
+        self.assertEqual(sorted(s["output"] for s in steps if s["actor"] == "model"), list("wxyz"))
+        self.assertEqual(sorted(s["name"] for s in steps if s["actor"] == "code"), ["classify"] * 4 + ["run"])
+
+    def test_example_that_stops_after_a_tool_turn_still_records_its_return(self):
+        got = self.steps_of("capped", CallOnlyToolModel())
+        self.assertEqual([(a, b, o) for _, a, b, _, o, _ in got], [
+            ("model", "run", "tool calls: t"), ("tool", "t", None), ("code", "run", "'stopped'")])
+
+    def test_example_that_raises_leaves_process_state_as_before(self):
+        modules, search_path, argv = set(sys.modules), list(sys.path), list(sys.argv)
+        from_env = record.model_layer.model_from_env
+        path = str(self.root / "patterns" / "boom" / "example.py")
+        with self.assertRaises(RuntimeError):
+            record.run_example(path, record.Steps(), record.model_layer.ScriptedModel([]))
+        self.assertEqual((set(sys.modules), sys.path, sys.argv), (modules, search_path, argv))
+        self.assertIs(record.model_layer.model_from_env, from_env)
+        self.assertEqual([sys.monitoring.get_tool(i) for i in range(6)].count(record.MONITOR_NAME), 0)
 
     def test_stdout_that_misses_expect_is_refused_and_writes_nothing(self):
         (self.root / "patterns" / "tiny" / "pattern.json").write_text(

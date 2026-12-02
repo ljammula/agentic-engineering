@@ -14,6 +14,7 @@ import json
 import re
 import runpy
 import sys
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -25,7 +26,10 @@ SCHEMA = 1
 TEXT_LIMIT = 2000
 OUTCOME_LIMIT = 200
 SCRIPTED_TOOLS_FILE = "scripted_tools.json"
-PLAIN_ARGUMENTS = (str, int, float, bool, type(None), list, tuple, dict)
+SCALARS = (str, int, float, bool, type(None))
+CONTAINERS = (list, tuple, dict)
+RENDER_DEPTH = 4
+MONITOR_NAME = "record"
 
 
 def truncate(text, limit=TEXT_LIMIT):
@@ -35,6 +39,28 @@ def truncate(text, limit=TEXT_LIMIT):
     return f"{text[:limit]}… [truncated {len(text) - limit} chars]"
 
 
+def is_plain(value, depth=RENDER_DEPTH):
+    """True for a scalar, or a list, tuple or dict of plain values, to a small depth; subclasses are not plain."""
+    if type(value) in tuple(SCALARS):
+        return True
+    if depth == 0 or type(value) not in CONTAINERS:
+        return False
+    items = [*value.keys(), *value.values()] if type(value) is dict else value
+    return all(is_plain(item, depth - 1) for item in items)
+
+
+def render(value, depth=RENDER_DEPTH):
+    """repr of a plain value; anything else as `<TypeName>` only, so no path or address can reach a trace."""
+    if is_plain(value, depth):
+        return repr(value)
+    if depth == 0 or type(value) not in CONTAINERS:
+        return f"<{type(value).__name__}>"
+    if type(value) is dict:
+        return "{" + ", ".join(f"{render(k, depth - 1)}: {render(v, depth - 1)}" for k, v in value.items()) + "}"
+    inner = ", ".join(render(v, depth - 1) for v in value)
+    return f"[{inner}]" if type(value) is list else f"({inner}{',' if len(value) == 1 else ''})"
+
+
 class Steps:
     """The ordered steps of one recording; `n` counts from 1."""
 
@@ -42,17 +68,19 @@ class Steps:
         self.items = []
         self.model_label = None
         self.executing_tools = False  # between a model's tool calls and its next turn
+        self._lock = threading.Lock()
 
     def add(self, actor, name, **fields):
-        step = {"n": len(self.items) + 1, "actor": actor, "name": name}
-        step.update({key: value for key, value in fields.items() if value is not None})
-        self.items.append(step)
+        with self._lock:
+            step = {"n": len(self.items) + 1, "actor": actor, "name": name}
+            step.update({key: value for key, value in fields.items() if value is not None})
+            self.items.append(step)
         return step
 
     def records_code(self):
-        """Code steps count once the run is under way (after the first model step, so import-time and set-up calls
-        are left out) and outside a tool's execution (the tool step already holds its observation)."""
-        return any(s["actor"] == "model" for s in self.items) and not self.executing_tools
+        """Code steps count once the run is under way: after the first model step, so import-time and set-up calls
+        are left out. (A call made while a tool runs is left out too; the monitor checks that when the call starts.)"""
+        return any(s["actor"] == "model" for s in self.items)
 
     def note_model(self, label):
         self.model_label = self.model_label or label
@@ -60,13 +88,15 @@ class Steps:
 
 def calling_function(example_file):
     """Name of the example function that is making the call: the first public frame in the example file."""
-    frame = sys._getframe(1)
+    frame, fallback = sys._getframe(1), None
     while frame is not None:
         name = frame.f_code.co_name
-        if frame.f_code.co_filename == example_file and not name.startswith(("_", "<")):
-            return name
+        if frame.f_code.co_filename == example_file:
+            if not name.startswith(("_", "<")):
+                return name
+            fallback = fallback or name.lstrip("_")
         frame = frame.f_back
-    return "model"
+    return fallback if fallback and not fallback.startswith("<") else "model"
 
 
 class RecordingModel:
@@ -76,6 +106,7 @@ class RecordingModel:
         self._inner, self._steps, self._file = inner, steps, example_file
 
     def complete(self, request):
+        self._steps.executing_tools = False
         reply = self._inner.complete(request)
         self._steps.note_model(reply.model)
         self._steps.add(
@@ -140,55 +171,93 @@ def arguments_text(frame):
     """The call's plain-valued arguments as `name=repr`; callables and objects are left out."""
     code = frame.f_code
     names = code.co_varnames[: code.co_argcount + code.co_kwonlyargcount]
-    shown = [f"{n}={frame.f_locals[n]!r}" for n in names if isinstance(frame.f_locals.get(n), PLAIN_ARGUMENTS)]
+    shown = [f"{n}={frame.f_locals[n]!r}" for n in names if is_plain(frame.f_locals.get(n))]
     return ", ".join(shown) or None
 
 
-class CodeProfiler:
-    """A sys.setprofile hook: a code step when a public top-level function of the example returns."""
+class CodeMonitor:
+    """A sys.monitoring tool (3.12; covers every thread): a code step when a public top-level function of the
+    example returns, or a step noted "raised" when an exception leaves it. A call made while a tool runs
+    belongs to the tool step and is not recorded."""
 
     def __init__(self, steps, example_file):
         self._steps, self._file = steps, example_file
-        self._arguments = {}
+        self._open = {}
+        self._tool = None
 
-    def __call__(self, frame, event, arg):
-        code = frame.f_code
-        if event not in ("call", "return") or code.co_filename != self._file or not is_public_function(code):
-            return
-        if event == "call":
-            self._arguments[id(frame)] = arguments_text(frame)
-        else:
-            self._returned(frame, arg)
+    def _wanted(self, code):
+        return code.co_filename == self._file and is_public_function(code)
 
-    def _returned(self, frame, value):
-        arguments = self._arguments.pop(id(frame), None)
-        name = frame.f_code.co_name
-        if self._steps.records_code():
-            self._steps.add("code", name, input=arguments and truncate(arguments), output=truncate(repr(value)))
+    def __enter__(self):
+        if not hasattr(sys, "monitoring"):
+            raise SystemExit("record.py needs Python 3.12 (sys.monitoring)")
+        monitoring = sys.monitoring
+        free = [i for i in range(6) if monitoring.get_tool(i) is None]
+        if not free:
+            raise SystemExit("record.py: every sys.monitoring tool id is in use")
+        self._tool = free[0]
+        monitoring.use_tool_id(self._tool, MONITOR_NAME)
+        events = monitoring.events
+        for event, callback in ((events.PY_START, self._start), (events.PY_RETURN, self._return), (events.PY_UNWIND, self._unwind)):
+            monitoring.register_callback(self._tool, event, callback)
+        monitoring.set_events(self._tool, events.PY_START | events.PY_RETURN | events.PY_UNWIND)
+        return self
+
+    def __exit__(self, *exc):
+        monitoring = sys.monitoring
+        monitoring.set_events(self._tool, 0)
+        for event in (monitoring.events.PY_START, monitoring.events.PY_RETURN, monitoring.events.PY_UNWIND):
+            monitoring.register_callback(self._tool, event, None)
+        monitoring.free_tool_id(self._tool)
+
+    def _start(self, code, offset):
+        if self._wanted(code):
+            frame = sys._getframe(1)
+            self._open[frame] = (arguments_text(frame), self._steps.executing_tools)
+
+    def _return(self, code, offset, value):
+        if self._wanted(code):
+            self._finish(sys._getframe(1), output=truncate(render(value)))
+
+    def _unwind(self, code, offset, exception):
+        if self._wanted(code):
+            self._finish(sys._getframe(1), note="raised")
+
+    def _finish(self, frame, **fields):
+        arguments, during_tool = self._open.pop(frame, (None, False))
+        if self._steps.records_code() and not during_tool:
+            self._steps.add("code", frame.f_code.co_name, input=arguments and truncate(arguments), **fields)
 
 
 def run_example(path, steps, inner):
-    """Run the example file as __main__ on the wrapped model; return its stdout."""
+    """Run the example file as __main__ on the wrapped model; return its stdout. The process state the run touches
+    (model_from_env, argv, sys.modules, sys.path) is restored afterwards, even when the example raises."""
     wrapped = wrap(inner, steps, path)
     out = io.StringIO()
     original, argv = model_layer.model_from_env, sys.argv
+    modules, search_path = dict(sys.modules), list(sys.path)
     model_layer.model_from_env = lambda environ=None: wrapped
-    profiler = CodeProfiler(steps, path)
     try:
-        with contextlib.redirect_stdout(out):
-            sys.setprofile(profiler)
+        with contextlib.redirect_stdout(out), CodeMonitor(steps, path):
             sys.argv = [path]
             try:
                 runpy.run_path(path, run_name="__main__")
             except SystemExit as stop:
                 if stop.code not in (None, 0):
                     raise
-            finally:
-                sys.setprofile(None)
-                sys.argv = argv
     finally:
         model_layer.model_from_env = original
+        sys.argv = argv
+        restore_modules(modules)
+        sys.path[:] = search_path
     return out.getvalue()
+
+
+def restore_modules(before):
+    """sys.modules as it was: modules the example imported are dropped, any it replaced are put back."""
+    for name in set(sys.modules) - set(before):
+        del sys.modules[name]
+    sys.modules.update(before)
 
 
 def outcome_line(stdout):

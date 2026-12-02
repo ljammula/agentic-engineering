@@ -502,29 +502,56 @@ MODEL_LABEL = re.compile(r"^[a-z-]+(:[A-Za-z0-9._-]+)?$")
 TRACES_REQUIRED_FOR_EVERY_EXAMPLE = False
 
 
-def trace_text_problems(label, trace):
-    """Fields longer than TRACE_TEXT_MAX, at the top level and in each step."""
+TRACE_LEAK = re.compile(r"/Us" r"ers/|/home/|/private/|[A-Za-z]:\\|0x[0-9a-f]{6,}")
+TOKEN_KEYS = {"input", "output"}
+
+
+def trace_text_values(trace):
+    """(field label, text) for every string field of the trace and of its object steps."""
     fields = [(f, trace.get(f)) for f in TRACE_TEXT_FIELDS]
     for step in trace.get("steps") or []:
-        fields += [(f"step {step.get('n')} {f}", step.get(f)) for f in STEP_TEXT_FIELDS]
-    return [f"{label}: {f} is over {TRACE_TEXT_MAX} characters" for f, v in fields if isinstance(v, str) and len(v) > TRACE_TEXT_MAX]
+        if isinstance(step, dict):
+            fields += [(f"step {step.get('n')} {f}", step.get(f)) for f in STEP_TEXT_FIELDS]
+    return [(label, value) for label, value in fields if isinstance(value, str)]
+
+
+def trace_text_problems(label, trace):
+    """Fields over TRACE_TEXT_MAX characters, and fields holding an absolute path or a memory address."""
+    values = trace_text_values(trace)
+    problems = [f"{label}: {f} is over {TRACE_TEXT_MAX} characters" for f, v in values if len(v) > TRACE_TEXT_MAX]
+    return problems + [f"{label}: {f} holds an absolute path or a memory address" for f, v in values if TRACE_LEAK.search(v)]
+
+
+def tokens_problem(label, step):
+    tokens = step.get("tokens")
+    if tokens is None:
+        return []
+    ok = isinstance(tokens, dict) and set(tokens) <= TOKEN_KEYS and all(
+        type(v) is int and v >= 0 for v in tokens.values())
+    return [] if ok else [f"{label}: step {step.get('n')} tokens must be a dict of input/output non-negative integers"]
 
 
 def trace_steps_problems(label, trace):
     steps = trace.get("steps")
     if not isinstance(steps, list) or not steps:
         return [f"{label}: steps must be a non-empty list"]
-    problems = [f"{label}: step {i} has unknown keys {sorted(set(s) - STEP_KEYS)}" for i, s in enumerate(steps, 1) if set(s) - STEP_KEYS]
-    if [s.get("n") for s in steps] != list(range(1, len(steps) + 1)):
+    problems = [f"{label}: step {i} is not an object" for i, s in enumerate(steps, 1) if not isinstance(s, dict)]
+    objects = [s for s in steps if isinstance(s, dict)]
+    problems += [f"{label}: step {s.get('n')} has unknown keys {sorted(set(s) - STEP_KEYS)}" for s in objects if set(s) - STEP_KEYS]
+    for step in objects:
+        problems += tokens_problem(label, step)
+    if [s.get("n") if isinstance(s, dict) else None for s in steps] != list(range(1, len(steps) + 1)):
         problems.append(f"{label}: steps must be numbered 1..{len(steps)} in order")
     return problems
 
 
 def trace_shape_problems(label, trace, sources):
+    if not isinstance(trace, dict):
+        return [f"{label}: the trace must be a JSON object"]
     problems = [f"{label}: unknown keys {sorted(set(trace) - TRACE_KEYS)}"] if set(trace) - TRACE_KEYS else []
     if trace.get("schema") != 1:
         problems.append(f"{label}: schema must be 1")
-    if trace.get("source") not in sources:
+    if not (isinstance(trace.get("source"), str) and trace["source"] in sources):
         problems.append(f"{label}: unknown trace source {trace.get('source')!r}")
     if not (isinstance(trace.get("model"), str) and MODEL_LABEL.match(trace["model"])):
         problems.append(f"{label}: model must be an adapter label such as claude-cli:haiku")
@@ -561,7 +588,9 @@ def check_traces(root):
         except ValueError as exc:
             problems.append(f"{label}: not JSON ({exc})")
             continue
-        problems += trace_shape_problems(label, trace, sources) + trace_example_problems(label, trace, *with_example[pid])
+        problems += trace_shape_problems(label, trace, sources)
+        if isinstance(trace, dict):
+            problems += trace_example_problems(label, trace, *with_example[pid])
     if total > TRACES_TOTAL_MAX:
         problems.append(f"traces: {total} bytes in all, over {TRACES_TOTAL_MAX}")
     if TRACES_REQUIRED_FOR_EVERY_EXAMPLE:

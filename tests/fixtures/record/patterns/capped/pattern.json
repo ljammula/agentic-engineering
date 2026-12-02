@@ -1,0 +1,1 @@
+{"id": "capped", "example": {"file": "example.py", "run": "python3 patterns/capped/example.py", "expect": "^stopped"}}
