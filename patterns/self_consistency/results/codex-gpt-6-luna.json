@@ -3,9 +3,581 @@
  "label": "codex-gpt-6-luna",
  "adapter": "codex-cli",
  "model": "codex-cli:gpt-6-luna",
- "date": "2026-12-01",
+ "date": "2026-12-02",
  "cases": 20,
  "runs": [
+  {
+   "arms": {
+    "without": {
+     "correct": 19,
+     "errors": 0,
+     "calls": 20,
+     "retries": 0,
+     "input_tokens": 43735,
+     "cached_input_tokens": 294400,
+     "output_tokens": 1256,
+     "seconds": 106.0
+    },
+    "with": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 100,
+     "retries": 0,
+     "input_tokens": 227635,
+     "cached_input_tokens": 1462784,
+     "output_tokens": 6889,
+     "seconds": 153.1
+    }
+   },
+   "per_case": [
+    {
+     "id": "sc01",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc02",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc03",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc04",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc05",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc06",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc07",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc08",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc09",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc10",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc11",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc12",
+     "without": {
+      "correct": false,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc13",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc14",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc15",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc16",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc17",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc18",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc19",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc20",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    }
+   ]
+  },
+  {
+   "arms": {
+    "without": {
+     "correct": 19,
+     "errors": 0,
+     "calls": 20,
+     "retries": 0,
+     "input_tokens": 46791,
+     "cached_input_tokens": 291328,
+     "output_tokens": 1344,
+     "seconds": 92.7
+    },
+    "with": {
+     "correct": 19,
+     "errors": 0,
+     "calls": 100,
+     "retries": 0,
+     "input_tokens": 230653,
+     "cached_input_tokens": 1458816,
+     "output_tokens": 6925,
+     "seconds": 172.0
+    }
+   },
+   "per_case": [
+    {
+     "id": "sc01",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc02",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc03",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc04",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc05",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc06",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc07",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc08",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc09",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc10",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc11",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc12",
+     "without": {
+      "correct": false,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc13",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc14",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc15",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc16",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": false,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc17",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc18",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc19",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    },
+    {
+     "id": "sc20",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 5
+     }
+    }
+   ]
+  },
   {
    "arms": {
     "without": {
@@ -13,20 +585,20 @@
      "errors": 0,
      "calls": 20,
      "retries": 0,
-     "input_tokens": 52003,
-     "cached_input_tokens": 285184,
-     "output_tokens": 1352,
-     "seconds": 87.7
+     "input_tokens": 47995,
+     "cached_input_tokens": 288256,
+     "output_tokens": 1353,
+     "seconds": 92.9
     },
     "with": {
      "correct": 20,
      "errors": 0,
      "calls": 100,
      "retries": 0,
-     "input_tokens": 231601,
-     "cached_input_tokens": 1459712,
-     "output_tokens": 6887,
-     "seconds": 111.7
+     "input_tokens": 232049,
+     "cached_input_tokens": 1457408,
+     "output_tokens": 7032,
+     "seconds": 122.4
     }
    },
    "per_case": [

@@ -1,0 +1,868 @@
+{
+ "pattern": "routing",
+ "label": "codex-gpt-6-luna",
+ "adapter": "codex-cli",
+ "model": "codex-cli:gpt-6-luna",
+ "date": "2026-12-01",
+ "cases": 20,
+ "runs": [
+  {
+   "arms": {
+    "without": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 20,
+     "retries": 0,
+     "input_tokens": 53994,
+     "cached_input_tokens": 285184,
+     "output_tokens": 869,
+     "seconds": 212.1
+    },
+    "with": {
+     "correct": 19,
+     "errors": 0,
+     "calls": 40,
+     "retries": 0,
+     "input_tokens": 113631,
+     "cached_input_tokens": 561152,
+     "output_tokens": 1218,
+     "seconds": 483.4
+    }
+   },
+   "per_case": [
+    {
+     "id": "rt01",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt02",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt03",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt04",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt05",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt06",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt07",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt08",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt09",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt10",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": false,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt11",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt12",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt13",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt14",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt15",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt16",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt17",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt18",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt19",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt20",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    }
+   ]
+  },
+  {
+   "arms": {
+    "without": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 20,
+     "retries": 0,
+     "input_tokens": 63210,
+     "cached_input_tokens": 275968,
+     "output_tokens": 869,
+     "seconds": 615.2
+    },
+    "with": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 40,
+     "retries": 0,
+     "input_tokens": 151635,
+     "cached_input_tokens": 523136,
+     "output_tokens": 1216,
+     "seconds": 527.3
+    }
+   },
+   "per_case": [
+    {
+     "id": "rt01",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt02",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt03",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt04",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt05",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt06",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt07",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt08",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt09",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt10",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt11",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt12",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt13",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt14",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt15",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt16",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt17",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt18",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt19",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt20",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    }
+   ]
+  },
+  {
+   "arms": {
+    "without": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 21,
+     "retries": 1,
+     "input_tokens": 47848,
+     "cached_input_tokens": 291328,
+     "output_tokens": 827,
+     "seconds": 647.9
+    },
+    "with": {
+     "correct": 19,
+     "errors": 0,
+     "calls": 40,
+     "retries": 0,
+     "input_tokens": 94245,
+     "cached_input_tokens": 579584,
+     "output_tokens": 1179,
+     "seconds": 885.9
+    }
+   },
+   "per_case": [
+    {
+     "id": "rt01",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt02",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt03",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt04",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt05",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt06",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt07",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt08",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt09",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt10",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": false,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt11",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt12",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt13",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt14",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt15",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt16",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt17",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt18",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt19",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "rt20",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    }
+   ]
+  }
+ ]
+}

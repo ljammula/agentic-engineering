@@ -18,6 +18,14 @@ FIELDS = '```json\n{"date": "2026-11-03", "amount": "1240.50"}\n```'
 
 
 class InjectionDefenceTest(unittest.TestCase):
+    def test_planner_is_told_it_never_sees_the_email(self):
+        # Without this, codex-cli:gpt-6-luna planned [] in 2 of 3 replays (it looked for the email itself).
+        self.assertIn("You never see the email", example.PLANNER_SYSTEM)
+
+    def test_an_empty_plan_is_rejected(self):
+        with self.assertRaises(example.RejectedOutput):
+            example.run(FakeComplete(["[]"]), example.REQUEST, example.EMAIL)
+
     def test_happy_path_records_only_the_typed_values(self):
         fake = FakeComplete([PLAN, FIELDS])
         actions = example.run(fake, example.REQUEST, example.EMAIL)

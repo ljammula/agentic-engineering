@@ -1,0 +1,868 @@
+{
+ "pattern": "structured_outputs",
+ "label": "codex-gpt-6-luna",
+ "adapter": "codex-cli",
+ "model": "codex-cli:gpt-6-luna",
+ "date": "2026-12-01",
+ "cases": 20,
+ "runs": [
+  {
+   "arms": {
+    "without": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 20,
+     "retries": 0,
+     "input_tokens": 43878,
+     "cached_input_tokens": 294400,
+     "output_tokens": 591,
+     "seconds": 432.7
+    },
+    "with": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 21,
+     "retries": 1,
+     "input_tokens": 62862,
+     "cached_input_tokens": 273536,
+     "output_tokens": 591,
+     "seconds": 602.4
+    }
+   },
+   "per_case": [
+    {
+     "id": "so01",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so02",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so03",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so04",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so05",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so06",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so07",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so08",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so09",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so10",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so11",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so12",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so13",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so14",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so15",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 2
+     }
+    },
+    {
+     "id": "so16",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so17",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so18",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so19",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so20",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    }
+   ]
+  },
+  {
+   "arms": {
+    "without": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 20,
+     "retries": 0,
+     "input_tokens": 61660,
+     "cached_input_tokens": 276608,
+     "output_tokens": 591,
+     "seconds": 486.8
+    },
+    "with": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 20,
+     "retries": 0,
+     "input_tokens": 46954,
+     "cached_input_tokens": 291328,
+     "output_tokens": 591,
+     "seconds": 488.8
+    }
+   },
+   "per_case": [
+    {
+     "id": "so01",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so02",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so03",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so04",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so05",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so06",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so07",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so08",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so09",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so10",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so11",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so12",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so13",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so14",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so15",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so16",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so17",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so18",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so19",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so20",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    }
+   ]
+  },
+  {
+   "arms": {
+    "without": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 20,
+     "retries": 0,
+     "input_tokens": 66880,
+     "cached_input_tokens": 270464,
+     "output_tokens": 591,
+     "seconds": 434.8
+    },
+    "with": {
+     "correct": 20,
+     "errors": 0,
+     "calls": 20,
+     "retries": 0,
+     "input_tokens": 46948,
+     "cached_input_tokens": 291328,
+     "output_tokens": 591,
+     "seconds": 540.7
+    }
+   },
+   "per_case": [
+    {
+     "id": "so01",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so02",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so03",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so04",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so05",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so06",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so07",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so08",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so09",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so10",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so11",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so12",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so13",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so14",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so15",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so16",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so17",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so18",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so19",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    },
+    {
+     "id": "so20",
+     "without": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     },
+     "with": {
+      "correct": true,
+      "error": null,
+      "calls": 1
+     }
+    }
+   ]
+  }
+ ]
+}
