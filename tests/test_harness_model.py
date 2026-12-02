@@ -65,7 +65,7 @@ class ClaudeCliTest(unittest.TestCase):
             self.assertEqual(argv[i:i + len(flag)], flag)
         self.assertNotIn("--json-schema", argv)
         self.assertEqual((stdin, sent_env, timeout), ("hi", {"PATH": "/bin"}, 9))
-        self.assertEqual(reply, m.Reply("hello", "claude-cli:haiku", 902, 7))
+        self.assertEqual(reply, m.Reply("hello", "claude-cli:haiku", 902, 7, 5000))
 
     def test_schema_passes_through_and_structured_output_wins(self):
         run = FakeRunner(m.RunOutput(0, envelope(structured_output={"a": 1}), ""))
@@ -101,6 +101,12 @@ class OpenAiCompatibleTest(unittest.TestCase):
         self.assertEqual(body["response_format"]["json_schema"]["schema"], {"type": "object"})
         self.assertEqual(timeout, 5)
         self.assertEqual(reply, m.Reply("ok", "openai:gpt-x", 11, 3))
+
+    def test_cached_prompt_tokens_are_split_out_of_input(self):
+        payload = {"choices": [{"message": {"content": "ok"}}], "usage": {
+            "prompt_tokens": 1000, "completion_tokens": 3, "prompt_tokens_details": {"cached_tokens": 800}}}
+        reply = m.OpenAiCompatible("gpt-x", transport=FakeTransport(payload)).complete(m.Request("s", "p"))
+        self.assertEqual(reply, m.Reply("ok", "openai:gpt-x", 200, 3, 800))
 
     def test_no_key_no_header(self):
         t = FakeTransport(self.PAYLOAD)
@@ -160,7 +166,7 @@ class CodexCliTest(unittest.TestCase):
         self.assertTrue(stdin.startswith("sys\n\nThe answer must be JSON"))
         self.assertTrue(stdin.endswith("\n\nq"))
         self.assertEqual(sent_env, {"PATH": "/bin"})
-        self.assertEqual(reply, m.Reply("5", "codex-cli:default", 18025 - 13696 + 4, 5))
+        self.assertEqual(reply, m.Reply("5", "codex-cli:default", 18025 - 13696 + 4, 5, 13696))
 
     def test_model_flag_and_empty_workdir(self):
         seen = []

@@ -61,7 +61,7 @@ is skipped). `LIVE_LOG=<path>` also writes each run's output to that file. `make
 ## Compare with and without
 
 For some patterns the same cases run twice on one model, once without the pattern and once with it. The page shows, per
-model and arm: correct, errors, model calls, input and output tokens, and seconds (a "With and without" table in the
+model and arm: correct, errors, model calls, retries, input tokens (full price), cached input tokens, output tokens and seconds (a "With and without" table in the
 pattern, a row in the Measured band).
 
 ```text
@@ -71,7 +71,7 @@ AE_MODEL=claude-cli:haiku make compare P=reflection LABEL=claude-haiku
 
 `AE_MODEL` picks the model (`claude-cli`, `codex-cli` or `openai:<model>`). The run writes `patterns/<id>/results/<label>.json`
 (`LABEL` is required, `[a-z0-9-]+`). It records the adapter name only, never a base URL or any other setting, and a failed run
-as its exception class. `seconds` is the summed wall time of the arm's runs; a failed model call still counts as a call.
+as its exception class. A call that raises `ModelError` is retried once (the retry is a call and counts in `retries`); a second failure is the error. `seconds` is the summed wall time of the arm's runs; a failed model call still counts as a call.
 `CASES=<n>` runs a slice for a smoke test; `make verify` rejects a result that does not cover every case.
 
 `patterns/<id>/compare.py` (stdlib; imports the example as `from .example import ...`) holds:
@@ -122,7 +122,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `compare_run.py` | `make compare`: runs a pattern's cases on both arms, counts calls, tokens and seconds, writes `results/<label>.json`; the model and the clock sit behind interfaces |
 | `compare_load.py`, `compare_check.py` | load `patterns/<id>/compare.py` from any repo root; the "comparisons valid" check |
 | `live.py` | `make live`: runs each `example.py` and matches stdout to `example.expect`; the subprocess call sits behind a runner interface |
-| `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `CodexCli`, `OpenAiCompatible`, `model_from_env` |
+| `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `CodexCli`, `OpenAiCompatible`, `model_from_env`; a `Reply` has `input_tokens` (full-price input, cache writes included), `cached_input_tokens` (input read from the cache, never counted in `input_tokens`; Claude `cache_read_input_tokens`, Codex `cached_input_tokens`, OpenAI `prompt_tokens_details.cached_tokens` taken out of `prompt_tokens`) and `output_tokens` |
 | `notes.py` | `load_notes` reads `notes/*.md` (and `<id>.checks.json`) into note dicts, newest first; a bad file raises `ValueError` naming it |
 | `notes/` | one lesson per `<id>.md` plus optional `<id>.checks.json`; rendered as the Notes band |
 | `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/`; `load_catalogue` reads `catalogue.json`; `load_comparison` reads a pattern's arm descriptions (without running `compare.py`) and its results |

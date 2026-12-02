@@ -3,12 +3,12 @@
 // Every value goes in as a text node. Works as an ES module under node; build.py turns it into window.Compare.
 
 export const CLI_NOTE = "Calls through a CLI carry its own system prompt, so input tokens include that overhead.";
-export const COLUMNS = ["Arm", "Correct", "Errors", "Calls", "Input tokens", "Output tokens", "Seconds"];
+export const COLUMNS = ["Arm", "Correct", "Errors", "Calls", "Retries", "Input tokens (full price)", "Cached input tokens", "Output tokens", "Seconds"];
 
 export function armRow(name, arm, cases) {
   return [
-    name, arm.correct + "/" + cases, String(arm.errors), String(arm.calls),
-    String(arm.input_tokens), String(arm.output_tokens), Number(arm.seconds).toFixed(1),
+    name, arm.correct + "/" + cases, String(arm.errors), String(arm.calls), String(arm.retries),
+    String(arm.input_tokens), String(arm.cached_input_tokens), String(arm.output_tokens), Number(arm.seconds).toFixed(1),
   ];
 }
 

@@ -9,7 +9,7 @@ LABEL = re.compile(r"[a-z0-9-]+")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ADAPTERS = {"claude-cli", "codex-cli", "openai"}
 HEADER = ("pattern", "label", "adapter", "model", "date", "cases", "arms", "per_case")
-ARM_COUNTS = ("correct", "errors", "calls", "input_tokens", "output_tokens")
+ARM_COUNTS = ("correct", "errors", "calls", "retries", "input_tokens", "cached_input_tokens", "output_tokens")
 ARMS = ("without", "with")
 
 

@@ -20,12 +20,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "harness"))
 from compare_load import load_compare  # noqa: E402
-from model import Request, model_from_env  # noqa: E402
+from model import ModelError, Request, model_from_env  # noqa: E402
 
 ADAPTERS = ("claude-cli", "codex-cli", "openai")
 LABEL = re.compile(r"[a-z0-9-]+")
 ARMS = ("without", "with")
-TOTALS = ("calls", "input_tokens", "output_tokens", "seconds")
+TOTALS = ("calls", "retries", "input_tokens", "cached_input_tokens", "output_tokens", "seconds")
 
 
 @dataclass(frozen=True)
@@ -55,18 +55,28 @@ class Meter:
     def __init__(self, model):
         self._model = model
         self._lock = threading.Lock()
-        self.calls = self.input_tokens = self.output_tokens = 0
+        self.calls = self.retries = self.input_tokens = self.cached_input_tokens = self.output_tokens = 0
         self.model_name = None
 
     def complete(self, system, prompt):
-        with self._lock:
-            self.calls += 1  # an attempt counts, even when the model then fails
-        reply = self._model.complete(Request(system=system, prompt=prompt))
+        """One call; a ModelError is retried once (the retry is a call too), a second one propagates."""
+        try:
+            reply = self._call(system, prompt)
+        except ModelError:
+            with self._lock:
+                self.retries += 1
+            reply = self._call(system, prompt)
         with self._lock:
             self.input_tokens += reply.input_tokens
+            self.cached_input_tokens += reply.cached_input_tokens
             self.output_tokens += reply.output_tokens
             self.model_name = self.model_name or reply.model
         return reply.text
+
+    def _call(self, system, prompt):
+        with self._lock:
+            self.calls += 1  # an attempt counts, even when the model then fails
+        return self._model.complete(Request(system=system, prompt=prompt))
 
 
 def run_arm(arm, model, clock, case, judge):
@@ -78,7 +88,8 @@ def run_arm(arm, model, clock, case, judge):
         right = bool(judge(arm(meter.complete, case), case))
     except Exception as exc:  # a failed run is a result, not a crash; only the class name is kept
         error = type(exc).__name__
-    return {"correct": right, "error": error, "calls": meter.calls, "input_tokens": meter.input_tokens,
+    return {"correct": right, "error": error, "calls": meter.calls, "retries": meter.retries,
+            "input_tokens": meter.input_tokens, "cached_input_tokens": meter.cached_input_tokens,
             "output_tokens": meter.output_tokens, "seconds": clock.monotonic() - started,
             "model": meter.model_name}
 
@@ -133,7 +144,8 @@ def summary(result):
         a = result["arms"][arm]
         lines.append(
             f"{arm:>7}: correct {a['correct']}/{result['cases']}  errors {a['errors']}  calls {a['calls']}  "
-            f"tokens {a['input_tokens']} in / {a['output_tokens']} out  {a['seconds']} s"
+            f"retries {a['retries']}  "
+            f"tokens {a['input_tokens']} in + {a['cached_input_tokens']} cached / {a['output_tokens']} out  {a['seconds']} s"
         )
     return "\n".join(lines)
 

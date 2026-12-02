@@ -1,0 +1,292 @@
+{
+ "pattern": "self_consistency",
+ "label": "codex-gpt-6-luna",
+ "adapter": "codex-cli",
+ "model": "codex-cli:gpt-6-luna",
+ "date": "2026-12-01",
+ "cases": 20,
+ "arms": {
+  "without": {
+   "correct": 19,
+   "errors": 1,
+   "calls": 21,
+   "retries": 1,
+   "input_tokens": 74169,
+   "cached_input_tokens": 246144,
+   "output_tokens": 1190,
+   "seconds": 123.6
+  },
+  "with": {
+   "correct": 17,
+   "errors": 3,
+   "calls": 122,
+   "retries": 22,
+   "input_tokens": 258125,
+   "cached_input_tokens": 1242496,
+   "output_tokens": 6049,
+   "seconds": 265.2
+  }
+ },
+ "per_case": [
+  {
+   "id": "sc01",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc02",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc03",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 6
+   }
+  },
+  {
+   "id": "sc04",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc05",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 10
+   }
+  },
+  {
+   "id": "sc06",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 6
+   }
+  },
+  {
+   "id": "sc07",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 9
+   }
+  },
+  {
+   "id": "sc08",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc09",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc10",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc11",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc12",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc13",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": false,
+    "error": "ModelError",
+    "calls": 6
+   }
+  },
+  {
+   "id": "sc14",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": false,
+    "error": "ModelError",
+    "calls": 10
+   }
+  },
+  {
+   "id": "sc15",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": false,
+    "error": "ModelError",
+    "calls": 10
+   }
+  },
+  {
+   "id": "sc16",
+   "without": {
+    "correct": false,
+    "error": "ModelError",
+    "calls": 2
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc17",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc18",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc19",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  },
+  {
+   "id": "sc20",
+   "without": {
+    "correct": true,
+    "error": null,
+    "calls": 1
+   },
+   "with": {
+    "correct": true,
+    "error": null,
+    "calls": 5
+   }
+  }
+ ]
+}

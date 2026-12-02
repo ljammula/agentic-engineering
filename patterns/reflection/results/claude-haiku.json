@@ -7,20 +7,24 @@
  "cases": 20,
  "arms": {
   "without": {
-   "correct": 17,
+   "correct": 15,
    "errors": 0,
    "calls": 20,
-   "input_tokens": 18249,
-   "output_tokens": 2766,
-   "seconds": 42.3
+   "retries": 0,
+   "input_tokens": 40,
+   "cached_input_tokens": 18209,
+   "output_tokens": 2338,
+   "seconds": 67.4
   },
   "with": {
-   "correct": 19,
+   "correct": 20,
    "errors": 0,
-   "calls": 64,
-   "input_tokens": 41724,
-   "output_tokens": 8437,
-   "seconds": 167.9
+   "calls": 58,
+   "retries": 0,
+   "input_tokens": 31243,
+   "cached_input_tokens": 22889,
+   "output_tokens": 9096,
+   "seconds": 164.0
   }
  },
  "per_case": [
@@ -32,7 +36,7 @@
     "calls": 1
    },
    "with": {
-    "correct": false,
+    "correct": true,
     "error": null,
     "calls": 6
    }
@@ -47,7 +51,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 2
+    "calls": 4
    }
   },
   {
@@ -125,13 +129,13 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 6
+    "calls": 2
    }
   },
   {
    "id": "rf09",
    "without": {
-    "correct": true,
+    "correct": false,
     "error": null,
     "calls": 1
    },
@@ -177,7 +181,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 6
+    "calls": 2
    }
   },
   {
@@ -190,7 +194,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 4
+    "calls": 2
    }
   },
   {
@@ -216,7 +220,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 2
+    "calls": 6
    }
   },
   {
@@ -235,7 +239,7 @@
   {
    "id": "rf17",
    "without": {
-    "correct": true,
+    "correct": false,
     "error": null,
     "calls": 1
    },
@@ -268,7 +272,7 @@
    "with": {
     "correct": true,
     "error": null,
-    "calls": 4
+    "calls": 2
    }
   },
   {

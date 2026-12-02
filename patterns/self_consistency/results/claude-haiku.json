@@ -10,17 +10,21 @@
    "correct": 20,
    "errors": 0,
    "calls": 20,
-   "input_tokens": 16822,
-   "output_tokens": 4176,
-   "seconds": 49.2
+   "retries": 0,
+   "input_tokens": 40,
+   "cached_input_tokens": 18653,
+   "output_tokens": 4046,
+   "seconds": 78.0
   },
   "with": {
    "correct": 20,
    "errors": 0,
    "calls": 100,
-   "input_tokens": 85190,
-   "output_tokens": 20837,
-   "seconds": 66.9
+   "retries": 0,
+   "input_tokens": 200,
+   "cached_input_tokens": 94465,
+   "output_tokens": 20641,
+   "seconds": 94.6
   }
  },
  "per_case": [

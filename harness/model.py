@@ -45,10 +45,14 @@ class Request:
 
 @dataclass(frozen=True)
 class Reply:
+    """`input_tokens` is full-price input (cache writes included); `cached_input_tokens` is input read from the
+    cache. The two never overlap, on every adapter."""
+
     text: str
     model: str
     input_tokens: int = 0
     output_tokens: int = 0
+    cached_input_tokens: int = 0
 
 
 class Model(Protocol):
@@ -79,6 +83,7 @@ class ToolTurn:
     model: str
     input_tokens: int = 0
     output_tokens: int = 0
+    cached_input_tokens: int = 0
 
 
 class ToolModel(Model, Protocol):
@@ -196,6 +201,7 @@ class ClaudeCli:
             # full-price input: the part after the last cache breakpoint plus what this call wrote to the cache
             input_tokens=int(usage.get("input_tokens") or 0) + int(usage.get("cache_creation_input_tokens") or 0),
             output_tokens=int(usage.get("output_tokens") or 0),
+            cached_input_tokens=int(usage.get("cache_read_input_tokens") or 0),
         )
 
 
@@ -262,6 +268,7 @@ class CodexCli:
             model=f"codex-cli:{self.model or 'default'}",
             input_tokens=spent + int(usage.get("cache_write_input_tokens") or 0),
             output_tokens=int(usage.get("output_tokens") or 0),
+            cached_input_tokens=int(usage.get("cached_input_tokens") or 0),
         )
 
 
@@ -374,8 +381,7 @@ class OpenAiCompatible:
             calls=calls,
             message=kept,
             model=f"openai:{self.model}",
-            input_tokens=int(usage.get("prompt_tokens") or 0),
-            output_tokens=int(usage.get("completion_tokens") or 0),
+            **_openai_tokens(usage),
         )
 
     def _reply(self, payload: dict[str, Any]) -> Reply:
@@ -387,9 +393,19 @@ class OpenAiCompatible:
         return Reply(
             text=text,
             model=f"openai:{self.model}",
-            input_tokens=int(usage.get("prompt_tokens") or 0),
-            output_tokens=int(usage.get("completion_tokens") or 0),
+            **_openai_tokens(usage),
         )
+
+
+def _openai_tokens(usage: dict[str, Any]) -> dict[str, int]:
+    """Reply token fields from a chat-completions `usage`: prompt_tokens includes the cached part, so it is split."""
+    details = usage.get("prompt_tokens_details") if isinstance(usage.get("prompt_tokens_details"), dict) else {}
+    cached = int(details.get("cached_tokens") or 0)
+    return {
+        "input_tokens": max(0, int(usage.get("prompt_tokens") or 0) - cached),
+        "output_tokens": int(usage.get("completion_tokens") or 0),
+        "cached_input_tokens": cached,
+    }
 
 
 def _first_message(payload: dict[str, Any]) -> dict[str, Any]:

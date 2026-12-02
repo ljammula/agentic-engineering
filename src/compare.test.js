@@ -11,7 +11,7 @@ const texts = (node) =>
 const find = (node, tag) =>
   typeof node === "string" ? [] : [...(node.tag === tag ? [node] : []), ...node.children.flatMap((c) => find(c, tag))];
 
-const arm = (correct, calls, input, output, seconds) => ({ correct, errors: 1, calls, input_tokens: input, output_tokens: output, seconds });
+const arm = (correct, calls, input, output, seconds) => ({ correct, errors: 1, calls, retries: 2, input_tokens: input, cached_input_tokens: input * 2, output_tokens: output, seconds });
 const result = (adapter) => ({
   label: "claude-haiku", adapter, model: "claude-cli:haiku", date: "2026-12-01", cases: 20,
   arms: { without: arm(17, 20, 18249, 2766, 42.3), with: arm(19, 64, 41724, 8437, 167.94) },
@@ -19,7 +19,7 @@ const result = (adapter) => ({
 const comparison = (adapter) => ({ without: "One generation.", with: "Reflection loop.", results: [result(adapter)] });
 
 test("armRow formats one arm as table cells", () => {
-  assert.deepEqual(armRow("With", result("openai").arms.with, 20), ["With", "19/20", "1", "64", "41724", "8437", "167.9"]);
+  assert.deepEqual(armRow("With", result("openai").arms.with, 20), ["With", "19/20", "1", "64", "2", "41724", "83448", "8437", "167.9"]);
 });
 
 test("heading names the label, model and date", () => {
@@ -30,11 +30,11 @@ test("block shows both arm descriptions then a table with both rows", () => {
   const block = comparisonBlock(h, comparison("openai"));
   assert.deepEqual(texts(block).slice(0, 4), ["Without: ", "One generation.", "With: ", "Reflection loop."]);
   const table = find(block, "table")[0];
-  assert.deepEqual(find(table, "th").map(texts).flat().slice(0, 7), ["Arm", "Correct", "Errors", "Calls", "Input tokens", "Output tokens", "Seconds"]);
+  assert.deepEqual(find(table, "th").map(texts).flat().slice(0, 9), ["Arm", "Correct", "Errors", "Calls", "Retries", "Input tokens (full price)", "Cached input tokens", "Output tokens", "Seconds"]);
   const rows = find(find(table, "tbody")[0], "tr").map((tr) => texts(tr));
   assert.deepEqual(rows, [
-    ["Without", "17/20", "1", "20", "18249", "2766", "42.3"],
-    ["With", "19/20", "1", "64", "41724", "8437", "167.9"],
+    ["Without", "17/20", "1", "20", "2", "18249", "36498", "2766", "42.3"],
+    ["With", "19/20", "1", "64", "2", "41724", "83448", "8437", "167.9"],
   ]);
 });
 
