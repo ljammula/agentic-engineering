@@ -119,7 +119,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `patterns/<id>/` | one folder per pattern: `pattern.json` (concept, references, checks, reviewed; `example` optional: `file`, `run`, `expect`), and for patterns with an example `example.py` (stdlib only, takes `complete(system, prompt)`) and `test_example.py`; for compared patterns also `compare.py`, `test_compare.py` and `results/<label>.json` |
 | `templates/pattern/` | the skeleton `make new` copies (`pattern.json`, `example.py`, `test_example.py`, `__init__.py`); not a pattern, never built or verified |
 | `new_pattern.py` | `make new`: creates `patterns/<id>/`, flips `<id>` to `written` in `catalogue.json` (or adds it with an empty reference); refuses an existing or non-`[a-z][a-z0-9_]*` id |
-| `compare_run.py` | `make compare`: runs a pattern's cases on both arms, counts calls, tokens and seconds, writes `results/<label>.json`; the model and the clock sit behind interfaces |
+| `compare_run.py` | `make compare` (`JOBS`, `REPEATS` default 3, `CASES`): runs a pattern's cases on both arms `REPEATS` times, counts calls, tokens and seconds, writes `results/<label>.json` (header fields plus `runs`, one `{arms, per_case}` per repeat); the model and the clock sit behind interfaces |
 | `compare_load.py`, `compare_check.py` | load `patterns/<id>/compare.py` from any repo root; the "comparisons valid" check |
 | `live.py` | `make live`: runs each `example.py` and matches stdout to `example.expect`; the subprocess call sits behind a runner interface |
 | `harness/model.py` | the model interface every example runs on: `Request`, `Reply`, `ScriptedModel`, `ClaudeCli`, `CodexCli`, `OpenAiCompatible`, `model_from_env`; a `Reply` has `input_tokens` (full-price input, cache writes included), `cached_input_tokens` (input read from the cache, never counted in `input_tokens`; Claude `cache_read_input_tokens`, Codex `cached_input_tokens`, OpenAI `prompt_tokens_details.cached_tokens` taken out of `prompt_tokens`) and `output_tokens` |
@@ -161,7 +161,7 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                      checks pass the quiz schema, no `<id>.checks.json` without its `.md`
                    8 in-page anchors, u-<id>, c-<id> and n-<id> containers   9 no external resource loads
                    10 comparisons valid: each compare.py imports and has the six names, case ids unique; each results/<label>.json
-                      has the schema, label = file stem, per_case ids = CASES ids in order, arm totals = per_case sums
+                      has the schema, label = file stem, a non-empty `runs` list where each run has per_case ids = CASES ids in order and arm totals = per_case sums
                    11 leak check against $DENY over every file in the repo but .git/ and caches (mp4 not read)
                    patterns complete: every patterns/*/pattern.json has all fields, id equal to its folder,
                    >=1 reference (title, https url, kind paper|vendor|post|book, int year), `reviewed`, valid

@@ -1,3 +1,4 @@
+import copy
 import json
 import sys
 import tempfile
@@ -48,7 +49,7 @@ class CompareCheckTest(unittest.TestCase):
 
     def test_case_ids_must_be_unique(self):
         self.edit_compare('{"id": "c2"', '{"id": "c1"')
-        self.assertEqual(self.problems(), ["compare one: duplicate case id c1", "result one/fixture-model.json: per_case ids must equal the compare.py case ids, in order"])
+        self.assertEqual(self.problems(), ["compare one: duplicate case id c1", "result one/fixture-model.json runs[0]: per_case ids must equal the compare.py case ids, in order"])
 
     def test_cases_must_not_be_empty(self):
         self.edit_compare("CASES = [", "CASES = [] and [")
@@ -67,45 +68,80 @@ class CompareCheckTest(unittest.TestCase):
         self.assertEqual(len(self.problems()), 3)
 
     def test_per_case_ids_must_match_in_order(self):
-        self.edit_result(lambda r: r["per_case"].reverse())
-        self.assertEqual(self.problems(), ["result one/fixture-model.json: per_case ids must equal the compare.py case ids, in order"])
+        self.edit_result(lambda r: r["runs"][0]["per_case"].reverse())
+        self.assertEqual(self.problems(), ["result one/fixture-model.json runs[0]: per_case ids must equal the compare.py case ids, in order"])
 
     def test_cases_must_equal_the_row_count(self):
         self.edit_result(lambda r: r.update(cases=3))
-        self.assertIn("cases must equal the number of per_case rows", self.problems()[0])
+        self.assertIn("runs[0]: cases must equal the number of per_case rows", self.problems()[0])
 
     def test_counts_must_be_non_negative_integers(self):
-        self.edit_result(lambda r: r["arms"]["with"].update(calls=-1, input_tokens=1.5))
+        self.edit_result(lambda r: r["runs"][0]["arms"]["with"].update(calls=-1, input_tokens=1.5))
         self.assertEqual(len(self.problems()), 2)
 
     def test_correct_cannot_exceed_cases(self):
-        self.edit_result(lambda r: r["arms"]["without"].update(correct=3))
-        self.assertEqual(self.problems(), ["result one/fixture-model.json arms.without: correct + errors exceeds cases"])
+        self.edit_result(lambda r: r["runs"][0]["arms"]["without"].update(correct=3))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json runs[0] arms.without: correct + errors exceeds cases"])
 
     def test_arm_totals_must_equal_the_per_case_sums(self):
-        self.edit_result(lambda r: r["arms"]["without"].update(correct=2))
-        self.assertEqual(self.problems(), ["result one/fixture-model.json arms.without.correct: 2 but per_case sums to 1"])
-        self.edit_result(lambda r: r["arms"]["without"].update(correct=1, calls=9))
-        self.assertEqual(self.problems(), ["result one/fixture-model.json arms.without.calls: 9 but per_case sums to 2"])
+        self.edit_result(lambda r: r["runs"][0]["arms"]["without"].update(correct=2))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json runs[0] arms.without.correct: 2 but per_case sums to 1"])
+        self.edit_result(lambda r: r["runs"][0]["arms"]["without"].update(correct=1, calls=9))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json runs[0] arms.without.calls: 9 but per_case sums to 2"])
 
     def test_errors_are_counted_from_per_case(self):
         def mutate(r):
-            r["per_case"][1]["without"].update(error="ModelError")
-            r["arms"]["without"]["errors"] = 1
+            r["runs"][0]["per_case"][1]["without"].update(error="ModelError")
+            r["runs"][0]["arms"]["without"]["errors"] = 1
         self.edit_result(mutate)
         self.assertEqual(self.problems(), [])
-        self.edit_result(lambda r: r["arms"]["without"].update(errors=0))
+        self.edit_result(lambda r: r["runs"][0]["arms"]["without"].update(errors=0))
         self.assertEqual(len(self.problems()), 1)
 
     def test_a_correct_run_cannot_carry_an_error(self):
-        self.edit_result(lambda r: r["per_case"][0]["with"].update(error="X"))
-        self.assertEqual(self.problems(), ["result one/fixture-model.json per_case[0].with: a correct run cannot have an error"])
+        self.edit_result(lambda r: r["runs"][0]["per_case"][0]["with"].update(error="X"))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json runs[0] per_case[0].with: a correct run cannot have an error"])
 
     def test_unreadable_and_non_object_files(self):
         (self.root / RESULT).write_text("{nope")
         self.assertEqual(self.problems(), ["result one/fixture-model.json: unreadable (JSONDecodeError)"])
         (self.root / RESULT).write_text("[]")
         self.assertEqual(self.problems(), ["result one/fixture-model.json: must be a JSON object"])
+
+    def add_run(self):
+        self.edit_result(lambda r: r["runs"].append(copy.deepcopy(r["runs"][0])))
+
+    def test_several_runs_are_each_valid(self):
+        self.add_run()
+        self.assertEqual(self.problems(), [])
+
+    def test_a_problem_names_its_run_index(self):
+        self.add_run()
+        self.edit_result(lambda r: r["runs"][1]["arms"]["with"].update(calls=9))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json runs[1] arms.with.calls: 9 but per_case sums to 5"])
+
+    def test_every_run_must_have_cases_rows(self):
+        self.add_run()
+        self.edit_result(lambda r: r["runs"][1]["per_case"].pop())
+        self.assertIn("result one/fixture-model.json runs[1]: cases must equal the number of per_case rows", self.problems())
+
+    def test_runs_must_be_a_non_empty_list(self):
+        for bad in ([], {}, None):
+            self.edit_result(lambda r: r.update(runs=bad))
+            self.assertEqual(self.problems(), ["result one/fixture-model.json: runs must be a non-empty list"])
+
+    def test_the_old_shape_is_an_error(self):
+        def old(r):
+            run = r.pop("runs")[0]
+            r.update(run)
+        self.edit_result(old)
+        problems = self.problems()
+        self.assertIn("result one/fixture-model.json: keys must be exactly pattern, label, adapter, model, date, cases, runs", problems)
+        self.assertIn("result one/fixture-model.json: runs must be a non-empty list", problems)
+
+    def test_a_run_needs_exactly_arms_and_per_case(self):
+        self.edit_result(lambda r: r["runs"][0].update(extra=1))
+        self.assertEqual(self.problems(), ["result one/fixture-model.json runs[0]: keys must be arms, per_case"])
 
     def test_the_real_repo_passes(self):
         self.assertEqual(compare_check.check_comparisons(Path(__file__).resolve().parent.parent), [])

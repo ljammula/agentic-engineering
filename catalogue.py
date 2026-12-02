@@ -8,7 +8,7 @@ CONCEPT_FIELDS = (
     "id", "title", "aliases", "problem", "flow", "not_for", "cost",
     "confused_with", "requires", "path", "checks", "pitch",
 )
-RESULT_FIELDS = ("label", "adapter", "model", "date", "cases", "arms")
+RESULT_FIELDS = ("label", "adapter", "model", "date", "cases", "runs")
 EVIDENCE_FIELDS = ("state", "result", "traces", "code_label", "scenario", "out_of_scope", "loss")
 
 

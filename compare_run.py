@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Run one pattern's with/without comparison on the model AE_MODEL names and write patterns/<id>/results/<label>.json.
 
-    make compare P=<pattern id> LABEL=<label> [JOBS=4] [CASES=<n, a quick slice>]
+    make compare P=<pattern id> LABEL=<label> [JOBS=4] [REPEATS=3] [CASES=<n, a quick slice>]
 
+The whole comparison repeats REPEATS times (default 3), one repeat after another; the file keeps every repeat under `runs`.
 Each case runs twice on the same model: `without` and `with_pattern` from patterns/<id>/compare.py. Every model call
 is counted (calls, input and output tokens) and timed; `seconds` is the summed wall time of the arm's runs. A run
 that raises counts as wrong and is recorded by exception class only, so no message, URL or setting reaches the file."""
@@ -36,6 +37,7 @@ class Job:
     label: str
     adapter: str
     jobs: int = 4
+    repeats: int = 3
     limit: int = 0  # 0 = every case
 
 
@@ -110,20 +112,33 @@ def first_model(runs):
     return next((r["model"] for pair in runs for r in pair.values() if r["model"]), None)
 
 
-def run_comparison(module, model, clock, job):
-    """Run every case on both arms (cases concurrently) and return the result document."""
-    cases = module.CASES[: job.limit] if job.limit else list(module.CASES)
+def run_once(module, model, clock, job, cases):
+    """One repeat: every case on both arms (cases concurrently). Returns ({arms, per_case}, model name)."""
     with ThreadPoolExecutor(max_workers=max(1, job.jobs)) as pool:
         runs = list(pool.map(lambda case: run_case(module, model, clock, case), cases))
     per_case = [
         {"id": case["id"], **{arm: {k: pair[arm][k] for k in ("correct", "error", "calls")} for arm in ARMS}}
         for case, pair in zip(cases, runs)
     ]
+    arms = {arm: arm_totals([pair[arm] for pair in runs]) for arm in ARMS}
+    return {"arms": arms, "per_case": per_case}, first_model(runs)
+
+
+def run_comparison(module, model, clock, job, progress=None):
+    """Run job.repeats repeats of the comparison, one after another, and return the result document.
+    `progress(done, total)` is called after each repeat."""
+    cases = module.CASES[: job.limit] if job.limit else list(module.CASES)
+    runs, names = [], []
+    for done in range(1, max(1, job.repeats) + 1):
+        run, name = run_once(module, model, clock, job, cases)
+        runs.append(run)
+        names.append(name)
+        if progress:
+            progress(done, max(1, job.repeats))
     return {
         "pattern": job.pattern, "label": job.label, "adapter": job.adapter,
-        "model": first_model(runs), "date": clock.today(), "cases": len(cases),
-        "arms": {arm: arm_totals([pair[arm] for pair in runs]) for arm in ARMS},
-        "per_case": per_case,
+        "model": next((n for n in names if n), None), "date": clock.today(), "cases": len(cases),
+        "runs": runs,
     }
 
 
@@ -140,14 +155,19 @@ def write_result(root, pattern_id, result):
 
 def summary(result):
     lines = []
-    for arm in ARMS:
-        a = result["arms"][arm]
-        lines.append(
-            f"{arm:>7}: correct {a['correct']}/{result['cases']}  errors {a['errors']}  calls {a['calls']}  "
-            f"retries {a['retries']}  "
-            f"tokens {a['input_tokens']} in + {a['cached_input_tokens']} cached / {a['output_tokens']} out  {a['seconds']} s"
-        )
+    for number, run in enumerate(result["runs"], 1):
+        for arm in ARMS:
+            a = run["arms"][arm]
+            lines.append(
+                f"run {number} {arm:>7}: correct {a['correct']}/{result['cases']}  errors {a['errors']}  "
+                f"calls {a['calls']}  retries {a['retries']}  "
+                f"tokens {a['input_tokens']} in + {a['cached_input_tokens']} cached / {a['output_tokens']} out  {a['seconds']} s"
+            )
     return "\n".join(lines)
+
+
+def report_progress(done, total):
+    print(f"run {done}/{total} done", file=sys.stderr)
 
 
 def adapter_of(setting):
@@ -165,8 +185,9 @@ def main(argv, environ=os.environ):
     pattern_id, label = argv
     adapter = adapter_of(environ.get("AE_MODEL", ""))
     module = load_compare(ROOT, pattern_id)
-    job = Job(pattern_id, label, adapter, int(environ.get("JOBS") or 4), int(environ.get("CASES") or 0))
-    result = run_comparison(module, model_from_env(environ), SystemClock(), job)
+    job = Job(pattern_id, label, adapter, int(environ.get("JOBS") or 4), int(environ.get("REPEATS") or 3),
+              int(environ.get("CASES") or 0))
+    result = run_comparison(module, model_from_env(environ), SystemClock(), job, report_progress)
     path = write_result(ROOT, pattern_id, result)
     print(summary(result))
     print(f"wrote {path.relative_to(ROOT)}")

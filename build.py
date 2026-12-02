@@ -14,7 +14,7 @@ PURPOSE = (
     "Agent design patterns, each tested on the same tasks with and without the pattern. "
     "Refresh the concept, quiz yourself, then see what the pattern did to the numbers."
 )
-NOISE_NOTE = "One run of each arm; a difference of one or two cases is within run-to-run noise."
+ONE_RUN_NOTE = "One run of each arm; a difference of one or two cases is within run-to-run noise."
 STATE_LABEL = {"concept": "concept", "implemented": "built", "measured": "measured"}
 VERDICT_LABEL = {"win": "win", "tie": "tie", "loss": "no gain"}
 
@@ -244,18 +244,37 @@ def render_coverage(catalogue):
     )
 
 
+def format_range(values, decimals=None):
+    """One value, or "min-max" over the runs; `decimals` formats each value first (seconds)."""
+    def show(value):
+        return str(value) if decimals is None else f"{value:.{decimals}f}"
+    low, high = show(min(values)), show(max(values))
+    return low if low == high else f"{low}-{high}"
+
+
+def noise_note(run_count):
+    if run_count <= 1:
+        return ONE_RUN_NOTE
+    return f"{run_count} runs of each arm; a range shows the lowest and highest run."
+
+
 def comparison_rows(units):
     """(unit, result) for every measured comparison, in page order, results by label."""
     return [(u, r) for u in units for r in (u.get("comparison") or {}).get("results", [])]
 
 
+def arm_range(result, arm, key):
+    return format_range([run["arms"][arm][key] for run in result["runs"]])
+
+
 def render_measured_row(unit, result):
-    without, with_ = result["arms"]["without"], result["arms"]["with"]
+    cases = result["cases"]
+    correct = " -&gt; ".join(f'{arm_range(result, arm, "correct")}/{cases}' for arm in ("without", "with"))
+    calls = " -&gt; ".join(arm_range(result, arm, "calls") for arm in ("without", "with"))
     return (
         f'<tr><th scope="row"><a href="#u-{esc(unit["id"])}">{esc(unit["title"])}</a></th>'
         f'<td>{esc(result["model"])}</td>'
-        f'<td>{without["correct"]}/{result["cases"]} -&gt; {with_["correct"]}/{result["cases"]}</td>'
-        f'<td>{without["calls"]} -&gt; {with_["calls"]}</td></tr>'
+        f"<td>{correct}</td><td>{calls}</td></tr>"
     )
 
 
@@ -275,7 +294,7 @@ def render_measured(units):
         '<th scope="col">Pattern</th><th scope="col">Model</th>'
         '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
         "</tr></thead><tbody>" + body + "</tbody></table>"
-        '<p class="muted measured-note">' + esc(NOISE_NOTE) + "</p></section>"
+        '<p class="muted measured-note">' + esc(noise_note(min(len(r["runs"]) for _, r in rows))) + "</p></section>"
     )
 
 
