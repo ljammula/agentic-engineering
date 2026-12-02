@@ -4,6 +4,8 @@ from pathlib import Path
 
 from diagram import ACTORS, stages
 
+MAX_VERB = 80  # longer labels would not fit a node
+
 
 def check_pattern_diagram(pid, pattern):
     label = f"diagram {pid}"
@@ -12,10 +14,14 @@ def check_pattern_diagram(pid, pattern):
         return [f"{label}: flow must be a list of lines"]
     if not isinstance(diagram, dict):
         return [f"{label}: missing diagram"]
-    numbers = [s["n"] for s in stages(flow)]
+    parsed = stages(flow)
+    numbers = [s["n"] for s in parsed]
     if not numbers:
         return [f"{label}: flow has no stages"]
-    problems = []
+    problems = [
+        f"{label}: stage {s['n']} label is {len(s['verb'])} characters, over {MAX_VERB}"
+        for s in parsed if len(s["verb"]) > MAX_VERB
+    ]
     if numbers != list(range(1, len(numbers) + 1)):
         problems.append(f"{label}: stage numbers {numbers} are not 1..{len(numbers)} in order")
     want, have = {str(n) for n in numbers}, set(diagram)

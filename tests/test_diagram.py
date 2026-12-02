@@ -58,7 +58,7 @@ class LayoutTest(unittest.TestCase):
     def test_nodes_go_left_to_right_in_their_lane(self):
         lay = diagram.layout(REFLECTION, REFLECTION_DIAGRAM)
         step = diagram.NODE_W + diagram.GAP
-        first_x = diagram.LABEL_W + diagram.GAP
+        first_x = diagram.GAP
         self.assertEqual([(n["n"], n["actor"], n["x"]) for n in lay["nodes"]],
                          [(1, "model", first_x), (2, "model", first_x + step), (3, "person", first_x + 2 * step)])
         lane_h = diagram.MIN_NODE_H + diagram.LANE_PAD  # short labels: the minimum node height
@@ -97,7 +97,7 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(svg.count('<rect class="dg-shape dg-model" x="') , 1)  # model
         self.assertEqual(svg.count("<polygon"), 1)  # gate
         self.assertEqual(svg.count('class="dg-fold"'), 1)  # tool
-        self.assertEqual(svg.count("<rect"), 2)  # the model and the code node
+        self.assertEqual(svg.count("<rect"), 5 + 2)  # five lane bands, the model and the code node
 
     def test_edges_have_arrowheads(self):
         self.assertEqual(self.svg.count('marker-end="url(#dg-reflection-arrow)"'), 2)
@@ -112,7 +112,6 @@ class RenderTest(unittest.TestCase):
         unit = {"id": "five", "flow": flow, "diagram": {str(i): {"actor": "code"} for i in range(1, 6)}}
         wrap = diagram.render_diagram(unit)
         self.assertIn('role="region" tabindex="0" aria-label=', wrap)
-        self.assertNotIn("region", self.svg)
 
     def test_long_verb_is_wrapped_never_cut(self):
         verb = "give this principal only its tools and nothing else besides what the spec names"
@@ -128,16 +127,31 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(" ".join(diagram.wrap(text)), text)
         self.assertEqual("".join(diagram.wrap("x" * 50)), "x" * 50)
 
-    def test_nodes_in_one_diagram_share_a_height_and_bands_span_the_width(self):
+    def test_nodes_in_one_diagram_share_a_height(self):
         lay = diagram.layout(["a --> [1 ok] --> [2 a long label that needs several wrapped lines here] --> b"],
                              {"1": {"actor": "code"}, "2": {"actor": "code"}})
-        svg = diagram.render_svg(lay, "t")
         height = diagram.node_height([(n["verb"], n["actor"]) for n in lay["nodes"]])
-        self.assertEqual(svg.count(f'height="{height}"'), 2)
-        self.assertNotIn("dg-band", svg)  # bands are the wrapper's background, at the same scale as the svg
-        wrap = diagram.render_diagram({"id": "x", "flow": ["a --> [1 ok] --> [2 b] --> z"], "diagram": {"1": {"actor": "code"}, "2": {"actor": "model"}}})
-        self.assertIn('style="--lanes:2"', wrap)
-        self.assertIn(f'width="{diagram._size(lay)[0]}" height="{diagram._size(lay)[1]}"', svg)
+        self.assertEqual(diagram.render_svg(lay, "t").count(f'height="{height}"'), 2)
+
+    def test_bands_are_svg_rects_as_wide_as_the_viewbox_even_for_a_short_flow(self):
+        lay = diagram.layout(["a --> [1 ok] --> [2 b] --> z"], {"1": {"actor": "code"}, "2": {"actor": "model"}})
+        width, height = diagram._size(lay)
+        self.assertGreaterEqual(width, diagram.MIN_W)
+        svg = diagram.render_svg(lay, "t")
+        self.assertIn(f'viewBox="0 0 {width} {height}" width="{width}" height="{height}"', svg)
+        self.assertEqual(svg.count(f'<rect class="dg-band dg-band-'), 2)
+        self.assertEqual(svg.count(f'width="{width}" height="{height // 2}"/>'), 2)
+
+    def test_lane_labels_are_an_html_column_one_lane_tall_each(self):
+        unit = {"id": "x", "flow": ["a --> [1 ok] --> [2 b] --> z"], "diagram": {"1": {"actor": "code"}, "2": {"actor": "model"}}}
+        wrap = diagram.render_diagram(unit)
+        lane_h = diagram.MIN_NODE_H + diagram.LANE_PAD
+        self.assertEqual(wrap.count(f'style="height:{lane_h}px"'), 2)
+        labels = wrap.split('class="dg-labels"')[1].split("</div></div>")[0]
+        self.assertIn("<span>Model</span>", labels)
+        self.assertLess(wrap.index("dg-labels"), wrap.index("<svg class=\"dg-svg\""))
+        self.assertNotIn("dg-lane", wrap.split("<svg class=\"dg-svg\"")[1])  # no labels inside the scroller
+        self.assertIn('role="region" tabindex="0"', wrap)
 
     def test_glyph_symbols_use_the_diagram_shapes(self):
         sprite = diagram.sprite()

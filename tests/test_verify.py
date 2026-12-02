@@ -173,6 +173,11 @@ class CheckDiagramsTest(unittest.TestCase):
         self.edit(lambda p: p["diagram"].update({"1": {"actor": "model", "steps": []}}))
         self.assertEqual(len(verify.check_diagrams(self.root)), 1)
 
+    def test_stage_label_over_80_characters(self):
+        long = "x" * 81
+        self.edit(lambda p: p.update(flow=[f"in --> [1 {long}] --> [2 check] --> out"]))
+        self.assertEqual(verify.check_diagrams(self.root), [f"diagram one: stage 1 label is 81 characters, over 80"])
+
     def test_flow_without_stages(self):
         self.edit(lambda p: p.update(flow=["in --> out"], diagram={}))
         self.assertEqual(verify.check_diagrams(self.root), ["diagram one: flow has no stages"])
