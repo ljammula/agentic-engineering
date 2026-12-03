@@ -51,6 +51,11 @@
   <section class="map" id="map" aria-labelledby="map-h">
     <h2 id="map-h">Patterns</h2>
     <p class="lede">Each card opens the pattern: the problem, its flow, what it costs, and what it did to the numbers.</p>
+    <div class="search">
+      <label for="pattern-search">Search patterns</label>
+      <input type="search" id="pattern-search" autocomplete="off">
+      <p class="muted" id="search-status" role="status"></p>
+    </div>
     {{MAP}}
   </section>
   <aside class="reader" id="reader" aria-label="Pattern detail">
@@ -104,6 +109,7 @@
 <script type="application/json" id="data">{{DATA}}</script>
 {{HERO_TRACE}}
 <script src="quiz.js"></script>
+<script src="search.js"></script>
 <script src="review.js"></script>
 <script src="compare.js"></script>
 <script src="diagram.js"></script>
