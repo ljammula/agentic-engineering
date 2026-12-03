@@ -4,8 +4,8 @@
 
 [![The landing page: a recorded reflection run stepping through its flow diagram](docs/og.png)](https://ljammula.github.io/agentic-engineering/)
 
-41 agent design patterns, each with the concept, references and a self-quiz; 32 with a runnable stdlib example
-(3 need a tool-calling model).
+41 agent design patterns, each with the concept, references and a self-quiz; 34 with a runnable stdlib example
+(5 need a tool-calling model).
 
 What it shows:
 
@@ -39,7 +39,7 @@ AE_MODEL=claude-cli python3 patterns/prompt_chain/example.py
 OPENAI_BASE_URL=http://localhost:8080/v1 AE_MODEL=openai:<model> python3 patterns/prompt_chain/example.py
 ```
 
-Patterns with `requires_tools: true` (of those with an example: `tool_use`, `tool_interface_design`, `agents_as_tools`) take a `ToolModel` with native tool calling: only `openai:<model>` is one.
+Patterns with `requires_tools: true` (of those with an example: `tool_use`, `tool_interface_design`, `agents_as_tools`, `mcp`, `a2a`) take a `ToolModel` with native tool calling: only `openai:<model>` is one.
 On the other adapters their example prints `SKIP: ...` and exits 0.
 
 To use one elsewhere, copy `example.py` and `harness/model.py` into the same folder.
