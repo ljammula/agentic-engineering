@@ -12,6 +12,7 @@
 import json
 import math
 import os
+import re
 import sys
 
 APPROVAL_OVER = 50.00
@@ -67,10 +68,10 @@ def route(complete, message, ledger):
 
 
 def retrieve(message, ledger):
-    """Seam 2: the clause id whose keyword is in the message, or a Stop into the human queue."""
+    """Seam 2: the clause id whose keyword is in the message as whole words, or a Stop into the human queue."""
     text = message.lower()
     for clause_id, words in KEYWORDS.items():
-        if any(w in text for w in words):
+        if any(re.search(rf"\b{re.escape(w)}\b", text) for w in words):  # "late" must not match "chocolate"
             ledger.append(f"2 retrieval: clause {clause_id}")
             return clause_id
     ledger.append("2 retrieval: no clause matched")

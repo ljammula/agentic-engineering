@@ -2,7 +2,7 @@
  "schema": 1,
  "source": "live",
  "model": "claude-cli:haiku",
- "example_sha256": "8bed16ceaf42d82b51e24824fc868f07fbc6387bcd0d053a2e6780ffacf4fdcc",
+ "example_sha256": "9cc0b0e6ab37a94ab4dc6c6a677a53629fcdffeefb45e53255045be87c2a3db8",
  "stdout": "1 routing: refund\n2 retrieval: clause R1\n3 structured outputs: O-1042 89.90 R1\n4 guardrails: allowed\n5 reflection: PASS\n6 human in the loop: no approval for 89.90\nNEEDS_APPROVAL refund O-1042 89.90\n",
  "outcome": "1 routing: refund / 2 retrieval: clause R1 / 3 structured outputs: O-1042 89.90 R1 / 4 guardrails: allowed / 5 reflection: PASS / 6 human in the loop: no approval for 89.90 / NE… [truncated 32 chars]",
  "steps": [
@@ -38,31 +38,31 @@
    "name": "propose",
    "system": "You propose a refund. Reply with JSON only, shaped exactly as {\"order_id\": \"O-<digits>\", \"amount\": <number>, \"clause_id\": <the policy clause id given>, \"reason\": <one sentence>}.",
    "input": "Message: Order O-1042 arrived with a cracked screen. I paid 89.90 for it, please refund the full amount.\nPolicy clause R1: Goods damaged on arrival: refund up to the full amount paid for the order.",
-   "output": "{\"order_id\": \"O-1042\", \"amount\": 89.90, \"clause_id\": \"R1\", \"reason\": \"The order arrived with a cracked screen, so under clause R1 the full amount paid of 89.90 is refundable.\"}",
+   "output": "{\"order_id\": \"O-1042\", \"amount\": 89.90, \"clause_id\": \"R1\", \"reason\": \"The order arrived with a cracked screen, so under clause R1 the customer is entitled to a refund of the full amount paid, 89.90.\"}",
    "tokens": {
     "input": 2,
-    "output": 76
+    "output": 83
    }
   },
   {
    "n": 5,
    "actor": "code",
    "name": "parse_proposal",
-   "input": "reply='{\"order_id\": \"O-1042\", \"amount\": 89.90, \"clause_id\": \"R1\", \"reason\": \"The order arrived with a cracked screen, so under clause R1 the full amount paid of 89.90 is refundable.\"}'",
-   "output": "{'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the full amount paid of 89.90 is refundable.'}"
+   "input": "reply='{\"order_id\": \"O-1042\", \"amount\": 89.90, \"clause_id\": \"R1\", \"reason\": \"The order arrived with a cracked screen, so under clause R1 the customer is entitled to a refund of the full amount paid, 89.90.\"}'",
+   "output": "{'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the customer is entitled to a refund of the full amount paid, 89.90.'}"
   },
   {
    "n": 6,
    "actor": "code",
    "name": "propose",
    "input": "prompt='Message: Order O-1042 arrived with a cracked screen. I paid 89.90 for it, please refund the full amount.\\nPolicy clause R1: Goods damaged on arrival: refund up to the full amount paid for the order.', ledger=['1 routing: refund', '2 retrieval: clause R1']",
-   "output": "{'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the full amount paid of 89.90 is refundable.'}"
+   "output": "{'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the customer is entitled to a refund of the full amount paid, 89.90.'}"
   },
   {
    "n": 7,
    "actor": "code",
    "name": "guard",
-   "input": "proposal={'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the full amount paid of 89.90 is refundable.'}, clause_id='R1', ledger=['1 routing: refund', '2 retrieval: clause R1', '3 structured outputs: O-1042 89.90 R1']",
+   "input": "proposal={'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the customer is entitled to a refund of the full amount paid, 89.90.'}, clause_id='R1', ledger=['1 routing: refund', '2 retrieval: clause R1', '3 structured outputs: O-1042 89.90 R1']",
    "output": "None"
   },
   {
@@ -70,10 +70,10 @@
    "actor": "model",
    "name": "critique",
    "system": "You check a refund proposal against one policy clause. Reply PASS if the proposal follows the clause, otherwise FAIL followed by a colon and one sentence why.",
-   "input": "Clause R1: Goods damaged on arrival: refund up to the full amount paid for the order.\nProposal: {\"order_id\": \"O-1042\", \"amount\": 89.9, \"clause_id\": \"R1\", \"reason\": \"The order arrived with a cracked screen, so under clause R1 the full amount paid of 89.90 is refundable.\"}",
+   "input": "Clause R1: Goods damaged on arrival: refund up to the full amount paid for the order.\nProposal: {\"order_id\": \"O-1042\", \"amount\": 89.9, \"clause_id\": \"R1\", \"reason\": \"The order arrived with a cracked screen, so under clause R1 the customer is entitled to a refund of the full amount paid, 89.90.\"}",
    "output": "PASS",
    "tokens": {
-    "input": 994,
+    "input": 1001,
     "output": 5
    }
   },
@@ -81,7 +81,7 @@
    "n": 9,
    "actor": "code",
    "name": "critique",
-   "input": "proposal={'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the full amount paid of 89.90 is refundable.'}, clause_id='R1', ledger=['1 routing: refund', '2 retrieval: clause R1', '3 structured outputs: O-1042 89.90 R1', '4 guardrails: allowed']",
+   "input": "proposal={'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the customer is entitled to a refund of the full amount paid, 89.90.'}, clause_id='R1', ledger=['1 routing: refund', '2 retrieval: clause R1', '3 structured outputs: O-1042 89.90 R1', '4 guardrails: allowed']",
    "output": "(True, 'PASS')"
   },
   {
@@ -89,13 +89,13 @@
    "actor": "code",
    "name": "checked_proposal",
    "input": "message='Order O-1042 arrived with a cracked screen. I paid 89.90 for it, please refund the full amount.', clause_id='R1', ledger=['1 routing: refund', '2 retrieval: clause R1']",
-   "output": "{'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the full amount paid of 89.90 is refundable.'}"
+   "output": "{'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the customer is entitled to a refund of the full amount paid, 89.90.'}"
   },
   {
    "n": 11,
    "actor": "code",
    "name": "release",
-   "input": "proposal={'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the full amount paid of 89.90 is refundable.'}, ledger=['1 routing: refund', '2 retrieval: clause R1', '3 structured outputs: O-1042 89.90 R1', '4 guardrails: allowed', '5 reflection: PASS']",
+   "input": "proposal={'order_id': 'O-1042', 'amount': 89.9, 'clause_id': 'R1', 'reason': 'The order arrived with a cracked screen, so under clause R1 the customer is entitled to a refund of the full amount paid, 89.90.'}, ledger=['1 routing: refund', '2 retrieval: clause R1', '3 structured outputs: O-1042 89.90 R1', '4 guardrails: allowed', '5 reflection: PASS']",
    "output": "'NEEDS_APPROVAL refund O-1042 89.90'"
   },
   {

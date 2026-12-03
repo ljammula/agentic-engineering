@@ -43,6 +43,12 @@ class SeamTest(unittest.TestCase):
         desk = Desk(["refund"], message="Please refund order O-1042.")
         self.assertEqual(desk.final, "HUMAN_QUEUE no policy clause")
 
+    def test_keywords_match_whole_words_only(self):
+        # "late" is inside "chocolate"; a substring match would pick the late-delivery clause R2
+        ledger = []
+        self.assertEqual(example.retrieve("My chocolate bar is the wrong item.", ledger), "R3")
+        self.assertEqual(ledger, ["2 retrieval: clause R3"])
+
     def test_retrieved_clause_is_given_to_the_proposer(self):
         desk = Desk(["refund", proposal(), "PASS"])
         self.assertIn(example.POLICY["R1"], desk.fake.calls[1][1])
