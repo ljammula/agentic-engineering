@@ -1,0 +1,4 @@
+{
+  "fixture-model": {"model": "fixture-model-1", "input": 2.0, "cached_input": 0.5, "output": 10.0,
+                    "source": "https://example.com/pricing", "checked": "2026-12-03"}
+}

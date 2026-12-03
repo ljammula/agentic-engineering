@@ -3,6 +3,7 @@ import ast
 import json
 from pathlib import Path
 
+from cost import load_prices, priced
 from explain import explain_fields
 
 REPO_BLOB = "https://github.com/ljammula/agentic-engineering/blob/main/"
@@ -38,7 +39,7 @@ def placed_ids(paths):
     return [i for p in sorted(paths, key=lambda p: p["order"]) for i in p["units"]]
 
 
-def pattern_entry(pattern_dir, evidence_unit=None):
+def pattern_entry(pattern_dir, evidence_unit=None, prices=None):
     """An Entry for patterns/<id>/pattern.json; the AAG unit of the same id, if any, becomes evidence."""
     pattern_dir = Path(pattern_dir)
     pattern = _read_json(pattern_dir / "pattern.json")
@@ -47,7 +48,7 @@ def pattern_entry(pattern_dir, evidence_unit=None):
         canonical=pattern["canonical"], summary=pattern["summary"], use_when=pattern["use_when"],
         requires_tools=pattern["requires_tools"], diagram=pattern.get("diagram"), references=pattern["references"],
         example=_example(pattern_dir, pattern),
-        comparison=load_comparison(pattern_dir),
+        comparison=load_comparison(pattern_dir, prices),
         evidence=_evidence(evidence_unit) if evidence_unit else None,
     )
     entry.update(explain_fields(entry))
@@ -74,17 +75,19 @@ def _arm_descriptions(source):
     return found
 
 
-def load_comparison(pattern_dir):
-    """{without, with, results} from patterns/<id>/compare.py and results/*.json (by label); None without compare.py."""
+def load_comparison(pattern_dir, prices=None):
+    """{without, with, results} from patterns/<id>/compare.py and results/*.json (by label); None without compare.py.
+    Each result carries its `price` from `prices` (by label, else None) and each arm a `cost_usd`."""
     pattern_dir = Path(pattern_dir)
     path = pattern_dir / "compare.py"
     if not path.is_file():
         return None
     arms = _arm_descriptions(path.read_text(encoding="utf-8"))
     results = [_read_json(f) for f in sorted((pattern_dir / "results").glob("*.json"))]
+    prices = prices or {}
     return {
         "without": arms.get("WITHOUT", ""), "with": arms.get("WITH", ""),
-        "results": [{key: r[key] for key in RESULT_FIELDS} for r in results],
+        "results": [priced({key: r[key] for key in RESULT_FIELDS}, prices.get(r["label"])) for r in results],
     }
 
 
@@ -93,10 +96,11 @@ def load_entries(root, aag_dir="data/aag", patterns_dir="patterns"):
     An AAG unit of the same id supplies the evidence; an AAG unit with no pattern is ignored here."""
     base = Path(root, patterns_dir)
     folders = {f.parent.name: f.parent for f in sorted(base.glob("*/pattern.json"))} if base.is_dir() else {}
+    prices = load_prices(root)
     evidence = {u["id"]: u for u in _aag_units(root, aag_dir)}
     placed = [i for i in dict.fromkeys(placed_ids(load_paths(root))) if i in folders]
     order = placed + [i for i in folders if i not in placed]
-    return [pattern_entry(folders[i], evidence.get(i)) for i in order]
+    return [pattern_entry(folders[i], evidence.get(i), prices) for i in order]
 
 
 def load_practices(root, data_dir="data/configs"):

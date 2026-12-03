@@ -143,6 +143,37 @@ class CompareCheckTest(unittest.TestCase):
         self.edit_result(lambda r: r["runs"][0].update(extra=1))
         self.assertEqual(self.problems(), ["result one/fixture-model.json runs[0]: keys must be arms, per_case"])
 
+    def edit_prices(self, mutate):
+        edit_json(self.root / "prices.json", mutate)
+
+    def test_a_label_without_a_price_is_flagged(self):
+        self.edit_prices(lambda p: p.clear())
+        self.assertEqual(self.problems(), ["result one/fixture-model.json: no price for label fixture-model in prices.json"])
+
+    def test_a_price_source_must_be_https(self):
+        self.edit_prices(lambda p: p["fixture-model"].update(source="http://x"))
+        self.assertEqual(self.problems(), ["prices.json fixture-model: source must start with https://"])
+
+    def test_a_price_cannot_be_a_bool_or_negative(self):
+        self.edit_prices(lambda p: p["fixture-model"].update(input=True, output=-1))
+        self.assertEqual(self.problems(), ["prices.json fixture-model: input must be a number >= 0",
+                                           "prices.json fixture-model: output must be a number >= 0"])
+
+    def test_a_price_entry_has_no_extra_keys_and_a_date(self):
+        self.edit_prices(lambda p: p["fixture-model"].update(extra=1, checked="soon"))
+        problems = self.problems()
+        self.assertIn("prices.json fixture-model: keys must be exactly model, input, cached_input, output, source, checked", problems)
+        self.assertIn("prices.json fixture-model: checked must be YYYY-MM-DD", problems)
+
+    def test_prices_must_be_an_object(self):
+        self.edit_prices(lambda p: None)
+        (self.root / "prices.json").write_text("[]")
+        self.assertEqual(self.problems(), ["prices.json: must be a JSON object"])
+
+    def test_a_missing_prices_file_flags_each_result(self):
+        (self.root / "prices.json").unlink()
+        self.assertEqual(len(self.problems()), 1)
+
     def test_the_real_repo_passes(self):
         self.assertEqual(compare_check.check_comparisons(Path(__file__).resolve().parent.parent), [])
 

@@ -54,8 +54,24 @@ class CatalogueTest(unittest.TestCase):
         self.assertEqual(comparison["without"], "plain arm")
         self.assertEqual(comparison["with"], "pattern arm")
         self.assertEqual([r["label"] for r in comparison["results"]], ["a-run", "b-run"])
-        self.assertEqual(set(comparison["results"][0]), set(catalogue.RESULT_FIELDS))
+        self.assertEqual(set(comparison["results"][0]), {*catalogue.RESULT_FIELDS, "price"})
         self.assertNotIn("per_case", comparison["results"][0])
+
+    def test_comparison_results_carry_price_and_arm_cost(self):
+        self.add_patterns("one")
+        shutil.copy(FIXTURE.parent / "prices.json", self.root / "prices.json")
+        result = catalogue.load_entries(self.root)[0]["comparison"]["results"][0]
+        self.assertEqual(result["price"]["model"], "fixture-model-1")
+        # without arm: 100 input * 2.0 + 40 cached * 0.5 + 20 output * 10.0 = 420 per million tokens
+        self.assertAlmostEqual(result["runs"][0]["arms"]["without"]["cost_usd"], 420 / 1_000_000)
+        # with arm: 250 * 2.0 + 90 * 0.5 + 50 * 10.0 = 1045
+        self.assertAlmostEqual(result["runs"][0]["arms"]["with"]["cost_usd"], 1045 / 1_000_000)
+
+    def test_comparison_without_a_price_has_none(self):
+        self.add_patterns("one")
+        result = catalogue.load_entries(self.root)[0]["comparison"]["results"][0]
+        self.assertIsNone(result["price"])
+        self.assertIsNone(result["runs"][0]["arms"]["with"]["cost_usd"])
 
     def test_pattern_without_compare_py_has_no_comparison(self):
         self.add_patterns("solo")
