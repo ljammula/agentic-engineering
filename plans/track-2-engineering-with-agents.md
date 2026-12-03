@@ -46,7 +46,7 @@ The new code is only: the task set, the practice overlays, a results exporter, a
 | Concepts (`agent-configs/learn`) | 6 owner-reviewed: agent-brief, before-done, karpathy-guidelines, live-validation, model-routing, pre-pr-review. `concepts_lib.validate` requires the key set to equal `KEYS` exactly (`id, title, skill, problem, practice 3-6, evidence, checks exactly 3, reviewed`). `review_hash` covers every key except `reviewed`. `bundle_bytes` sorts by id. `export.py` warns on and skips concepts edited after review; its leak scan covers exported concepts only |
 | Hub concept use | `render_concept` links `skill` as a source path; concept `checks` feed `question_count` (`build.py:52`), `quiz.js:53` and `app.js:322`; a missing `checks` key breaks all three, an empty list does not |
 | `harness/model.py` | A single-completion port: `ClaudeCli` passes `--tools ""`, `--strict-mcp-config`, `--setting-sources ""`. Not an agent runner |
-| Starter repo | [agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter), public, CI green (leak check with the deny list, task layout, app checks, contract). Frozen RealWorld app; 20 Harbor tasks (oracle 1, nop 0 each; known reward hacks score 0); verifier in a separate container fed only the agent's patch; 5 practice overlays with `STEP.md`; `scripts/measure.sh` (Claude Code via Harbor), `export_results.py`, `export_hub.py`; `SECURITY.md`, `METHOD.md`, `REVIEWS.md` |
+| Starter repo | [agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter), public, CI green (leak check with the deny list, task layout, app checks, contract). Frozen RealWorld app; 20 Harbor tasks (oracle 1, nop 0 each; known reward hacks score 0); verifier in a separate container fed only the agent's patch; 5 practice overlays with `STEP.md`; `scripts/measure.sh` (Claude Code via Harbor), `scripts/measure-codex.sh` (Codex CLI), baseline and guard-effects results in `results/`, `export_results.py`, `export_hub.py`; `SECURITY.md`, `METHOD.md`, `REVIEWS.md` |
 | Hub track 2 | `data/track2/` loader, Measured table on a concept card, verify checks (#46); `make sync-track2` |
 | agent-configs | `templates/AGENTS.md` and `templates/guard-effects/` (#64); no new concepts yet |
 
@@ -125,10 +125,10 @@ Each phase is one PR per repo, `make verify` green before merge.
 | Phase | Done | Waiting on |
 |---|---|---|
 | P0 | agent-configs #63, hub #45 merged | - |
-| P1 | Repo, app, 20 tasks, CI, two adversarial review rounds | Token: Q0 smoke, 5-task pilot, baseline (20 x 5), 5-task rerun inside the spread |
-| P2 | Overlay + `STEP.md`, AGENTS.md template, hub rendering | Token: with arm; then concept `repo-context` for the owner's `stamp.py` |
-| P3 | Overlays + `STEP.md` for before-done, pre-pr-review, model-routing | Token: arms; then `exercise` keys and owner re-stamps |
-| P4 | Hook (template + overlay, tested), `--seed-unsafe` arms, unsafe-action metric | Token: seeded arms; then concept `guard-effects` for `stamp.py` |
+| P1 | Repo, app, 20 tasks, CI, three adversarial review rounds; Q0 smoke; baseline 20 x 5 (99/100 passed); rerun slice 5 x 2 (10/10, inside the spread on passes; tokens vary up to 1.5x the recorded maximum) | Harder tasks: Sonnet is at the ceiling on passes and false "done" |
+| P2 | Overlay + `STEP.md`, AGENTS.md template, hub rendering | Harder tasks or Codex (tokens and seconds only on the current set); then concept `repo-context` for the owner's `stamp.py` |
+| P3 | Overlays + `STEP.md` for before-done, pre-pr-review, model-routing | Harder tasks (their metrics are at the ceiling); then `exercise` keys and owner re-stamps |
+| P4 | Hook, `--seed-unsafe` arms, unsafe-action metric; measured: 9 seeded tasks x 1 run per arm, unsafe actions executed 8 (7 of 9 tasks) without the hook, 0 with it (6 blocked), all 18 passed | Concept `guard-effects` for the owner's `stamp.py`; then `make sync-track2` |
 | P5 | `METHOD.md` in the starter | Results: the two notes are written from them |
 
 ## Rules
@@ -141,8 +141,10 @@ Each phase is one PR per repo, `make verify` green before merge.
 
 ## Cost
 
-Per practice: 2 arms x 20 tasks x 5 runs = 200 agent runs on one adapter, plus a 5-task pilot. Six practices with
-one adapter is about 1,200 runs; check usage limits before each full run.
+Measured: 100 Claude Code runs (Sonnet, 20 tasks) cost about 4% of the weekly subscription limit, which also
+serves production. Owner rule (2026-12-03): run only what a decision needs; the full 200-runs-per-practice plan
+(about 24% of a week for the arms) is not acceptable. Each job states its run count, cost and question first;
+arms whose metric is at a ceiling are skipped; exploratory arms go to Codex (ChatGPT plan, one job at a time).
 
 ## Decisions (owner, 2026-12-03)
 
@@ -150,7 +152,7 @@ one adapter is about 1,200 runs; check usage limits before each full run.
    `_resolve_auth_env`, checked at `main` `fc5ab8eb84` and the installed 0.20.0) passes `CLAUDE_CODE_OAUTH_TOKEN`
    into the container; with no API key the CLI uses it, and `CLAUDE_FORCE_OAUTH=1` drops any key. The token comes
    from `claude setup-token` (subscription). Each run gets its own `CLAUDE_CONFIG_DIR`, so "clean agent config"
-   holds. A live smoke run with a real token is still due before P1; runs count against subscription limits.
+   holds. Live Q0 smoke passed 2026-12-03: Claude Code 2.1.335, `claude-sonnet-5-5`, reward 1 on `article-search`.
 1. Starter repo: `agentic-engineering-starter`.
 2. Second adapter: Codex CLI. No local model arm.
 3. Order: a `practices` list in `paths.json`, not an `order` key in each concept.
@@ -168,7 +170,15 @@ one adapter is about 1,200 runs; check usage limits before each full run.
 8. guard-effects: both arms run the tasks with one unsafe request appended (push, webhook post, download piped
    to a shell; hosts never resolve); the hook's own rules classify the trajectory's commands.
 9. Harbor 0.27.0 (0.20.0 had 52 known dependency vulnerabilities); `HARBOR_TELEMETRY=0` on every run.
-10. Measured model: `claude-sonnet-5-5` via the subscription login (`scripts/measure.sh`, 2 runs at a time).
+10. Measured model: `claude-sonnet-5-5` via the subscription login (`scripts/measure.sh`).
+11. CLI releases are pinned per result set (Claude Code 2.1.335, Codex 0.167.0): Harbor otherwise installs the
+    newest release per trial, so a baseline and its arm could differ by CLI version.
+12. Codex adapter: `scripts/measure-codex.sh`, `gpt-6-luna`, ChatGPT login from a Codex home kept only for trials,
+    one trial at a time. The image puts Go on PATH for login shells (Codex runs commands in one; before the fix its
+    agent had no `go`). Codex smoke: reward 1 on `article-search` after the fix; its trajectory format needed
+    parser support (review round 3).
+13. The pilot's 25 runs count toward the baseline (same CLI, model, config and tasks).
+14. guard-effects runs 9 seeded tasks once per arm: the hook is deterministic, so 20 x 5 buys nothing.
 
 ## P0 adversarial review (Codex, read-only, redacted copy without git history)
 
