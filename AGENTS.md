@@ -81,10 +81,10 @@ shows a Notes band, newest date first, only when notes exist.
 | Path | Role |
 |------|------|
 | `paths.json` | the content paths, owned here: ids, titles, order, units, requires, summary, choosing scenarios; build and verify read paths from it |
-| `catalogue.json` | every pattern the hub covers or plans: `id`, `title`, `status` (`written` = a `patterns/<id>` folder, `planned` = none), one `reference`; rendered as the Coverage band |
+| `catalogue.json` | every pattern the hub covers or plans (an entry with `"capstone": true` is left out of Coverage): `id`, `title`, `status` (`written` = a `patterns/<id>` folder, `planned` = none), one `reference`; rendered as the Coverage band |
 | `data/aag/` | evidence only: `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export; each unit attaches to the pattern of the same id |
 | `data/configs/` | `bundle.json` (reviewed concepts), `manifest.json` (commit, sha256, concept count) from agent-configs |
-| `patterns/<id>/` | one folder per pattern: `pattern.json` (concept, references, checks, reviewed; `example` optional: `file`, `run`, `expect`), and for patterns with an example `example.py` (stdlib only, takes `complete(system, prompt)`) and `test_example.py`; for compared patterns also `compare.py`, `test_compare.py` and `results/<label>.json` |
+| `patterns/<id>/` | one folder per pattern: `pattern.json` (concept, references, checks, reviewed; `example` optional: `file`, `run`, `expect`; `capstone: true` marks a unit that composes other patterns end to end: the page counts it in no "N patterns" stat and no Coverage count, and its map card carries a "capstone" badge), and for patterns with an example `example.py` (stdlib only, takes `complete(system, prompt)`) and `test_example.py`; for compared patterns also `compare.py`, `test_compare.py` and `results/<label>.json` |
 | `templates/pattern/` | the skeleton `make new` copies (`pattern.json`, `example.py`, `test_example.py`, `__init__.py`); not a pattern, never built or verified |
 | `new_pattern.py` | `make new`: creates `patterns/<id>/`, flips `<id>` to `written` in `catalogue.json` (or adds it with an empty reference); refuses an existing or non-`[a-z][a-z0-9_]*` id |
 | `compare_run.py` | `make compare` (`JOBS`, `REPEATS` default 3, `CASES`): runs a pattern's cases on both arms `REPEATS` times, counts calls, tokens and seconds, writes `results/<label>.json` (header fields plus `runs`, one `{arms, per_case}` per repeat); the model and the clock sit behind interfaces |
@@ -153,7 +153,7 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                       known trace source, `model` an adapter label, steps numbered 1..N, text <= 2000 characters and free of absolute paths and memory addresses, `tokens` only non-negative integer `input`/`output`,
                       file <= 40 KB, all traces <= 600 KB; every example has a primary one ("missing, run make trace P=<id>"); each `trace-<label>.json` gets the same checks (messages name the file), label `[a-z0-9][a-z0-9-]*`, needs a primary, one run per `model`
                    patterns complete: every patterns/*/pattern.json has all fields, id equal to its folder,
-                   >=1 reference (title, https url, kind paper|vendor|post|book, int year), `reviewed`, valid
+                   >=1 reference (title, https url, kind paper|vendor|post|book, int year), `reviewed`, an optional boolean `capstone`, valid
                    checks and a `pitch` (prompt, >=2 rubric lines); `example`, when present, has a run command, an `expect` that compiles as a regex, and a file inside the folder, and an optional `trace_skip` list and `trace_from` name of a top-level function of the file
 unittest + node    build, catalogue, notes, verify, harness, pattern examples and quiz logic
 ```

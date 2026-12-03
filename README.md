@@ -7,6 +7,8 @@
 41 agent design patterns, each with the concept, references and a self-quiz; 34 with a runnable stdlib example
 (5 need a tool-calling model). Each pattern has a shareable page at `p/<id>.html`.
 
+A capstone (`patterns/capstone_refund_desk`) composes six of them end to end on one refund request; it is not one of the 41.
+
 What it shows:
 
 - Eight patterns run on the same cases with and without the pattern, on Claude Haiku and Codex, 3 runs each, scored in code.

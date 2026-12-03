@@ -1,0 +1,173 @@
+{
+ "id": "capstone_refund_desk",
+ "title": "Capstone: refund desk",
+ "aliases": [],
+ "canonical": "Capstone: refund desk",
+ "capstone": true,
+ "summary": "One refund request crosses routing, retrieval, structured outputs, guardrails, reflection and human in the loop in order, each seam refusing on its own and writing a line to a ledger.",
+ "problem": "A refund request that goes straight from a model's reply to the payment system relies on one prompt to be right about the category, the policy, the format, the amount and the authority to pay.",
+ "flow": [
+  "message --> [1 route] --> refund? else human queue",
+  "message --> [2 retrieve] --> policy clause chosen by keyword",
+  "clause --> [3 propose] --> JSON {order_id, amount, clause_id, reason}, validated, one retry",
+  "proposal --> [4 guard] --> order exists, amount within paid, clause is the retrieved one",
+  "proposal --> [5 critique] --> PASS or FAIL against the clause text; one revision, then escalate",
+  "proposal --> [6 approve] --> above the threshold a person decides; below it code records the refund"
+ ],
+ "use_when": "You are wiring several patterns into one request path and want to see where each one refuses.",
+ "not_for": "a path with one risk; use only the pattern for that risk",
+ "cost": "Three model calls on the happy path and six places to maintain; each added seam is another way for a good request to be stopped.",
+ "confused_with": [
+  {
+   "id": "prompt_chain",
+   "difference": "a chain fixes the steps of one task; this desk composes patterns that each refuse for a different reason"
+  }
+ ],
+ "requires": [
+  "routing",
+  "retrieval",
+  "structured_outputs",
+  "guardrails",
+  "reflection",
+  "human_in_the_loop"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/capstone_refund_desk/example.py",
+  "expect": "(?m)^NEEDS_APPROVAL refund O-\\d+ \\d+\\.\\d{2}$"
+ },
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Agentic Design Patterns, ch. 13: Human-in-the-Loop",
+   "url": "https://doi.org/10.1007/978-3-032-01402-3",
+   "kind": "book",
+   "year": 2025
+  },
+  {
+   "title": "A practical guide to building agents",
+   "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+   "kind": "vendor",
+   "year": 2025
+  }
+ ],
+ "checks": [
+  {
+   "question": "A proposal names a real order but a clause other than the retrieved one. Which seam refuses it?",
+   "options": [
+    {
+     "text": "Guardrails: code compares the clause id with the one retrieved",
+     "correct": true,
+     "why": "The check is a rule in code, so it holds whatever the model wrote."
+    },
+    {
+     "text": "Routing: the label was wrong",
+     "correct": false,
+     "why": "Routing ran before any proposal existed."
+    },
+    {
+     "text": "Human in the loop: a person will notice",
+     "correct": false,
+     "why": "The person is asked only after the earlier seams pass; the guard must not rely on them."
+    }
+   ]
+  },
+  {
+   "question": "Why does the amount check reject NaN and Infinity explicitly?",
+   "options": [
+    {
+     "text": "JSON parsers accept them and every comparison with NaN is false",
+     "correct": true,
+     "why": "Without math.isfinite a NaN amount slips past an over-the-total check."
+    },
+    {
+     "text": "The critic would catch them",
+     "correct": false,
+     "why": "A critic is a model; the type rule belongs in code."
+    },
+    {
+     "text": "They make the JSON invalid",
+     "correct": false,
+     "why": "Python's parser accepts NaN and Infinity, which is the trap."
+    }
+   ]
+  },
+  {
+   "question": "The critic says FAIL twice. What happens?",
+   "options": [
+    {
+     "text": "The request escalates and nothing is refunded",
+     "correct": true,
+     "why": "One revision is allowed; a second FAIL means the model cannot fix it, so a person takes over."
+    },
+    {
+     "text": "The refund runs anyway at the lower amount",
+     "correct": false,
+     "why": "Nothing passed the critic, so nothing may run."
+    },
+    {
+     "text": "The critic is called until it says PASS",
+     "correct": false,
+     "why": "An unbounded loop spends calls and invites a critic that agrees eventually."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague asks why a refund request passes six checks before money moves, when one good prompt might do. Answer in 60 seconds.",
+  "rubric": [
+   "names the six seams in order and says each refuses for a different reason: category, policy, format, rule, quality, authority",
+   "says the model proposes and code decides: the format, the amount and the clause are checked in code, and above the threshold a person approves",
+   "names the cost: three model calls on the happy path, and every seam can stop a good request"
+  ]
+ },
+ "diagram": {
+  "1": {
+   "actor": "model",
+   "steps": [
+    1,
+    2
+   ]
+  },
+  "2": {
+   "actor": "code",
+   "steps": [
+    3
+   ]
+  },
+  "3": {
+   "actor": "model",
+   "steps": [
+    4,
+    5,
+    6
+   ]
+  },
+  "4": {
+   "actor": "code",
+   "steps": [
+    7
+   ]
+  },
+  "5": {
+   "actor": "model",
+   "steps": [
+    8,
+    9
+   ]
+  },
+  "6": {
+   "actor": "person",
+   "steps": [
+    11
+   ]
+  }
+ }
+}

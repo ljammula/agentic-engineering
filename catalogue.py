@@ -46,7 +46,7 @@ def pattern_entry(pattern_dir, evidence_unit=None, prices=None):
     entry = {key: pattern.get(key) if key == "pitch" else pattern[key] for key in CONCEPT_FIELDS}
     entry.update(
         canonical=pattern["canonical"], summary=pattern["summary"], use_when=pattern["use_when"],
-        requires_tools=pattern["requires_tools"], diagram=pattern.get("diagram"), references=pattern["references"],
+        requires_tools=pattern["requires_tools"], capstone=bool(pattern.get("capstone")), diagram=pattern.get("diagram"), references=pattern["references"],
         example=_example(pattern_dir, pattern),
         comparison=load_comparison(pattern_dir, prices),
         evidence=_evidence(evidence_unit) if evidence_unit else None,

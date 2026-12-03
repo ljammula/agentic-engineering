@@ -66,7 +66,7 @@ def ordered_units(bundle):
 
 def render_stats(bundle, concepts=(), notes=()):
     items = [
-        (len(bundle["units"]), "patterns"),
+        (len([u for u in bundle["units"] if not u.get("capstone")]), "patterns"),
         (len(measured(bundle)), "measured with and without"),
         (question_count(bundle, concepts, notes), "quiz questions"),
     ]
@@ -194,6 +194,8 @@ def render_card(u):
     badges = f'<span class="badge state-{state}">{STATE_LABEL[state]}</span>'
     if evidence(u).get("result"):
         badges += verdict_badge(evidence(u)["result"])
+    if u.get("capstone"):
+        badges += '<span class="badge state-implemented">capstone</span>'
     return (
         f'<li><a class="card" data-state="{esc(state)}" href="#u-{esc(u["id"])}">'
         f'<span class="card-title">{esc(u["title"])}</span>'
@@ -291,6 +293,7 @@ def render_notes(notes):
 
 def render_coverage(catalogue):
     """The Coverage band: how many catalogue patterns are written, then the written and planned lists."""
+    catalogue = [i for i in catalogue if not i.get("capstone")]
     written = [i for i in catalogue if i["status"] == "written"]
     planned = [i for i in catalogue if i["status"] != "written"]
     done = "".join(

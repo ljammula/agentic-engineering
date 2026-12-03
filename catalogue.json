@@ -450,6 +450,18 @@
     "kind": "vendor",
     "year": 2025
    }
+  },
+  {
+   "id": "capstone_refund_desk",
+   "title": "Capstone: refund desk",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   },
+   "capstone": true
   }
  ]
 }
