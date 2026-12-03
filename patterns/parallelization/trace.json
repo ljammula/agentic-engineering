@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "3f1f40e78ab0f2259d5bd1fc121494c8fb71e6c52286afa562fbbe7361f91766",
+ "stdout": "3 reads in 0.31 s; one after another would take 0.90 s\ndiagnosis: The most likely cause is that the parcel was misrouted at hub C after its last scan at hub B on day 2, and the candidate parcel matching this order's weight and postcode suggests it is the same package. Next, ask the carrier to trace the candidate parcel at hub C and confirm whether it is order 1042, then reroute or reclaim it.\n",
+ "outcome": "3 reads in 0.31 s; one after another would take 0.90 s / diagnosis: The most likely cause is that the parcel was misrouted at hub C after its last scan at hub B on day 2, and th… [truncated 220 chars]",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "run",
+   "system": "You diagnose a stuck order from the evidence given. In two sentences, name the most likely cause and the next action. Use only the evidence.",
+   "input": "order 1042: paid, shipped from warehouse 3, no delivery scan\ntimeline 1042: label created day 1, picked up day 2, last scan day 2 at hub B\ncarrier candidates 1042: misrouted parcel at hub C matches weight and postcode",
+   "output": "The most likely cause is that the parcel was misrouted at hub C after its last scan at hub B on day 2, and the candidate parcel matching this order's weight and postcode suggests it is the same package. Next, ask the carrier to trace the candidate parcel at hub C and confirm whether it is order 1042, then reroute or reclaim it.",
+   "tokens": {
+    "input": 2,
+    "output": 272
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "run",
+   "input": "order_id='1042'",
+   "output": "{'diagnosis': \"The most likely cause is that the parcel was misrouted at hub C after its last scan at hub B on day 2, and the candidate parcel matching this order's weight and postcode suggests it is the same package. Next, ask the carrier to trace the candidate parcel at hub C and confirm whether it is order 1042, then reroute or reclaim it.\", 'evidence': {'order': 'order 1042: paid, shipped from warehouse 3, no delivery scan', 'timeline': 'timeline 1042: label created day 1, picked up day 2, last scan day 2 at hub B', 'carrier_candidates': 'carrier candidates 1042: misrouted parcel at hub C matches weight and postcode'}, 'seconds': 0.3112138328142464}"
+  }
+ ]
+}

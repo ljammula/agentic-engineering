@@ -106,5 +106,10 @@
   "2": {
    "actor": "code"
   }
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/parallelization/example.py",
+  "expect": "3 reads in [0-9.]+ s; one after another would take 0\\.90 s\\ndiagnosis: .+"
  }
 }

@@ -23,6 +23,11 @@
  ],
  "requires_tools": false,
  "path": "autonomy",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/planning/example.py",
+  "expect": "(?s)plan: read_\\w+.*ran [1-4] reads.*finding: \\S"
+ },
  "references": [
   {
    "title": "Agentic Design Patterns, ch. 6: Planning",

@@ -4,7 +4,7 @@
 
 [![The landing page: a recorded reflection run stepping through its flow diagram](docs/og.png)](https://ljammula.github.io/agentic-engineering/)
 
-41 agent design patterns, each with the concept, references and a self-quiz; 26 with a runnable stdlib example
+41 agent design patterns, each with the concept, references and a self-quiz; 32 with a runnable stdlib example
 (3 need a tool-calling model).
 
 What it shows:
