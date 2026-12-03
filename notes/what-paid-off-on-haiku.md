@@ -15,7 +15,7 @@ On Haiku:
 On Codex, agent_loop and retrieval's hard tier cleared the spread:
 
 - agent_loop: easy 11-12/20 without and 16-18/20 with; hard 5-8/20 without and 17-18/20 with, at about 6.7x the calls. Before its prompt said to finish with a Final Answer line and do all arithmetic in the calculator, it was 9-13 to 9-14 on the easy tier: bare-number replies and head arithmetic, not the loop, were losing cases.
-- retrieval: easy 15/15 on both arms; hard 14-16/20 without and 20/20 with on every run, reading about 27% fewer input tokens. Every miss without retrieval was "the documents do not state it" about a fact that was in the prompt, among 600 near-identical documents.
+- retrieval: easy 15/15 on both arms; hard 14-16/20 without and 20/20 with on every run, reading about 27% fewer input tokens. In the 24-question pilot, every miss without retrieval was "the documents do not state it" about a fact that was in the prompt, among hundreds of near-identical documents.
 - reflection and self_consistency were 19-20 on both arms. routing went from 20 to 19-20.
 - llm_as_judge, prompt_injection_defences and structured_outputs scored full marks on both arms.
 
