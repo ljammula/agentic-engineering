@@ -80,7 +80,7 @@ shows a Notes band, newest date first, only when notes exist.
 
 | Path | Role |
 |------|------|
-| `paths.json` | the content paths, owned here: ids, titles, order, units, requires, summary, choosing scenarios; build and verify read paths from it |
+| `paths.json` | the content paths, owned here: ids, titles, order, units, requires, summary, choosing scenarios; build and verify read paths from it. `practices` lists the agent-configs concept ids in Building band order (every exported concept exactly once) |
 | `catalogue.json` | every pattern the hub covers or plans: `id`, `title`, `status` (`written` = a `patterns/<id>` folder, `planned` = none), one `reference`; rendered as the Coverage band |
 | `data/aag/` | evidence only: `bundle.json`, `manifest.json` (commit, sha256, unit count, video) and `video/` (demo mp4, captions) from the export; each unit attaches to the pattern of the same id |
 | `data/configs/` | `bundle.json` (reviewed concepts), `manifest.json` (commit, sha256, concept count) from agent-configs |
@@ -96,7 +96,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `explain.py` | per pattern: `walkthrough` (timed steps: spoken text at 130 words a minute, example 3, result 1, 0.75 a check, pitch 1; each step rounded to 0.5), `explain_minutes` and `learn_prompt` (a tutoring prompt built from the pattern's facts and references); `catalogue.py` adds `explain` and `learn_prompt` to each Entry |
 | `notes.py` | `load_notes` reads `notes/*.md` (and `<id>.checks.json`) into note dicts, newest first; a bad file raises `ValueError` naming it |
 | `notes/` | one lesson per `<id>.md` plus optional `<id>.checks.json`; rendered as the Notes band |
-| `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/`; `load_catalogue` reads `catalogue.json`; `load_comparison` reads a pattern's arm descriptions (without running `compare.py`) and its results |
+| `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/` in `paths.json` `practices` order; `load_catalogue` reads `catalogue.json`; `load_comparison` reads a pattern's arm descriptions (without running `compare.py`) and its results |
 | `src/page.html` | page template; build fills the hero, ledger, cards, unit containers, Recorded runs band, Building with agents band (only with concepts) and data |
 | `src/app.js` | DOM rendering and events (each unit shows its `summary` under the title and `use_when` before Not for), including the without/with run traces per pattern and the inline questions under each concept |
 | `src/compare.js` | the unit's "With and without" tables (text nodes only; takes the element factory); ES module, tested under node |
@@ -119,15 +119,18 @@ block ES modules on `file://`. Each pattern with traces shows them side by side 
 
 With concepts, the page gains the band (after Choosing), a "Building" nav link, a path filter option, an `agent-configs @ <commit>`
 source citation and an "agent-building practices" stat. Their checks join the Review and Quiz deck as `cfg:<concept>:<i>` cards
-(path `building`).
+(path `building`). A concept with an `exercise` (`repo`, `tag`, `check`) gets a "Do it" link to `<repo>/tree/<tag>` and may have
+no checks.
 
 ## Checks (`make verify`)
 
 ```text
 build.py --check   docs/ matches a fresh build
 verify.py          1 manifest sha256, unit count, video and captions sha256 and bytes
-                   (data/configs, when present: sha256 and concept count; ids unique, text fields and
-                   practice non-empty, `reviewed` has by and date: an unreviewed concept fails)
+                   (data/configs, when present: sha256 and concept count; ids unique, no unknown keys, text fields
+                   and practice non-empty, `reviewed` has by and date: an unreviewed concept fails; `exercise`
+                   has a non-empty https repo, tag and check; no checks only with an exercise; paths.json
+                   `practices` lists every concept exactly once)
                    2 trace sources labelled           3 quiz schema: pattern checks, scenarios, concept checks
                    4 requires/confused_with resolve to patterns; every pattern in exactly one path in
                      paths.json; every path unit is a pattern

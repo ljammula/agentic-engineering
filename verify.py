@@ -7,8 +7,9 @@ import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from catalogue import load_entries, load_paths
+from catalogue import load_entries, load_paths, load_practice_order
 from compare_check import check_comparisons
 from live import Outcome, examples, judge
 from diagram_check import check_diagrams
@@ -199,6 +200,22 @@ def parse_page(docs_dir):
     return parser
 
 
+CONCEPT_KEYS = {"id", "title", "skill", "problem", "practice", "evidence", "checks", "reviewed", "exercise"}
+EXERCISE_KEYS = {"repo", "tag", "check"}
+
+
+def exercise_problems(cid, exercise):
+    if not isinstance(exercise, dict) or set(exercise) != EXERCISE_KEYS:
+        return [f"concept {cid}: exercise needs exactly {', '.join(sorted(EXERCISE_KEYS))}"]
+    problems = [f"concept {cid}: empty exercise {k}" for k in sorted(EXERCISE_KEYS)
+                if not isinstance(exercise[k], str) or not exercise[k].strip()]
+    if isinstance(exercise["repo"], str):
+        url = urlsplit(exercise["repo"])
+        if url.scheme != "https" or not url.netloc:
+            problems.append(f"concept {cid}: exercise repo must be an https URL with a host")
+    return problems
+
+
 def check_concepts(configs):
     """Only owner-reviewed, complete concepts may be on the page."""
     problems, seen = [], set()
@@ -207,14 +224,34 @@ def check_concepts(configs):
         if cid in seen:
             problems.append(f"concept {cid}: duplicate id")
         seen.add(cid)
-        for key in ("title", "problem", "evidence"):
+        problems += [f"concept {cid}: unknown key {k}" for k in sorted(set(c) - CONCEPT_KEYS)]
+        for key in ("title", "skill", "problem", "evidence"):
             if not (c.get(key) or "").strip():
                 problems.append(f"concept {cid}: empty {key}")
-        if not c.get("practice"):
+        practice = c.get("practice")
+        if not practice:
             problems.append(f"concept {cid}: empty practice")
+        elif not isinstance(practice, list) or not all(isinstance(s, str) and s.strip() for s in practice):
+            problems.append(f"concept {cid}: practice must be a list of non-empty text")
+        if "exercise" in c:
+            problems += exercise_problems(cid, c["exercise"])
+        if not isinstance(c.get("checks"), list):
+            problems.append(f"concept {cid}: checks must be a list")
+        elif not c["checks"] and "exercise" not in c:
+            problems.append(f"concept {cid}: no checks and no exercise")
         reviewed = c.get("reviewed")
         if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
             problems.append(f"concept {cid}: not reviewed (needs reviewed.by and reviewed.date)")
+    return problems
+
+
+def check_practice_order(root, configs):
+    """paths.json `practices` lists every exported concept exactly once and nothing else."""
+    ids = {c.get("id") for c in load_bundle(configs)["concepts"]}
+    order = load_practice_order(root)
+    problems = [f"paths.json practices: lists unknown concept {i}" for i in order if i not in ids]
+    problems += [f"paths.json practices: {i} listed {order.count(i)} times" for i in sorted(set(order)) if order.count(i) > 1]
+    problems += [f"paths.json practices: concept {i} is not listed" for i in sorted(ids - set(order), key=str)]
     return problems
 
 
@@ -650,6 +687,7 @@ def run(root=ROOT, deny=None, require_deny=None):
         checks[1:1] = [
             ("configs manifest hash and concept count", lambda: check_manifest(configs, "concepts")),
             ("concepts complete and reviewed", lambda: check_concepts(configs)),
+            ("practice order in paths.json", lambda: check_practice_order(root, configs)),
         ]
     failed = 0
     for name, fn in checks:

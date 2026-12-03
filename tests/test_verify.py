@@ -568,6 +568,8 @@ class ConfigsVerifyTest(unittest.TestCase):
         edit_configs(self.root, lambda b: b.update(concepts=[]))
         manifest = self.configs / "manifest.json"
         manifest.write_text(manifest.read_text().replace('"concepts": 2', '"concepts": 0'))
+        self.assertEqual(self.run_verify(), 1)  # paths.json still lists the two concepts
+        edit_json(self.root / "paths.json", lambda d: d.update(practices=[]))
         self.assertEqual(self.run_verify(), 0)
 
     def test_missing_configs_folder_passes(self):
@@ -616,6 +618,59 @@ class ConfigsVerifyTest(unittest.TestCase):
         self.assertEqual(
             verify.check_quiz_schema(self.root, self.configs),
             ["cfg beta-rule check 2: 2 correct options, expected 1"],
+        )
+        self.assertEqual(self.run_verify(), 1)
+
+    EXERCISE = {"repo": "https://example.org/starter", "tag": "step-01", "check": "make check"}
+
+    def test_exercise_with_no_checks_passes(self):
+        edit_configs(self.root, lambda b: b["concepts"][0].update(exercise=dict(self.EXERCISE), checks=[]))
+        self.assertEqual(verify.check_concepts(self.configs), [])
+        self.assertEqual(self.run_verify(), 0)
+
+    def test_no_checks_without_exercise_fails(self):
+        edit_configs(self.root, lambda b: b["concepts"][0].update(checks=[]))
+        self.assertEqual(verify.check_concepts(self.configs), ["concept alpha-rule: no checks and no exercise"])
+        self.assertEqual(self.run_verify(), 1)
+
+    def test_bad_exercise_shapes_fail(self):
+        host = "concept alpha-rule: exercise repo must be an https URL with a host"
+        cases = [
+            ("concept alpha-rule: exercise needs exactly check, repo, tag", {"repo": "https://x", "tag": "t"}),
+            ("concept alpha-rule: empty exercise tag", {**self.EXERCISE, "tag": " "}),
+            (host, {**self.EXERCISE, "repo": "http://x"}),
+            (host, {**self.EXERCISE, "repo": "https://"}),
+        ]
+        for expected, exercise in cases:
+            with self.subTest(exercise=exercise):
+                edit_configs(self.root, lambda b, e=exercise: b["concepts"][0].update(exercise=e))
+                self.assertEqual(verify.check_concepts(self.configs), [expected])
+
+    def test_practice_must_be_text(self):
+        for practice in ([1, 2, 3], "one string", ["ok", " "]):
+            with self.subTest(practice=practice):
+                edit_configs(self.root, lambda b, p=practice: b["concepts"][0].update(practice=p))
+                self.assertEqual(
+                    verify.check_concepts(self.configs), ["concept alpha-rule: practice must be a list of non-empty text"]
+                )
+
+    def test_unknown_concept_key_and_empty_skill_fail(self):
+        edit_configs(self.root, lambda b: b["concepts"][0].update(order=1, skill=""))
+        self.assertEqual(
+            verify.check_concepts(self.configs),
+            ["concept alpha-rule: unknown key order", "concept alpha-rule: empty skill"],
+        )
+
+    def test_practice_order_must_list_every_concept_once(self):
+        self.assertEqual(verify.check_practice_order(self.root, self.configs), [])
+        edit_json(self.root / "paths.json", lambda d: d.update(practices=["alpha-rule", "alpha-rule", "ghost"]))
+        self.assertEqual(
+            verify.check_practice_order(self.root, self.configs),
+            [
+                "paths.json practices: lists unknown concept ghost",
+                "paths.json practices: alpha-rule listed 2 times",
+                "paths.json practices: concept beta-rule is not listed",
+            ],
         )
         self.assertEqual(self.run_verify(), 1)
 
