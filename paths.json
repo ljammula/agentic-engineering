@@ -206,6 +206,7 @@
  "practices": [
   "agent-brief",
   "before-done",
+  "guard-effects",
   "karpathy-guidelines",
   "live-validation",
   "model-routing",
