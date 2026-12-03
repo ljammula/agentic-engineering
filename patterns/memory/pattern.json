@@ -99,5 +99,10 @@
   "2": {
    "actor": "code"
   }
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/memory/example.py",
+  "expect": "ledger: 1 earlier proposal on order 1042 \\(rejected\\)\\n(action|blocked): \\w+"
  }
 }
