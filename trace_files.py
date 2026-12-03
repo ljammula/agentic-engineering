@@ -42,16 +42,22 @@ def step_stages(diagram, trace):
 
 
 def alternate_stages(diagram, primary, alternate):
-    """Like `step_stages` for an extra run: a step lights the stage the primary run's steps of the same
-    (actor, name) belong to; a name the primary maps to several stages, or not at all, lights none."""
+    """Like `step_stages` for an extra run, matched by occurrence: the k-th step of an (actor, name) lights the stage
+    of the primary run's k-th step of that (actor, name), lit or not (a first draft and a redraft both named `run`).
+    Past the primary's count it lights the stage all those primary steps share, else none."""
     primary_stages = step_stages(diagram, primary)
-    seen = {}
+    by_key = {}
     for i, step in enumerate(primary["steps"]):
-        if str(i) in primary_stages:
-            seen.setdefault((step["actor"], step["name"]), set()).add(primary_stages[str(i)])
-    stage_of = {key: next(iter(stages)) for key, stages in seen.items() if len(stages) == 1}
-    return {str(i): stage_of[(s["actor"], s["name"])] for i, s in enumerate(alternate["steps"])
-            if (s["actor"], s["name"]) in stage_of}
+        by_key.setdefault((step["actor"], step["name"]), []).append(primary_stages.get(str(i)))
+    out, count = {}, {}
+    for i, step in enumerate(alternate["steps"]):
+        key = (step["actor"], step["name"])
+        k = count[key] = count.get(key, 0) + 1
+        stages = by_key.get(key, [])
+        stage = stages[k - 1] if k <= len(stages) else (stages[0] if stages and len(set(stages)) == 1 else None)
+        if stage is not None:
+            out[str(i)] = stage
+    return out
 
 
 def escape_script(text):

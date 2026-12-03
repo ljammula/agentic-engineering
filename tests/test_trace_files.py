@@ -16,16 +16,25 @@ DIAGRAM = {"1": {"steps": [1]}, "2": {"steps": [2, 4]}, "3": {"steps": [3]}}
 
 
 class AlternateStagesTest(unittest.TestCase):
+    def test_a_name_mapped_once_and_unmapped_once_in_the_primary_lights_nothing(self):
+        # reflection: the first draft (`run`) lights no stage, the redraft (`run`) lights stage 2
+        primary = {"steps": [{"n": 1, "actor": "model", "name": "run"}, {"n": 2, "actor": "model", "name": "evaluate"},
+                             {"n": 3, "actor": "model", "name": "run"}]}
+        alt = {"steps": [{"n": 1, "actor": "model", "name": "run"}, {"n": 2, "actor": "model", "name": "evaluate"}]}
+        diagram = {"1": {"steps": [2]}, "2": {"steps": [3]}}
+        self.assertEqual(trace_files.alternate_stages(diagram, primary, alt), {"1": 1})
+
     def test_a_step_lights_the_stage_of_the_same_actor_and_name_in_the_primary(self):
         primary = trace(("model", "ask"), ("code", "check"), ("model", "fix"), ("code", "check"))
         alt = trace(("model", "ask"), ("code", "check"), ("code", "check"), ("model", "fix"))
         self.assertEqual(trace_files.alternate_stages(DIAGRAM, primary, alt), {"0": 1, "1": 2, "2": 2, "3": 3})
 
-    def test_a_name_the_primary_maps_to_two_stages_lights_nothing(self):
+    def test_repeated_names_match_by_occurrence_and_past_the_count_only_a_shared_stage(self):
+        # prompt_chain: two model steps named `run` in stages 2 and 4
         primary = trace(("model", "ask"), ("model", "ask"), ("code", "check"))
         diagram = {"1": {"steps": [1]}, "2": {"steps": [2]}, "3": {"steps": [3]}}
-        alt = trace(("model", "ask"), ("code", "check"))
-        self.assertEqual(trace_files.alternate_stages(diagram, primary, alt), {"1": 3})
+        alt = trace(("model", "ask"), ("model", "ask"), ("model", "ask"), ("code", "check"), ("code", "check"))
+        self.assertEqual(trace_files.alternate_stages(diagram, primary, alt), {"0": 1, "1": 2, "3": 3, "4": 3})
 
     def test_an_unknown_name_and_a_different_actor_light_nothing(self):
         primary = trace(("model", "ask"), ("code", "check"))
