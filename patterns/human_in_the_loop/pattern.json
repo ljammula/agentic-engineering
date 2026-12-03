@@ -23,6 +23,11 @@
  ],
  "requires_tools": false,
  "path": "foundations",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/human_in_the_loop/example.py",
+  "expect": "(?s)person: approved.*executed refund 1042 \\d+\\.\\d{2}"
+ },
  "references": [
   {
    "title": "Building effective agents",
