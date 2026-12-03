@@ -23,6 +23,11 @@
  ],
  "requires_tools": false,
  "path": "control",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/guardrails/example.py",
+  "expect": "(?ms)^allow refund$.*^executed: .*refund"
+ },
  "references": [
   {
    "title": "Agentic Design Patterns, ch. 18: Guardrails / Safety Patterns",
