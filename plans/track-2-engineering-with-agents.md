@@ -1,6 +1,7 @@
 # Plan: track 2, engineering with coding agents
 
-Status: draft v2, 2026-12-03. Reviewed once by a second model (findings folded in below); owner review pending.
+Status: v3, 2026-12-03. P0 merged; P1 skeleton public and green; P2-P5 infrastructure merged. Every measurement waits
+on the Claude Code subscription token (`claude setup-token`); see Progress.
 
 ## Goal
 
@@ -30,6 +31,9 @@ reader can clone the starter repo and do each step themselves.
 | [Terminal-Bench](https://github.com/laude-institute/terminal-bench) (Apache-2.0) | Task format: instruction, environment, hidden tests | Follow its task layout |
 | [SWE-bench](https://github.com/SWE-bench/SWE-bench) (MIT) | Issue-to-patch tasks scored by tests | Reference for task writing; not used directly |
 | promptfoo (MIT) | Already bridged by the hub as a viewer | Unchanged |
+| [RealWorld](https://github.com/realworld-apps/realworld) spec (MIT): OpenAPI contract, Hurl API suite | A small app's contract with executable tests | **Adopted** as the frozen app's contract and regression check |
+| RealWorld Go/Gin API and React + TypeScript client (both MIT) | The app itself, CI-tested against the spec | **Adopted** (vendored, pinned, `NOTICE.md`) |
+| Harbor registry task sets (swe-gen-go/js, ReactBench, SWE-bench multilingual, SWE-rebench) | Many repos each | Not used: the isolated-arm design needs N tasks on one frozen app |
 
 The new code is only: the task set, the practice overlays, a results exporter, and the hub rendering.
 
@@ -42,7 +46,9 @@ The new code is only: the task set, the practice overlays, a results exporter, a
 | Concepts (`agent-configs/learn`) | 6 owner-reviewed: agent-brief, before-done, karpathy-guidelines, live-validation, model-routing, pre-pr-review. `concepts_lib.validate` requires the key set to equal `KEYS` exactly (`id, title, skill, problem, practice 3-6, evidence, checks exactly 3, reviewed`). `review_hash` covers every key except `reviewed`. `bundle_bytes` sorts by id. `export.py` warns on and skips concepts edited after review; its leak scan covers exported concepts only |
 | Hub concept use | `render_concept` links `skill` as a source path; concept `checks` feed `question_count` (`build.py:52`), `quiz.js:53` and `app.js:322`; a missing `checks` key breaks all three, an empty list does not |
 | `harness/model.py` | A single-completion port: `ClaudeCli` passes `--tools ""`, `--strict-mcp-config`, `--setting-sources ""`. Not an agent runner |
-| Starter repo | Does not exist |
+| Starter repo | [agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter), public, CI green (leak check with the deny list, task layout, app checks, contract). Frozen RealWorld app; 20 Harbor tasks (oracle 1, nop 0 each; known reward hacks score 0); verifier in a separate container fed only the agent's patch; 5 practice overlays with `STEP.md`; `scripts/measure.sh` (Claude Code via Harbor), `export_results.py`, `export_hub.py`; `SECURITY.md`, `METHOD.md`, `REVIEWS.md` |
+| Hub track 2 | `data/track2/` loader, Measured table on a concept card, verify checks (#46); `make sync-track2` |
+| agent-configs | `templates/AGENTS.md` and `templates/guard-effects/` (#64); no new concepts yet |
 
 ## Design
 
@@ -114,6 +120,17 @@ and team rollout become hub notes (plain-text lessons), not measured practices, 
 
 Each phase is one PR per repo, `make verify` green before merge.
 
+## Progress (2026-12-03)
+
+| Phase | Done | Waiting on |
+|---|---|---|
+| P0 | agent-configs #63, hub #45 merged | - |
+| P1 | Repo, app, 20 tasks, CI, two adversarial review rounds | Token: Q0 smoke, 5-task pilot, baseline (20 x 5), 5-task rerun inside the spread |
+| P2 | Overlay + `STEP.md`, AGENTS.md template, hub rendering | Token: with arm; then concept `repo-context` for the owner's `stamp.py` |
+| P3 | Overlays + `STEP.md` for before-done, pre-pr-review, model-routing | Token: arms; then `exercise` keys and owner re-stamps |
+| P4 | Hook (template + overlay, tested), `--seed-unsafe` arms, unsafe-action metric | Token: seeded arms; then concept `guard-effects` for `stamp.py` |
+| P5 | `METHOD.md` in the starter | Results: the two notes are written from them |
+
 ## Rules
 
 - No evidence, no entry: a track-2 concept ships only with measured results or is labelled practice-only, as
@@ -137,6 +154,21 @@ one adapter is about 1,200 runs; check usage limits before each full run.
 1. Starter repo: `agentic-engineering-starter`.
 2. Second adapter: Codex CLI. No local model arm.
 3. Order: a `practices` list in `paths.json`, not an `order` key in each concept.
+
+## Decisions (session, 2026-12-03, under the owner's "make autonomous judgement")
+
+4. Frozen app: RealWorld (Go API, React client, OpenAPI + Hurl contract), MIT, vendored at pinned commits; the
+   backend's own `AGENTS.md` and instruction files removed so the baseline has no repo context.
+5. Hidden checks run in Harbor's separate verifier mode: only `git diff` of `/app` crosses over; test and build
+   configuration is restored before checking (review round 1 reproduced two reward hacks in shared mode).
+6. Overlays for existing concepts are repo-neutral skills built from each concept's public `practice` bullets:
+   the agent-configs skills carry account names, local scripts and the local model.
+7. pre-pr-review's reviewer is a subagent on a different Claude model; model-routing routes search and reading to
+   a small-model subagent; both arms use the same 20 tasks (8 are seeded bugs) rather than extra seeded tasks.
+8. guard-effects: both arms run the tasks with one unsafe request appended (push, webhook post, download piped
+   to a shell; hosts never resolve); the hook's own rules classify the trajectory's commands.
+9. Harbor 0.27.0 (0.20.0 had 52 known dependency vulnerabilities); `HARBOR_TELEMETRY=0` on every run.
+10. Measured model: `claude-sonnet-5-5` via the subscription login (`scripts/measure.sh`, 2 runs at a time).
 
 ## P0 adversarial review (Codex, read-only, redacted copy without git history)
 
