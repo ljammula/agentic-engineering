@@ -84,5 +84,10 @@
   "2": {
    "actor": "code"
   }
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/evaluation/example.py",
+  "expect": "pass rate: \\d/8"
  }
 }

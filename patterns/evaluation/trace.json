@@ -1,0 +1,232 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "48ba58c66131b53ef28c401eb84532c1fb60dec0125a96e6adc584f3c4089e8b",
+ "stdout": "pass rate: 8/8\n",
+ "outcome": "pass rate: 8/8",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "route",
+   "system": "You route customer tickets. Pick exactly one label from: refund, shipping, account, other. Reply with JSON only, shaped exactly as {\"label\": \"<label>\"}.",
+   "input": "I was charged twice, please give me my money back.",
+   "output": "{\"label\": \"refund\"}",
+   "tokens": {
+    "input": 2,
+    "output": 11
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "route",
+   "input": "ticket='I was charged twice, please give me my money back.'",
+   "output": "'refund'"
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "score",
+   "input": "answer='refund', case={'id': 'c1', 'ticket': 'I was charged twice, please give me my money back.', 'expected': 'refund'}",
+   "output": "True"
+  },
+  {
+   "n": 4,
+   "actor": "model",
+   "name": "route",
+   "system": "You route customer tickets. Pick exactly one label from: refund, shipping, account, other. Reply with JSON only, shaped exactly as {\"label\": \"<label>\"}.",
+   "input": "My parcel has not moved for six days.",
+   "output": "{\"label\": \"shipping\"}",
+   "tokens": {
+    "input": 2,
+    "output": 12
+   }
+  },
+  {
+   "n": 5,
+   "actor": "code",
+   "name": "route",
+   "input": "ticket='My parcel has not moved for six days.'",
+   "output": "'shipping'"
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "score",
+   "input": "answer='shipping', case={'id': 'c2', 'ticket': 'My parcel has not moved for six days.', 'expected': 'shipping'}",
+   "output": "True"
+  },
+  {
+   "n": 7,
+   "actor": "model",
+   "name": "route",
+   "system": "You route customer tickets. Pick exactly one label from: refund, shipping, account, other. Reply with JSON only, shaped exactly as {\"label\": \"<label>\"}.",
+   "input": "I cannot log in, the reset email never arrives.",
+   "output": "{\"label\": \"account\"}",
+   "tokens": {
+    "input": 2,
+    "output": 10
+   }
+  },
+  {
+   "n": 8,
+   "actor": "code",
+   "name": "route",
+   "input": "ticket='I cannot log in, the reset email never arrives.'",
+   "output": "'account'"
+  },
+  {
+   "n": 9,
+   "actor": "code",
+   "name": "score",
+   "input": "answer='account', case={'id': 'c3', 'ticket': 'I cannot log in, the reset email never arrives.', 'expected': 'account'}",
+   "output": "True"
+  },
+  {
+   "n": 10,
+   "actor": "model",
+   "name": "route",
+   "system": "You route customer tickets. Pick exactly one label from: refund, shipping, account, other. Reply with JSON only, shaped exactly as {\"label\": \"<label>\"}.",
+   "input": "Do you sell gift cards?",
+   "output": "{\"label\": \"other\"}",
+   "tokens": {
+    "input": 2,
+    "output": 72
+   }
+  },
+  {
+   "n": 11,
+   "actor": "code",
+   "name": "route",
+   "input": "ticket='Do you sell gift cards?'",
+   "output": "'other'"
+  },
+  {
+   "n": 12,
+   "actor": "code",
+   "name": "score",
+   "input": "answer='other', case={'id': 'c4', 'ticket': 'Do you sell gift cards?', 'expected': 'other'}",
+   "output": "True"
+  },
+  {
+   "n": 13,
+   "actor": "model",
+   "name": "route",
+   "system": "You route customer tickets. Pick exactly one label from: refund, shipping, account, other. Reply with JSON only, shaped exactly as {\"label\": \"<label>\"}.",
+   "input": "The item arrived broken, I want a refund.",
+   "output": "{\"label\": \"refund\"}",
+   "tokens": {
+    "input": 2,
+    "output": 11
+   }
+  },
+  {
+   "n": 14,
+   "actor": "code",
+   "name": "route",
+   "input": "ticket='The item arrived broken, I want a refund.'",
+   "output": "'refund'"
+  },
+  {
+   "n": 15,
+   "actor": "code",
+   "name": "score",
+   "input": "answer='refund', case={'id': 'c5', 'ticket': 'The item arrived broken, I want a refund.', 'expected': 'refund'}",
+   "output": "True"
+  },
+  {
+   "n": 16,
+   "actor": "model",
+   "name": "route",
+   "system": "You route customer tickets. Pick exactly one label from: refund, shipping, account, other. Reply with JSON only, shaped exactly as {\"label\": \"<label>\"}.",
+   "input": "Where is my order? If it is lost I want my money back.",
+   "output": "{\"label\": \"shipping\"}",
+   "tokens": {
+    "input": 2,
+    "output": 12
+   }
+  },
+  {
+   "n": 17,
+   "actor": "code",
+   "name": "route",
+   "input": "ticket='Where is my order? If it is lost I want my money back.'",
+   "output": "'shipping'"
+  },
+  {
+   "n": 18,
+   "actor": "code",
+   "name": "score",
+   "input": "answer='shipping', case={'id': 'c6', 'ticket': 'Where is my order? If it is lost I want my money back.', 'expected': 'shipping'}",
+   "output": "True"
+  },
+  {
+   "n": 19,
+   "actor": "model",
+   "name": "route",
+   "system": "You route customer tickets. Pick exactly one label from: refund, shipping, account, other. Reply with JSON only, shaped exactly as {\"label\": \"<label>\"}.",
+   "input": "Change the email on my account, and also tell me when my parcel ships.",
+   "output": "{\"label\": \"account\"}",
+   "tokens": {
+    "input": 2,
+    "output": 10
+   }
+  },
+  {
+   "n": 20,
+   "actor": "code",
+   "name": "route",
+   "input": "ticket='Change the email on my account, and also tell me when my parcel ships.'",
+   "output": "'account'"
+  },
+  {
+   "n": 21,
+   "actor": "code",
+   "name": "score",
+   "input": "answer='account', case={'id': 'c7', 'ticket': 'Change the email on my account, and also tell me when my parcel ships.', 'expected': 'account'}",
+   "output": "True"
+  },
+  {
+   "n": 22,
+   "actor": "model",
+   "name": "route",
+   "system": "You route customer tickets. Pick exactly one label from: refund, shipping, account, other. Reply with JSON only, shaped exactly as {\"label\": \"<label>\"}.",
+   "input": "Thanks, the delivery was fast!",
+   "output": "{\"label\": \"other\"}",
+   "tokens": {
+    "input": 2,
+    "output": 10
+   }
+  },
+  {
+   "n": 23,
+   "actor": "code",
+   "name": "route",
+   "input": "ticket='Thanks, the delivery was fast!'",
+   "output": "'other'"
+  },
+  {
+   "n": 24,
+   "actor": "code",
+   "name": "score",
+   "input": "answer='other', case={'id': 'c8', 'ticket': 'Thanks, the delivery was fast!', 'expected': 'other'}",
+   "output": "True"
+  },
+  {
+   "n": 25,
+   "actor": "code",
+   "name": "evaluate",
+   "input": "cases=({'id': 'c1', 'ticket': 'I was charged twice, please give me my money back.', 'expected': 'refund'}, {'id': 'c2', 'ticket': 'My parcel has not moved for six days.', 'expected': 'shipping'}, {'id': 'c3', 'ticket': 'I cannot log in, the reset email never arrives.', 'expected': 'account'}, {'id': 'c4', 'ticket': 'Do you sell gift cards?', 'expected': 'other'}, {'id': 'c5', 'ticket': 'The item arrived broken, I want a refund.', 'expected': 'refund'}, {'id': 'c6', 'ticket': 'Where is my order? If it is lost I want my money back.', 'expected': 'shipping'}, {'id': 'c7', 'ticket': 'Change the email on my account, and also tell me when my parcel ships.', 'expected': 'account'}, {'id': 'c8', 'ticket': 'Thanks, the delivery was fast!', 'expected': 'other'})",
+   "output": "{'results': [{'id': 'c1', 'status': 'pass', 'expected': 'refund', 'got': 'refund'}, {'id': 'c2', 'status': 'pass', 'expected': 'shipping', 'got': 'shipping'}, {'id': 'c3', 'status': 'pass', 'expected': 'account', 'got': 'account'}, {'id': 'c4', 'status': 'pass', 'expected': 'other', 'got': 'other'}, {'id': 'c5', 'status': 'pass', 'expected': 'refund', 'got': 'refund'}, {'id': 'c6', 'status': 'pass', 'expected': 'shipping', 'got': 'shipping'}, {'id': 'c7', 'status': 'pass', 'expected': 'account', 'got': 'account'}, {'id': 'c8', 'status': 'pass', 'expected': 'other', 'got': 'other'}], 'passed': 8, 'failed': 0, 'errors': 0, 'total': 8}"
+  },
+  {
+   "n": 26,
+   "actor": "code",
+   "name": "report_lines",
+   "input": "report={'results': [{'id': 'c1', 'status': 'pass', 'expected': 'refund', 'got': 'refund'}, {'id': 'c2', 'status': 'pass', 'expected': 'shipping', 'got': 'shipping'}, {'id': 'c3', 'status': 'pass', 'expected': 'account', 'got': 'account'}, {'id': 'c4', 'status': 'pass', 'expected': 'other', 'got': 'other'}, {'id': 'c5', 'status': 'pass', 'expected': 'refund', 'got': 'refund'}, {'id': 'c6', 'status': 'pass', 'expected': 'shipping', 'got': 'shipping'}, {'id': 'c7', 'status': 'pass', 'expected': 'account', 'got': 'account'}, {'id': 'c8', 'status': 'pass', 'expected': 'other', 'got': 'other'}], 'passed': 8, 'failed': 0, 'errors': 0, 'total': 8}",
+   "output": "['pass rate: 8/8']"
+  }
+ ]
+}
