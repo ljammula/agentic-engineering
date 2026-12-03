@@ -73,15 +73,27 @@
   "by": "ljammula",
   "date": "2026-12-01"
  },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=openai:<model> python3 patterns/mcp/example.py",
+  "expect": "proposed refund.*O-\\d+.*pending approval"
+ },
  "diagram": {
   "1": {
    "actor": "tool"
   },
   "2": {
-   "actor": "gate"
+   "actor": "gate",
+   "steps": [
+    4
+   ]
   },
   "3": {
-   "actor": "tool"
+   "actor": "tool",
+   "steps": [
+    2,
+    6
+   ]
   }
  }
 }
