@@ -236,6 +236,7 @@ def render_practice_result(m):
 
     rows = [
         ("Tasks passed, of " + str(tasks), pair("passed")),
+        ("Finished but failed the hidden checks", pair("false_done")),
         ("Failed checks before done (rework)", pair("rework")),
         ("Tokens, millions", pair("tokens_m", lambda v: f"{v:.2f}")),
         ("Median seconds per task", pair("median_seconds")),

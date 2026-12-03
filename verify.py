@@ -41,7 +41,7 @@ def track2_dir(root):
     return path if (path / "bundle.json").is_file() else None
 
 
-ARM_SERIES = ("passed", "rework", "tokens_m", "median_seconds", "errors")
+ARM_SERIES = ("passed", "false_done", "rework", "tokens_m", "median_seconds", "errors")
 
 
 def check_track2(track2, configs):

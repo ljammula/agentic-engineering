@@ -13,7 +13,7 @@ import verify  # noqa: E402
 
 def practice(pid="repo-context", rounds=2, task_count=2):
     arm = lambda passed: {"rounds": rounds, "passed": passed, "rework": [3, 1], "tokens_m": [1.25, 1.5],  # noqa: E731
-                          "median_seconds": [90, 120], "errors": [0, 0]}
+                          "median_seconds": [90, 120], "errors": [0, 0], "false_done": [1, 0]}
     return {"id": pid, "label": "claude-code-sonnet", "agent": {"name": "claude-code", "version": "2.1.0", "model": "m"},
             "task_count": task_count, "without": arm([1, 1]), "with": arm([1, 2]),
             "tasks": {"a": {"without": 1, "with": 2, "runs": 2}, "b": {"without": 1, "with": 1, "runs": 2}}}
@@ -35,6 +35,7 @@ class RenderTest(unittest.TestCase):
         self.assertIn("Tasks passed, of 2</th><td>1 -&gt; 1-2</td>", html)
         self.assertIn("Tokens, millions</th><td>1.25-1.50 -&gt; 1.25-1.50</td>", html)
         self.assertIn("<th scope=\"row\">a</th><td>1/2 -&gt; 2/2</td>", html)
+        self.assertIn("Finished but failed the hidden checks</th><td>0-1 -&gt; 0-1</td>", html)
         lede = build.render_building([c, concept("before-done", exercise=False)], {"commit": "abc"})
         self.assertIn("1 of them are measured", lede)
         self.assertNotIn("Unlike the patterns above", lede)
