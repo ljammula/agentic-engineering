@@ -80,25 +80,55 @@
     btn.setAttribute("aria-disabled", off ? "true" : "false");
   }
 
+  // "Recorded on" toggle buttons, one per run; `choose(i)` switches. Returns the group element and a repaint hook.
+  function runSwitcher(h, offered, choose) {
+    var buttons = offered.map(function (run, i) {
+      var btn = h("button", { type: "button", class: "btn pl-run", "aria-pressed": i === 0 ? "true" : "false", text: run.model });
+      btn.addEventListener("click", function () { choose(i); });
+      return btn;
+    });
+    var group = h("p", { class: "pl-runs", role: "group", "aria-label": "Recorded on" },
+      h("span", { class: "pl-label", text: "Recorded on" }));
+    buttons.forEach(function (btn) { group.appendChild(document.createTextNode(" ")); group.appendChild(btn); });
+    group.mark = function (chosen) {
+      buttons.forEach(function (btn, i) { btn.setAttribute("aria-pressed", i === chosen ? "true" : "false"); });
+    };
+    return group;
+  }
+
   function playerBody(h, u, trace) {
-    var state = P.create(trace.steps);
+    var offered = P.runs(trace, u.step_stages);
+    var run = offered[0];
+    var state = P.create(run.steps);
     var prevBtn = h("button", { type: "button", class: "btn", text: "Prev" });
     var nextBtn = h("button", { type: "button", class: "btn primary", text: "Next" });
     var count = h("span", { class: "pl-count" });
+    var source = h("p", { class: "muted pl-source", text: P.sourceLine(run) });
     var cardHost = h("div", { class: "pl-card-host" });
     var live = h("p", { class: "visually-hidden", "aria-live": "polite" });
-    var root = h("div", { class: "pl-body", role: "group", "aria-label": "Step player" },
-      h("p", { class: "muted pl-source", text: P.sourceLine(trace) }),
-      h("p", { class: "pl-controls" }, prevBtn, " ", nextBtn, " ", count), cardHost, live);
+    var switcher = offered.length > 1 ? runSwitcher(h, offered, choose) : null;
+    var root = h("div", { class: "pl-body", role: "group", "aria-label": "Step player" }, source);
+    if (switcher) root.appendChild(switcher);
+    root.appendChild(h("p", { class: "pl-controls" }, prevBtn, " ", nextBtn, " ", count));
+    root.appendChild(cardHost);
+    root.appendChild(live);
 
     function show(announce) {
       count.textContent = P.label(state);
       setDisabled(prevBtn, P.atStart(state));
       setDisabled(nextBtn, P.atEnd(state));
       cardHost.textContent = "";
-      cardHost.appendChild(stepCard(h, trace, state));
-      markDiagram(root, P.stageOf(u.step_stages, state));
+      cardHost.appendChild(stepCard(h, run, state));
+      markDiagram(root, P.stageOf(run.step_stages, state));
       if (announce) live.textContent = P.announcement(state);
+    }
+    function choose(i) {
+      run = offered[i];
+      state = P.create(run.steps);
+      source.textContent = P.sourceLine(run);
+      switcher.mark(i);
+      show(false);
+      live.textContent = "Showing the run recorded on " + run.model + ". " + P.announcement(state);
     }
     function move(action) {
       var before = state.index;
@@ -122,12 +152,13 @@
   // `h` is the page's element factory. The unit `u` carries `has_trace`, `trace_steps` and `step_stages`.
   function block(h, u) {
     var host = h("div", { class: "player" });
-    var start = h("button", { type: "button", class: "btn", text: "Step through the run (" + u.trace_steps + " steps)" });
+    var start = h("button", { type: "button", class: "btn", text: "Step through the run (" + u.trace_steps + " steps" + (u.trace_runs > 1 ? ", " + u.trace_runs + " recorded runs" : "") + ")" });
     var problem = h("p", { class: "muted", role: "status" });
     start.addEventListener("click", function () {
       if (start.getAttribute("aria-disabled") === "true") return;  // a load is already under way
       start.setAttribute("aria-disabled", "true");
       problem.textContent = "";
+      var wantsRuns = function (t) { return u.trace_runs > 1 ? Boolean(t.alternates) : true; };
       loadTrace(u.id, function (err, trace) {
         if (err) {
           start.setAttribute("aria-disabled", "false");
@@ -140,7 +171,7 @@
         host.appendChild(body);
         body.show(false);
         body.querySelector(".btn.primary").focus();
-      });
+      }, wantsRuns);
     });
     host.appendChild(h("h5", { class: "pl-title", text: "Step through a recorded run" }));
     host.appendChild(h("p", { class: "muted", text: "Walk the example's recorded run one step at a time; the stage it belongs to lights up above." }));

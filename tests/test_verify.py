@@ -4,6 +4,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -666,6 +667,43 @@ class CheckTracesTest(unittest.TestCase):
 
     def test_good_trace_passes(self):
         self.assertEqual(verify.check_traces(self.root), [])
+
+    def write_extra(self, label="codex-gpt-6-luna", **changes):
+        path = self.folder / f"trace-{label}.json"
+        path.write_text(json.dumps({**self.trace, "model": "codex-cli:gpt-6-luna", **changes}), encoding="utf-8")
+        return path
+
+    def test_good_extra_run_passes(self):
+        self.write_extra()
+        self.assertEqual(verify.check_traces(self.root), [])
+
+    def test_extra_run_with_a_bad_label_fails(self):
+        self.write_extra("Bad_Label")
+        self.assertEqual(verify.check_traces(self.root), ["trace one trace-Bad_Label.json: label must match [a-z0-9-]+"])
+
+    def test_extra_run_without_a_primary_fails(self):
+        self.trace_path.unlink()
+        self.write_extra()
+        self.assertEqual(verify.check_traces(self.root), [
+            "trace one: extra runs without a primary trace.json", "trace one: missing, run make trace P=one"])
+
+    def test_two_runs_of_one_model_fail(self):
+        self.write_extra(model="claude-cli:haiku")
+        self.assertEqual(verify.check_traces(self.root), [
+            "trace one trace-codex-gpt-6-luna.json: same model claude-cli:haiku as trace.json"])
+
+    def test_stale_extra_run_names_its_file(self):
+        self.write_extra(example_sha256="0" * 64)
+        self.assertEqual(verify.check_traces(self.root), [
+            "trace one trace-codex-gpt-6-luna.json: trace stale: run make trace P=one"])
+
+    def test_extra_run_stdout_must_match_expect_and_counts_in_the_total(self):
+        self.write_extra(stdout="nothing\n")
+        self.assertEqual(verify.check_traces(self.root), [
+            "trace one trace-codex-gpt-6-luna.json: stdout does not match the example's expect pattern"])
+        self.write_extra()
+        with unittest.mock.patch.object(verify, "TRACES_TOTAL_MAX", 10):
+            self.assertTrue(verify.check_traces(self.root)[-1].startswith("traces: "))
 
     def test_trace_skip_must_be_a_list_of_names(self):
         label = "pattern one"

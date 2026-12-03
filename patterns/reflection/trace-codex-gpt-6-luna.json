@@ -1,0 +1,62 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "codex-cli:gpt-6-luna",
+ "example_sha256": "96816eb1bf624c7ef6583626f97363f63f04042dc4f0b6996818c2919743aff1",
+ "stdout": "passed=true rounds=1\nSolar power, lower bills.\n",
+ "outcome": "passed=true rounds=1 / Solar power, lower bills.",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "run",
+   "system": "Write a product tagline of 6 words or fewer (a hard limit of 8) that contains the word 'solar'. Reply with the tagline only. If feedback is given, fix what it names.",
+   "input": "A rooftop panel kit that cuts a household's power bill.",
+   "output": "Solar power, lower bills.",
+   "tokens": {
+    "input": 5234,
+    "output": 10
+   }
+  },
+  {
+   "n": 2,
+   "actor": "model",
+   "name": "evaluate",
+   "system": "You review product taglines. Pass one that is clear, on topic and makes no false promise; fail it only for a concrete flaw, and do not ask for perfection. Reply with JSON only, shaped exactly as {\"pass\": <true|false>, \"feedback\": <one sentence on what to improve>}.",
+   "input": "Solar power, lower bills.",
+   "output": "{\"pass\":true,\"feedback\":\"Clear and on topic.\"}",
+   "tokens": {
+    "input": 5254,
+    "output": 17
+   }
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "extract_json",
+   "input": "text='{\"pass\":true,\"feedback\":\"Clear and on topic.\"}'",
+   "output": "{'pass': True, 'feedback': 'Clear and on topic.'}"
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "hard_checks",
+   "input": "draft='Solar power, lower bills.', max_words=8, required=('solar',), banned=()",
+   "output": "[]"
+  },
+  {
+   "n": 5,
+   "actor": "code",
+   "name": "evaluate",
+   "input": "draft='Solar power, lower bills.', checks=(8, ('solar',), ())",
+   "output": "(True, '')"
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "run",
+   "input": "brief=\"A rooftop panel kit that cuts a household's power bill.\", max_words=8, required=('solar',), banned=()",
+   "output": "(True, 1, 'Solar power, lower bills.')"
+  }
+ ]
+}

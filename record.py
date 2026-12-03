@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "harness"))
 import model as model_layer  # noqa: E402  (the module the examples import, by that name)
 from live import examples  # noqa: E402
+from trace_files import LABEL_PATTERN  # noqa: E402
 from verify import trace_text_problems  # noqa: E402
 
 SCHEMA = 1
@@ -301,9 +302,12 @@ def trace_skip(example_file):
     return tuple(pattern["example"].get("trace_skip", ()))
 
 
-def record(pid, root=ROOT, inner=None, source=None):
+def record(pid, root=ROOT, inner=None, source=None, label=None):
     """Run pattern `pid`'s example on `inner` (default: the AE_MODEL model) and write its trace.json; return the trace.
+    With `label` the run goes to trace-<label>.json, an extra run beside the primary trace.json.
     `source` is "scripted" or "live"; by default scripted when the model is a ScriptedModel."""
+    if label is not None and not LABEL_PATTERN.match(label):
+        raise SystemExit(f"{pid}: --label must match [a-z0-9-]+: {label!r}")
     found = examples(root, pid)
     if not found:
         raise SystemExit(f"{pid}: no example to record")
@@ -321,8 +325,12 @@ def record(pid, root=ROOT, inner=None, source=None):
     problems = trace_text_problems(pid, trace)
     if problems:
         raise SystemExit(f"{pid}: trace not written: " + "; ".join(problems))
-    (Path(file).parent / "trace.json").write_text(json.dumps(trace, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (Path(file).parent / trace_file_name(label)).write_text(json.dumps(trace, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return trace
+
+
+def trace_file_name(label=None):
+    return "trace.json" if label is None else f"trace-{label}.json"
 
 
 class ScriptedToolModel:
@@ -363,10 +371,24 @@ def scripted_tool_model(root, pid):
     return ScriptedToolModel.from_file(Path(root) / "patterns" / pid / SCRIPTED_TOOLS_FILE)
 
 
+def parse_args(argv):
+    """(pattern id, scripted-tools flag, label or None) from the command line; exits with usage on a bad one."""
+    args, scripted, label = [], False, None
+    it = iter(argv)
+    for a in it:
+        if a == "--scripted-tools":
+            scripted = True
+        elif a == "--label":
+            label = next(it, "")
+        else:
+            args.append(a)
+    if len(args) != 1 or not args[0] or (label is not None and not label):
+        sys.exit("usage: record.py <pattern id> [--scripted-tools] [--label <label>]")
+    return args[0], scripted, label
+
+
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--scripted-tools"]
-    if len(args) != 1 or not args[0]:
-        sys.exit("usage: record.py <pattern id> [--scripted-tools]")
-    scripted = "--scripted-tools" in sys.argv[1:]
-    done = record(args[0], inner=scripted_tool_model(ROOT, args[0]) if scripted else None, source="scripted" if scripted else "live")
-    print(f"wrote patterns/{args[0]}/trace.json: {len(done['steps'])} steps, model {done['model']}")
+    pid, scripted, label = parse_args(sys.argv[1:])
+    done = record(pid, inner=scripted_tool_model(ROOT, pid) if scripted else None,
+                  source="scripted" if scripted else "live", label=label)
+    print(f"wrote patterns/{pid}/{trace_file_name(label)}: {len(done['steps'])} steps, model {done['model']}")

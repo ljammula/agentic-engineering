@@ -56,6 +56,27 @@ class RecordTest(unittest.TestCase):
         self.assertIn("trace not written", str(caught.exception))
         self.assertFalse((self.root / "patterns" / "tiny" / "trace.json").exists())
 
+    def test_a_label_writes_an_extra_run_beside_the_primary(self):
+        folder = self.root / "patterns" / "tiny"
+        trace = record.record("tiny", self.root, record.model_layer.ScriptedModel(["abc", "def"]), label="codex-gpt-6-luna")
+        self.assertEqual(json.loads((folder / "trace-codex-gpt-6-luna.json").read_text()), trace)
+        self.assertFalse((folder / "trace.json").exists())
+
+    def test_a_bad_label_is_refused_before_anything_runs(self):
+        for bad in ("Bad", "a_b", "../x", ""):
+            with self.assertRaises(SystemExit) as caught:
+                record.record("tiny", self.root, record.model_layer.ScriptedModel([]), label=bad)
+            self.assertIn("--label must match", str(caught.exception))
+
+    def test_parse_args_reads_the_label_and_flags(self):
+        self.assertEqual(record.parse_args(["p"]), ("p", False, None))
+        self.assertEqual(record.parse_args(["p", "--scripted-tools", "--label", "x-1"]), ("p", True, "x-1"))
+        for argv in ([], ["p", "--label"], ["p", "q"]):
+            with self.assertRaises(SystemExit):
+                record.parse_args(argv)
+        self.assertEqual(record.trace_file_name("x-1"), "trace-x-1.json")
+        self.assertEqual(record.trace_file_name(), "trace.json")
+
     def test_compact_steps_skips_named_helpers_and_folds_repeated_calls(self):
         items = [
             {"n": 1, "actor": "model", "name": "run", "output": "a"},
