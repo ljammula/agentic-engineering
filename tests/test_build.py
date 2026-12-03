@@ -110,6 +110,15 @@ class BuildTest(unittest.TestCase):
         self.assertIn("window.Quiz = {", js)
         self.assertIn("buildDeck", js)
 
+    def test_search_script_is_classic_and_loads_before_app(self):
+        js = (self.root / "docs" / "search.js").read_text()
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertNotIn("export ", js)
+        self.assertIn("window.Search = {", js)
+        self.assertIn("rank", js)
+        self.assertLess(page.index('src="search.js"'), page.index('src="app.js"'))
+        self.assertIn('id="pattern-search"', page)
+
     def test_review_script_is_classic_and_exposes_window_review(self):
         js = (self.root / "docs" / "review.js").read_text()
         self.assertNotIn("export ", js)

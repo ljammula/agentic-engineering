@@ -103,6 +103,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `src/app.js` | DOM rendering and events (each unit shows its `summary` under the title and `use_when` before Not for), including the without/with run traces per pattern and the inline questions under each concept |
 | `src/compare.js` | the unit's "With and without" tables (text nodes only; takes the element factory); ES module, tested under node |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
+| `src/search.js` | pure pattern search: `rank(query, units)` (every whitespace token must match; title prefix 10, alias/id prefix 8, substring of title/alias/canonical 4, summary 2, problem/use_when 1; ties keep input order) and `statusText`; app.js wires it to the Patterns map box (hides non-matching cards, `/` focuses, Escape clears, Enter opens the top match); ES module, tested under node |
 | `src/explain.js` | the unit's first section "Explain it in 10 minutes" and last section "Learn more with an LLM" (copy button); ES module, tested under node |
 | `src/player.js` | the step player's pure logic (current step, Next/Prev/first/last, "Step 3 of 9", key to move, step to diagram stage, `runs()`: the primary and extra runs to offer); ES module, tested under node |
 | `src/player_view.js` | the "Step through a recorded run" block under each flow diagram: loads `traces/<id>.js` on first click, shows one step, lights the step's stage with `Diagram.highlight`; with extra runs a "Recorded on" toggle (one button per model, `aria-pressed`) restarts the player on the chosen run; classic script |
@@ -116,7 +117,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `tests/`, `src/*.test.js` | unittest for build, catalogue, verify, `new_pattern.py` and `live.py` (pattern tests run with `python3 -m unittest discover -s patterns -t .`); `node --test src/*.test.js` for quiz logic |
 | `docs/` | generated site (committed), including `video/aag-demo.mp4`, `video/captions.vtt` and `traces/<id>.js`, one per pattern with a `trace.json` (`window.AE_TRACES[<id>]` = source, model, outcome, steps, plus `alternates` [label, source, model, outcome, steps, step_stages] when extra runs exist; loaded by a script tag, so it works from `file://`; `build.py --check` also names a trace file no pattern owns) |
 
-Build turns `src/quiz.js`, `src/review.js`, `src/compare.js`, `src/explain.js`, `src/diagram.js` and `src/player.js` into classic scripts exposing `window.Quiz`, `window.Review`, `window.Compare`, `window.Explain`, `window.Diagram` and `window.Player`, because browsers
+Build turns `src/quiz.js`, `src/search.js`, `src/review.js`, `src/compare.js`, `src/explain.js`, `src/diagram.js` and `src/player.js` into classic scripts exposing `window.Quiz`, `window.Search`, `window.Review`, `window.Compare`, `window.Explain`, `window.Diagram` and `window.Player`, because browsers
 block ES modules on `file://`. Each pattern with traces shows them side by side (without, with), labelled by source (`trace_sources`: scripted, recorded, live, illustrative); illustrative traces are hand-written and drawn dashed. The Recorded runs band plays the captioned demo video.
 
 With concepts, the page gains the band (after Choosing), a "Building" nav link, a path filter option, an `agent-configs @ <commit>`

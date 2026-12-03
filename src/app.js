@@ -6,6 +6,7 @@
   var C = window.Compare;
   var E = window.Explain;
   var PV = window.PlayerView;
+  var S = window.Search;
   var data = JSON.parse(document.getElementById("data").textContent);
   var unitsById = {};
   data.units.forEach(function (u) { unitsById[u.id] = u; });
@@ -301,6 +302,44 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", showFromHash);
+
+  // ---- pattern search: hides non-matching cards; ranking picks the Enter target ----
+  (function () {
+    var input = document.getElementById("pattern-search");
+    var status = document.getElementById("search-status");
+    var ranked = [];
+    function applySearch() {
+      ranked = S.rank(input.value, data.units);
+      var shown = {};
+      ranked.forEach(function (id) { shown[id] = true; });
+      document.querySelectorAll(".card").forEach(function (card) {
+        card.parentNode.hidden = !shown[card.getAttribute("href").slice(3)];
+      });
+      document.querySelectorAll(".path").forEach(function (path) {
+        path.hidden = !path.querySelector(".cards li:not([hidden])");
+      });
+      var top = unitsById[ranked[0]];
+      status.textContent = input.value.trim() ? S.statusText(ranked.length, data.units.length, top ? top.title : "") : "";
+    }
+    function typingTarget(el) {
+      return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+    }
+    input.addEventListener("input", applySearch);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        input.value = "";
+        applySearch();
+      } else if (e.key === "Enter" && input.value.trim() && ranked.length) {
+        e.preventDefault();
+        location.hash = "#u-" + ranked[0];
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || typingTarget(document.activeElement)) return;
+      e.preventDefault();
+      input.focus();
+    });
+  })();
   // The browser's own fragment scroll can land after we reveal the unit; start the reader at its top.
   window.addEventListener("load", function () { reader.scrollTop = 0; });
 
