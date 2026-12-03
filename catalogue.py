@@ -122,6 +122,14 @@ def load_practices(root, data_dir="data/configs"):
     return sorted(bundle["concepts"], key=key), manifest
 
 
+def load_track2(root, data_dir="data/track2"):
+    """{concept id: measured practice} from the starter repo's export; {} when the folder is absent."""
+    base = Path(root) / data_dir
+    if not (base / "bundle.json").is_file():
+        return {}
+    return {p["id"]: p for p in _read_json(base / "bundle.json")["practices"]}
+
+
 def load_catalogue(root):
     """The catalogue.json pattern list (written and planned); empty when the file is absent."""
     path = Path(root) / "catalogue.json"

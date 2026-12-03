@@ -35,6 +35,45 @@ def configs_dir(root):
     return path if (path / "bundle.json").is_file() else None
 
 
+def track2_dir(root):
+    """data/track2 when the starter repo's export is present, else None."""
+    path = Path(root) / "data" / "track2"
+    return path if (path / "bundle.json").is_file() else None
+
+
+ARM_SERIES = ("passed", "rework", "tokens_m", "median_seconds", "errors")
+
+
+def check_track2(track2, configs):
+    """Each measured practice is an exported concept with an exercise, and its numbers are consistent."""
+    concepts = {c.get("id"): c for c in load_bundle(configs)["concepts"]} if configs else {}
+    problems = []
+    for p in json.loads((track2 / "bundle.json").read_text(encoding="utf-8"))["practices"]:
+        pid = p.get("id")
+        concept = concepts.get(pid)
+        if concept is None:
+            problems.append(f"track2: {pid} is not an exported concept")
+        elif not concept.get("exercise"):
+            problems.append(f"track2: concept {pid} has results but no exercise link")
+        if len(p.get("tasks", {})) != p.get("task_count"):
+            problems.append(f"track2: {pid} task_count {p.get('task_count')} != {len(p.get('tasks', {}))} tasks")
+        for arm in ("without", "with"):
+            a = p.get(arm, {})
+            rounds = a.get("rounds")
+            if not isinstance(rounds, int) or rounds < 1:
+                problems.append(f"track2: {pid} {arm} has no rounds")
+                continue
+            for key in ARM_SERIES:
+                if len(a.get(key, [])) != rounds:
+                    problems.append(f"track2: {pid} {arm} {key} has {len(a.get(key, []))} values, not {rounds}")
+            if any(v > p.get("task_count", 0) for v in a.get("passed", [])):
+                problems.append(f"track2: {pid} {arm} passes more tasks than it ran")
+        for task, r in p.get("tasks", {}).items():
+            if not (0 <= r.get("without", -1) <= r.get("runs", 0) and 0 <= r.get("with", -1) <= r.get("runs", 0)):
+                problems.append(f"track2: {pid} {task} pass counts out of range")
+    return problems
+
+
 def all_questions(patterns, paths):
     """(label, question text, options) for every pattern check and choosing scenario."""
     for pid, pattern in patterns.items():
@@ -747,6 +786,12 @@ def run(root=ROOT, deny=None, require_deny=None):
         ("explain walkthrough within budget, learn prompt complete", lambda: check_explain(root)),
         ("traces current, in schema and within budget", lambda: check_traces(root)),
     ]
+    track2 = track2_dir(root)
+    if track2:
+        checks[1:1] = [
+            ("track2 manifest hash and practice count", lambda: check_manifest(track2, "practices")),
+            ("track2 practices measured and consistent", lambda: check_track2(track2, configs)),
+        ]
     if configs:
         checks[1:1] = [
             ("configs manifest hash and concept count", lambda: check_manifest(configs, "concepts")),

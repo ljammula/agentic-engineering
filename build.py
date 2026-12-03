@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-from catalogue import load_catalogue, load_entries, load_paths, load_practices
+from catalogue import load_catalogue, load_entries, load_paths, load_practices, load_track2
 from cost import cost_per_correct, format_usd
 from diagram import glyph, render_diagram, render_legend, render_strip, sprite
 from notes import load_notes
@@ -226,6 +226,37 @@ def render_unit_shells(bundle):
     )
 
 
+def render_practice_result(m):
+    """A measured practice's table: the same tasks without and with the practice, ranges over rounds."""
+    tasks = m["task_count"]
+    w, wi = m["without"], m["with"]
+
+    def pair(key, fmt=lambda v: v):
+        return " -&gt; ".join(esc(format_range(arm[key], fmt)) for arm in (w, wi))
+
+    rows = [
+        ("Tasks passed, of " + str(tasks), pair("passed")),
+        ("Failed checks before done (rework)", pair("rework")),
+        ("Tokens, millions", pair("tokens_m", lambda v: f"{v:.2f}")),
+        ("Median seconds per task", pair("median_seconds")),
+    ]
+    body = "".join(f'<tr><th scope="row">{esc(label)}</th><td>{value}</td></tr>' for label, value in rows)
+    per_task = "".join(
+        f'<tr><th scope="row">{esc(t)}</th><td>{r["without"]}/{r["runs"]} -&gt; {r["with"]}/{r["runs"]}</td></tr>'
+        for t, r in m["tasks"].items()
+    )
+    agent = m["agent"]
+    caption = f'{agent["name"]} {agent.get("version") or ""} on {agent.get("model") or "its default model"}'
+    return (
+        f'<h4>Measured</h4><p class="muted">{esc(caption.replace("  ", " "))}; {w["rounds"]} runs of each task per arm; '
+        "a range shows the lowest and highest run.</p>"
+        '<div class="table-scroll" role="region" tabindex="0" aria-label="Practice results, scrolls sideways">'
+        '<table class="result"><thead><tr><th scope="col">Without -&gt; with</th><th scope="col"></th></tr></thead>'
+        f"<tbody>{body}</tbody></table></div>"
+        f'<details><summary>Per task</summary><table class="result"><tbody>{per_task}</tbody></table></details>'
+    )
+
+
 def render_concept(c, commit):
     reviewed = c.get("reviewed")
     if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
@@ -243,6 +274,7 @@ def render_concept(c, commit):
         f'<p class="concept-problem">{esc(c["problem"])}</p>'
         f'<ul class="practice">{steps}</ul>'
         f'<h4>Why the rule exists</h4><p>{esc(c["evidence"])}</p>'
+        + (render_practice_result(c["measured"]) if c.get("measured") else "") +
         f'<p class="concept-meta">{do_it}<a href="{esc(source)}" rel="noopener">Source</a>'
         f' <span class="muted">Reviewed {esc(c["reviewed"]["date"])}</span></p>'
         f'<div class="concept-checks" data-concept="{esc(c["id"])}"></div>'
@@ -257,9 +289,15 @@ def render_building(concepts, configs_manifest):
     cards = "".join(render_concept(c, configs_manifest["commit"]) for c in concepts)
     lede = (
         "Working practices for building software with coding agents, taken from the author's agent "
-        "configuration repo and reviewed by the author. Unlike the patterns above, they are practices, "
-        "not measured results."
+        "configuration repo and reviewed by the author."
     )
+    measured = sum(1 for c in concepts if c.get("measured"))
+    if measured:
+        lede += (f" {measured} of them are measured: the starter repo's tasks, run by a coding agent without and "
+                 "with the practice, with tests the agent never sees deciding each task. The rest are practices, "
+                 "not measured results.")
+    else:
+        lede += " Unlike the patterns above, they are practices, not measured results."
     if any(c.get("exercise") for c in concepts):
         lede += " A \u201cDo it\u201d link opens that practice's step in the starter repo."
     return (
@@ -538,6 +576,8 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
     bundle, manifest = load(root, data_dir)
     bundle["units"] = load_entries(root, data_dir, patterns_dir)
     concepts, configs_manifest = load_practices(root, configs_dir)
+    track2 = load_track2(root)
+    concepts = [{**c, "measured": track2[c["id"]]} if c["id"] in track2 else c for c in concepts]
     notes = load_notes(root)
     catalogue = load_catalogue(root)
     traces = {u["id"]: t for u in bundle["units"] if (t := load_trace(root / patterns_dir / u["id"]))}
