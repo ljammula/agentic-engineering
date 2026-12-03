@@ -390,7 +390,20 @@ def check_example(path, label, example):
     skip = example.get("trace_skip", [])
     if not (isinstance(skip, list) and all(isinstance(name, str) and name for name in skip)):
         problems.append(f"{label}: example trace_skip must be a list of function names")
-    return problems
+    return problems + check_trace_from(path, label, example)
+
+
+def check_trace_from(path, label, example):
+    """`trace_from` is optional: a top-level function defined in the example file."""
+    if "trace_from" not in example:
+        return []
+    name, file = example["trace_from"], example.get("file")
+    if not (isinstance(name, str) and name):
+        return [f"{label}: example trace_from must be a function name"]
+    source = (path.parent / file).read_text(encoding="utf-8") if file and (path.parent / file).is_file() else ""
+    if not re.search(rf"^def {re.escape(name)}\(", source, re.MULTILINE):
+        return [f"{label}: example trace_from {name!r} is not a top-level function of the example"]
+    return []
 
 
 def check_pitch(label, pitch):

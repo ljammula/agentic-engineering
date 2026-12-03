@@ -62,6 +62,20 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(json.loads((folder / "trace-codex-gpt-6-luna.json").read_text()), trace)
         self.assertFalse((folder / "trace.json").exists())
 
+    def test_trace_from_counts_code_steps_before_the_first_model_call(self):
+        folder = self.root / "patterns" / "early"
+        folder.mkdir()
+        (folder / "example.py").write_text(
+            "import model\n\n\ndef read():\n    return 'r'\n\n\ndef run():\n    read()\n"
+            "    return model.model_from_env().complete(model.Request(system='s', prompt='p')).text\n\n\n"
+            "if __name__ == '__main__':\n    print('out', run())\n")
+        spec = {"file": "example.py", "expect": "^out"}
+        for extra, expected in (({}, [("model", "run"), ("code", "run")]),
+                                ({"trace_from": "run"}, [("code", "read"), ("model", "run"), ("code", "run")])):
+            (folder / "pattern.json").write_text(json.dumps({"id": "early", "example": dict(spec, **extra)}))
+            trace = record.record("early", self.root, record.model_layer.ScriptedModel(["ok"]), source="scripted")
+            self.assertEqual([(s["actor"], s["name"]) for s in trace["steps"]], expected)
+
     def test_a_bad_label_is_refused_before_anything_runs(self):
         for bad in ("Bad", "a_b", "../x", "", "--scripted-tools", "-x"):
             with self.assertRaises(SystemExit) as caught:

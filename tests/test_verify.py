@@ -712,6 +712,15 @@ class CheckTracesTest(unittest.TestCase):
         self.assertEqual(verify.check_example(self.folder / "pattern.json", label, dict(spec, trace_skip="words")),
                          ["pattern one: example trace_skip must be a list of function names"])
 
+    def test_trace_from_must_name_a_top_level_function_of_the_example(self):
+        label = "pattern one"
+        path = self.folder / "pattern.json"
+        spec = {"file": "example.py", "run": "x", "expect": "e"}
+        (self.folder / "example.py").write_text("def go():\n    pass\n\n\nclass K:\n    def meth(self):\n        pass\n")
+        self.assertEqual(verify.check_example(path, label, dict(spec, trace_from="go")), [])
+        for bad in ("meth", "missing", "", 3):
+            self.assertEqual(len(verify.check_example(path, label, dict(spec, trace_from=bad))), 1, bad)
+
     def test_example_without_a_trace_fails(self):
         self.trace_path.unlink()
         self.assertEqual(verify.check_traces(self.root), ["trace one: missing, run make trace P=one"])
