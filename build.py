@@ -10,7 +10,7 @@ from catalogue import load_catalogue, load_entries, load_paths, load_practices
 from cost import cost_per_correct, format_usd
 from diagram import glyph, render_diagram, render_legend, render_strip, sprite
 from notes import load_notes
-from trace_files import load_trace, step_stages, trace_script
+from trace_files import load_extra_traces, load_trace, step_stages, trace_script
 
 ROOT = Path(__file__).resolve().parent
 PURPOSE = (
@@ -393,20 +393,23 @@ def render_filters(bundle, concepts=(), notes=()):
     return "".join(opts)
 
 
-def with_player_fields(u, traces):
-    """The unit plus, when it has a recorded run, `has_trace` and `step_stages` (step index -> stage)."""
+def with_player_fields(u, traces, extras=None):
+    """The unit plus, when it has a recorded run, `has_trace`, `step_stages` (step index -> stage) and
+    `trace_runs` (the primary run and the extra runs `extras` holds for it)."""
     trace = traces.get(u["id"])
     if not trace:
         return u
-    return {**u, "has_trace": True, "trace_steps": len(trace["steps"]), "step_stages": step_stages(u.get("diagram"), trace)}
+    runs = 1 + len((extras or {}).get(u["id"], {}))
+    return {**u, "has_trace": True, "trace_steps": len(trace["steps"]), "trace_runs": runs,
+            "step_stages": step_stages(u.get("diagram"), trace)}
 
 
-def client_data(bundle, manifest, concepts=(), configs_manifest=None, notes=(), traces=None):
+def client_data(bundle, manifest, concepts=(), configs_manifest=None, notes=(), traces=None, extras=None):
     """The bundle data the page script reads, as JSON safe inside a script element."""
     traces = traces or {}
     data = {
         "paths": bundle["paths"],
-        "units": [with_player_fields(u, traces) for u in bundle["units"]],
+        "units": [with_player_fields(u, traces, extras) for u in bundle["units"]],
         "trace_sources": bundle["trace_sources"],
         "commit": manifest["commit"],
         "repo": AAG_REPO,
@@ -482,7 +485,7 @@ def classic_script(source, global_name):
     )
 
 
-def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, notes=(), catalogue=(), traces=None):
+def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, notes=(), catalogue=(), traces=None, extras=None):
     choosing = next((p for p in bundle["paths"] if p.get("scenarios")), None) or {
         "title": "Choosing",
         "summary": "",
@@ -510,7 +513,7 @@ def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, 
         "CHOOSING_TITLE": esc(choosing["title"]),
         "CHOOSING_SUMMARY": esc(choosing["summary"]),
         "FILTERS": render_filters(bundle, concepts, notes),
-        "DATA": client_data(bundle, manifest, concepts, configs_manifest, notes, traces),
+        "DATA": client_data(bundle, manifest, concepts, configs_manifest, notes, traces, extras),
     }
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
 
@@ -524,10 +527,11 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
     notes = load_notes(root)
     catalogue = load_catalogue(root)
     traces = {u["id"]: t for u in bundle["units"] if (t := load_trace(root / patterns_dir / u["id"]))}
+    extras = {pid: alts for pid in traces if (alts := load_extra_traces(root / patterns_dir / pid))}
     src = root / "src"
     template = (src / "page.html").read_text(encoding="utf-8")
     files = {
-        "index.html": render_page(template, bundle, manifest, concepts, configs_manifest, notes, catalogue, traces).encode("utf-8"),
+        "index.html": render_page(template, bundle, manifest, concepts, configs_manifest, notes, catalogue, traces, extras).encode("utf-8"),
         "app.js": (src / "app.js").read_bytes(),
         "quiz.js": classic_script((src / "quiz.js").read_text(encoding="utf-8"), "Quiz").encode("utf-8"),
         "review.js": classic_script((src / "review.js").read_text(encoding="utf-8"), "Review").encode("utf-8"),
@@ -543,7 +547,9 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
         ".nojekyll": b"",
     }
     files.update(video_files(root, data_dir, manifest))
-    files.update({f"traces/{pid}.js": trace_script(pid, t).encode("utf-8") for pid, t in traces.items()})
+    diagrams = {u["id"]: u.get("diagram") for u in bundle["units"]}
+    files.update({f"traces/{pid}.js": trace_script(pid, t, extras.get(pid), diagrams[pid]).encode("utf-8")
+                  for pid, t in traces.items()})
     return files
 
 

@@ -29,7 +29,7 @@ live:
 	$(PYTHON) live.py $(P)
 
 trace:
-	$(PYTHON) record.py $(P) $(TRACE_FLAGS)
+	$(PYTHON) record.py $(P) $(TRACE_FLAGS) $(if $(LABEL),--label $(LABEL))
 
 compare:
 	JOBS=$(JOBS) REPEATS=$(REPEATS) CASES=$(CASES) $(PYTHON) compare_run.py $(P) $(LABEL)

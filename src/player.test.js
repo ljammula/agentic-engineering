@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   create, next, prev, first, last, goto, current, atStart, atEnd, label, announcement,
-  keyAction, apply, stageOf, sourceLine, tokensLine, actorLabel, createLoader,
+  keyAction, apply, stageOf, sourceLine, tokensLine, actorLabel, createLoader, runs,
 } from "./player.js";
 
 const steps = [
@@ -150,4 +150,31 @@ test("loader: different ids load separately", () => {
   load("a", () => {});
   load("b", () => {});
   assert.deepEqual(starts.map((s) => s.id), ["a", "b"]);
+});
+
+test("runs: one run without alternates, carrying the unit's stages", () => {
+  const trace = { model: "codex-cli:a", source: "live", outcome: "ok", steps };
+  assert.deepEqual(runs(trace, { 0: 1 }), [
+    { label: "primary", model: "codex-cli:a", source: "live", outcome: "ok", steps, step_stages: { 0: 1 } },
+  ]);
+});
+
+test("runs: the primary comes first, each alternate keeps its own stages", () => {
+  const alt = { label: "claude-haiku", model: "claude-cli:haiku", source: "live", outcome: "fine", steps: [steps[0]], step_stages: { 0: 2 } };
+  const trace = { model: "codex-cli:a", source: "live", outcome: "ok", steps, alternates: [alt] };
+  const got = runs(trace, { 0: 1 });
+  assert.deepEqual(got.map((r) => r.label), ["primary", "claude-haiku"]);
+  assert.deepEqual(got[0].step_stages, { 0: 1 });
+  assert.deepEqual(got[1], { label: "claude-haiku", model: "claude-cli:haiku", source: "live", outcome: "fine", steps: [steps[0]], step_stages: { 0: 2 } });
+});
+
+test("loader: a registered trace the caller does not want is loaded again", () => {
+  const registry = { a: { steps: [1] } };
+  const { starts, inject } = fakeInject();
+  let got;
+  createLoader(registry, inject)("a", (e, t) => { got = [e, t]; }, (t) => Boolean(t.alternates));
+  assert.equal(starts.length, 1);
+  registry.a = { steps: [1], alternates: [] };
+  starts[0].finished(true);
+  assert.deepEqual(got, [null, registry.a]);
 });

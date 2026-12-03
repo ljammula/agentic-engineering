@@ -405,6 +405,32 @@ class TraceFilesTest(unittest.TestCase):
             '"steps":[{"n":1,"actor":"code","name":"main","output":"\'example of one\'"}]};\n',
         )
 
+    def add_extra_run(self, label="claude-haiku", model="claude-cli:haiku"):
+        extra = json.loads(self.trace.read_text())
+        extra["model"] = model
+        (self.trace.parent / f"trace-{label}.json").write_text(json.dumps(extra))
+
+    def test_an_extra_run_adds_alternates_to_the_script_and_counts_in_the_unit(self):
+        self.map_step_1_to_stage_2()
+        self.add_extra_run()
+        build.write(self.root)
+        text = (self.root / "docs" / "traces" / "one.js").read_text()
+        body = json.loads(text.split('["one"]=')[1].rstrip(";\n"))
+        self.assertEqual(body["model"], "scripted")
+        self.assertEqual(body["alternates"], [{
+            "label": "claude-haiku", "source": "scripted", "model": "claude-cli:haiku", "outcome": "example of one",
+            "steps": body["steps"], "step_stages": {"0": 2}}])
+        one = next(u for u in self.page_data()["units"] if u["id"] == "one")
+        self.assertEqual((one["trace_steps"], one["trace_runs"]), (1, 2))
+
+    def test_a_unit_with_one_run_counts_one_run_and_check_stays_clean_with_extras(self):
+        build.write(self.root)
+        one = next(u for u in self.page_data()["units"] if u["id"] == "one")
+        self.assertEqual(one["trace_runs"], 1)
+        self.add_extra_run()
+        build.write(self.root)
+        self.assertEqual(build.stale(self.root), [])
+
     def test_trace_text_is_escaped_so_it_cannot_close_the_script(self):
         edit_json(self.trace, lambda t: t["steps"][0].update(output="</script><b>&"))
         build.write(self.root)

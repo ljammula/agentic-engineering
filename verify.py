@@ -13,6 +13,7 @@ from compare_check import check_comparisons
 from live import Outcome, examples, judge
 from diagram_check import check_diagrams
 from explain import BUDGET_MINUTES, HEADINGS, PROMPT_MAX_WORDS, explain_minutes, learn_prompt
+from trace_files import LABEL_PATTERN
 from notes import checks_path, note_files, parse_note
 
 ROOT = Path(__file__).resolve().parent
@@ -594,29 +595,57 @@ def trace_example_problems(label, trace, example, expect):
     return problems
 
 
+def trace_file_problems(path, label, example, sources):
+    """(problems, parsed trace or None) of one trace file against its pattern's (example file, expect)."""
+    size = path.stat().st_size
+    problems = [f"{label}: file is {size} bytes, over {TRACE_FILE_MAX}"] if size > TRACE_FILE_MAX else []
+    try:
+        trace = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        return problems + [f"{label}: not JSON ({exc})"], None
+    problems += trace_shape_problems(label, trace, sources)
+    if isinstance(trace, dict):
+        problems += trace_example_problems(label, trace, *example)
+    return problems, trace
+
+
+def extra_run_problems(folder, primary, extras):
+    """Extra runs (`trace-<label>.json`) of one pattern: a good label, a primary run, one run per model."""
+    pid, problems, models = folder.name, [], {}
+    if extras and not (folder / "trace.json").is_file():
+        problems.append(f"trace {pid}: extra runs without a primary trace.json")
+    for path, _ in extras:
+        label = path.name[len("trace-"):-len(".json")]
+        if not LABEL_PATTERN.match(label):
+            problems.append(f"trace {pid} {path.name}: label must match [a-z0-9-]+")
+    for name, trace in [(folder / "trace.json", primary)] + extras:
+        model = trace.get("model") if isinstance(trace, dict) else None
+        if model is not None and model in models:
+            problems.append(f"trace {pid} {name.name}: same model {model} as {models[model]}")
+        models.setdefault(model, name.name)
+    return problems
+
+
 def check_traces(root):
-    """Each patterns/<id>/trace.json sits next to an example, is current, within budget and in the schema."""
+    """Each patterns/<id>/trace.json and trace-<label>.json sits next to an example, is current, within budget and in the schema."""
     root = Path(root)
     with_example = {pid: (file, expect) for pid, file, expect, _ in examples(root)}
     sources = set(load_bundle(root / "data" / "aag").get("trace_sources", {}))
     problems, total = [], 0
-    for path in sorted((root / "patterns").glob("*/trace.json")):
-        pid, label = path.parent.name, f"trace {path.parent.name}"
-        size = path.stat().st_size
-        total += size
-        if pid not in with_example:
-            problems.append(f"{label}: no example next to it")
+    for folder in sorted((root / "patterns").glob("*")):
+        files = sorted(folder.glob("trace.json")) + sorted(folder.glob("trace-*.json"))
+        if not files:
             continue
-        if size > TRACE_FILE_MAX:
-            problems.append(f"{label}: file is {size} bytes, over {TRACE_FILE_MAX}")
-        try:
-            trace = json.loads(path.read_text(encoding="utf-8"))
-        except ValueError as exc:
-            problems.append(f"{label}: not JSON ({exc})")
-            continue
-        problems += trace_shape_problems(label, trace, sources)
-        if isinstance(trace, dict):
-            problems += trace_example_problems(label, trace, *with_example[pid])
+        parsed = {}
+        for path in files:
+            label = f"trace {folder.name}" if path.name == "trace.json" else f"trace {folder.name} {path.name}"
+            total += path.stat().st_size
+            if folder.name not in with_example:
+                problems.append(f"{label}: no example next to it")
+                continue
+            found, parsed[path] = trace_file_problems(path, label, with_example[folder.name], sources)
+            problems += found
+        problems += extra_run_problems(folder, parsed.get(folder / "trace.json"), [(p, t) for p, t in parsed.items() if p.name != "trace.json"])
     if total > TRACES_TOTAL_MAX:
         problems.append(f"traces: {total} bytes in all, over {TRACES_TOTAL_MAX}")
     problems += [f"trace {p}: missing, run make trace P={p}" for p, (f, _) in sorted(with_example.items()) if not (f.parent / "trace.json").is_file()]

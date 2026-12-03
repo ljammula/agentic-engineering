@@ -68,13 +68,25 @@ export function actorLabel(actor) {
   return actor.charAt(0).toUpperCase() + actor.slice(1);
 }
 
+// The runs to offer for a unit, primary first: [{label, model, source, outcome, steps, step_stages}].
+// The primary's step_stages is the unit's own; each alternate (traces/<id>.js "alternates") brings its own.
+export function runs(trace, unitStages) {
+  const pick = (label, t, stages) => ({
+    label, model: t.model, source: t.source, outcome: t.outcome, steps: t.steps, step_stages: stages,
+  });
+  const out = [pick("primary", trace, unitStages)];
+  (trace.alternates || []).forEach((alt) => out.push(pick(alt.label, alt, alt.step_stages)));
+  return out;
+}
+
 // A trace loader with one in-flight load per id. `registry` is where a loaded trace appears (window.AE_TRACES);
 // `inject(id, finished)` starts the load and calls `finished(true|false)` exactly once, after cleaning up after itself.
+// A call may pass `wanted(trace)`: a registered trace it rejects (the hero's inline copy lacks the extra runs) is loaded again.
 // `done(error, trace)` of every caller waiting on the same id is called once.
 export function createLoader(registry, inject) {
   const pending = {};
-  return function load(id, done) {
-    if (registry[id]) { done(null, registry[id]); return; }
+  return function load(id, done, wanted) {
+    if (registry[id] && (!wanted || wanted(registry[id]))) { done(null, registry[id]); return; }
     if (pending[id]) { pending[id].push(done); return; }
     pending[id] = [done];
     inject(id, function (ok) {
