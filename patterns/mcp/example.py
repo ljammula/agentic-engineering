@@ -9,6 +9,7 @@ The model sees only the tools `tools/list` returned. A call to a tool outside th
 The server here is an in-process stand-in: no sockets, no SDK, the same message shapes.
 Needs a model with native tool calling: `run` takes a ToolModel (`AE_MODEL=openai:<model>`).
 """
+import math
 import os
 import sys
 
@@ -108,8 +109,8 @@ class Server:
     def _propose_refund(self, order_id, amount):
         if order_id not in self.claimed:
             raise ValueError(f"claim the ticket of {order_id} first")
-        if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount <= 0:
-            raise ValueError("amount must be a positive number")
+        if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
+            raise ValueError("amount must be a positive, finite number")
         self.ledger.append({"order_id": order_id, "amount": float(amount), "state": "pending approval"})
         return f"proposed refund {order_id} {amount:.2f} pending approval"
 

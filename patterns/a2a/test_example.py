@@ -43,7 +43,8 @@ class A2aTest(unittest.TestCase):
     def test_out_of_bounds_and_malformed_fields_are_refused(self):
         box = inbox()
         for bad in ({**REQUEST, "amount": 5000}, {**REQUEST, "amount": 0}, {**REQUEST, "amount": True},
-                    {**REQUEST, "order_id": "../etc"}, {**REQUEST, "claim_code": "free money"}, {"order_id": "O-2001"}):
+                    {**REQUEST, "order_id": "../etc"}, {**REQUEST, "claim_code": "free money"}, {"order_id": "O-2001"},
+                    {**REQUEST, "amount": float("nan")}, ["O-2001"], "O-2001"):
             self.assertTrue(box.handle(TOKEN, "send_request", bad).startswith("error: "), bad)
         self.assertEqual(box.ledger, [])
 

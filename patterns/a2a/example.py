@@ -71,6 +71,8 @@ class Inbox:
             return "error: unknown token"
         if tool not in TOOLS:
             return f"error: tool {tool!r} is not available to outside callers; use one of {list(TOOLS)}"
+        if not isinstance(arguments, dict):
+            return "error: arguments must be a JSON object"
         try:
             if tool == "send_request":
                 return self._send_request(caller, arguments)

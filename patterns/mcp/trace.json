@@ -2,7 +2,7 @@
  "schema": 1,
  "source": "scripted",
  "model": "scripted",
- "example_sha256": "b15e9a47a3c5a29a6a97fd3b9fd7ad33f8e9fdda900dba26990e82991d8be158",
+ "example_sha256": "a9643c52e969cfb68ede1771af82d06fa154c66c0aa814ca951c7a8d6e0144a3",
  "stdout": "tools listed: claim_ticket, propose_refund\nrefused approve_refund: tool 'approve_refund' is not granted to refund-desk-agent\nproposed refund O-1042 25.00 pending approval\nI claimed O-1042 and proposed a 25.00 refund; approving is not mine to do, so a person will decide.\n",
  "outcome": "tools listed: claim_ticket, propose_refund / refused approve_refund: tool 'approve_refund' is not granted to refund-desk-agent / proposed refund O-1042 25.00 pending approval / … [truncated 99 chars]",
  "steps": [

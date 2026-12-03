@@ -59,9 +59,10 @@ class McpTest(unittest.TestCase):
                               example.TOKEN)
         self.assertTrue(early["result"]["isError"])
         server.handle(rpc("tools/call", name="claim_ticket", arguments={"order_id": "O-1"}), example.TOKEN)
-        bad = server.handle(rpc("tools/call", name="propose_refund", arguments={"order_id": "O-1", "amount": -5}),
-                            example.TOKEN)
-        self.assertTrue(bad["result"]["isError"])
+        for amount in (-5, float("nan"), float("inf")):  # json allows NaN and Infinity; every NaN comparison is False
+            bad = server.handle(rpc("tools/call", name="propose_refund", arguments={"order_id": "O-1", "amount": amount}),
+                                example.TOKEN)
+            self.assertTrue(bad["result"]["isError"], amount)
         self.assertEqual(server.ledger, [])
 
     def test_happy_path_model_sees_granted_tools_and_a_refused_call_returns_text(self):
