@@ -1,5 +1,6 @@
 """The "comparisons valid" check: each compare.py is complete and each results/<label>.json is consistent with it."""
 import json
+import math
 import re
 from pathlib import Path
 
@@ -143,7 +144,8 @@ def check_result(pid, path, ids):
 
 
 def is_price(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
+    """A finite number >= 0 (JSON allows Infinity and NaN, which would make every cost meaningless)."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0
 
 
 def check_price_entry(label, entry):

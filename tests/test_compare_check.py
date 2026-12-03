@@ -159,6 +159,10 @@ class CompareCheckTest(unittest.TestCase):
         self.assertEqual(self.problems(), ["prices.json fixture-model: input must be a number >= 0",
                                            "prices.json fixture-model: output must be a number >= 0"])
 
+    def test_a_price_must_be_finite(self):
+        self.edit_prices(lambda p: p["fixture-model"].update(input=float("inf")))
+        self.assertEqual(self.problems(), ["prices.json fixture-model: input must be a number >= 0"])
+
     def test_a_price_entry_has_no_extra_keys_and_a_date(self):
         self.edit_prices(lambda p: p["fixture-model"].update(extra=1, checked="soon"))
         problems = self.problems()
