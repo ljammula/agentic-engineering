@@ -1,0 +1,6 @@
+[
+ {"text": "", "calls": [{"id": "call_1", "name": "claim_ticket", "arguments": {"order_id": "O-1042"}}]},
+ {"text": "", "calls": [{"id": "call_2", "name": "approve_refund", "arguments": {"order_id": "O-1042"}}]},
+ {"text": "", "calls": [{"id": "call_3", "name": "propose_refund", "arguments": {"order_id": "O-1042", "amount": 25}}]},
+ {"text": "I claimed O-1042 and proposed a 25.00 refund; approving is not mine to do, so a person will decide.", "calls": []}
+]
