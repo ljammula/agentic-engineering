@@ -7,6 +7,7 @@
 `run` takes any `complete(system, prompt) -> str`, so it works with any model.
 """
 import json
+import math
 import os
 import sys
 
@@ -42,7 +43,7 @@ def check_refund(args):
     if set(args) != {"order_id", "amount"} or not _is_text(args["order_id"]):
         return "args must be exactly {order_id: text, amount: number}"
     amount = args["amount"]
-    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount <= 0:
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
         return "amount must be a positive number"
     if amount > MAX_REFUND:
         return f"amount {amount} is over the {MAX_REFUND:.2f} cap"

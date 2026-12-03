@@ -2,7 +2,7 @@
  "schema": 1,
  "source": "live",
  "model": "claude-cli:haiku",
- "example_sha256": "77d4a75f8ff17a2901f0019cf7d8d9afb7cb8cc8a57582269b24652190589bca",
+ "example_sha256": "c472f947bc4a46bb610f6b8a67b8bf53367fc58e3d37b468cd4d08acb6da37ab",
  "stdout": "person: approved (scripted)\nexecuted refund 1042 19.99\n",
  "outcome": "person: approved (scripted) / executed refund 1042 19.99",
  "steps": [
@@ -12,24 +12,24 @@
    "name": "run",
    "system": "You propose a refund for a customer message. Reply with JSON only, shaped exactly as {\"order_id\": <string>, \"amount\": <number>, \"reason\": <one sentence>}.",
    "input": "Order 1042 arrived with a cracked screen. Please refund the 19.99 I paid for the screen protector.",
-   "output": "{\"order_id\": \"1042\", \"amount\": 19.99, \"reason\": \"Order 1042 arrived with a cracked screen, so the 19.99 paid for the screen protector is refunded.\"}",
+   "output": "{\"order_id\": \"1042\", \"amount\": 19.99, \"reason\": \"Order 1042 arrived with a cracked screen, and the customer is requesting a refund of the $19.99 paid for the screen protector.\"}",
    "tokens": {
     "input": 2,
-    "output": 64
+    "output": 71
    }
   },
   {
    "n": 2,
    "actor": "code",
    "name": "parse_proposal",
-   "input": "reply='{\"order_id\": \"1042\", \"amount\": 19.99, \"reason\": \"Order 1042 arrived with a cracked screen, so the 19.99 paid for the screen protector is refunded.\"}'",
-   "output": "{'order_id': '1042', 'amount': 19.99, 'reason': 'Order 1042 arrived with a cracked screen, so the 19.99 paid for the screen protector is refunded.'}"
+   "input": "reply='{\"order_id\": \"1042\", \"amount\": 19.99, \"reason\": \"Order 1042 arrived with a cracked screen, and the customer is requesting a refund of the $19.99 paid for the screen protector.\"}'",
+   "output": "{'order_id': '1042', 'amount': 19.99, 'reason': 'Order 1042 arrived with a cracked screen, and the customer is requesting a refund of the $19.99 paid for the screen protector.'}"
   },
   {
    "n": 3,
    "actor": "code",
    "name": "recheck",
-   "input": "proposal={'order_id': '1042', 'amount': 19.99, 'reason': 'Order 1042 arrived with a cracked screen, so the 19.99 paid for the screen protector is refunded.'}",
+   "input": "proposal={'order_id': '1042', 'amount': 19.99, 'reason': 'Order 1042 arrived with a cracked screen, and the customer is requesting a refund of the $19.99 paid for the screen protector.'}",
    "output": "None"
   },
   {

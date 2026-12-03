@@ -44,6 +44,8 @@ class GuardrailsTest(unittest.TestCase):
             ("refund", {"order_id": "1", "amount": 50.01}, "over the 50.00 cap"),
             ("refund", {"order_id": "1", "amount": -5}, "positive"),
             ("refund", {"order_id": "1", "amount": True}, "positive"),
+            ("refund", {"order_id": "1", "amount": float("nan")}, "positive"),  # NaN fails every comparison
+            ("refund", {"order_id": "1", "amount": float("inf")}, "positive"),
             ("refund", {"order_id": "1"}, "exactly"),
             ("lookup_order", {"order_id": "1", "extra": "x"}, "exactly"),
         ]

@@ -54,8 +54,8 @@ def evaluate(complete, cases=CASES):
     for case in cases:
         try:
             answer = route(complete, case["ticket"])
-        except ValueError as err:
-            results.append({"id": case["id"], "status": "error", "expected": case["expected"], "got": str(err)})
+        except Exception as err:  # a malformed reply or a failed model call is this case's error, not the run's
+            results.append({"id": case["id"], "status": "error", "expected": case["expected"], "got": f"{type(err).__name__}: {err}"})
             continue
         status = "pass" if score(answer, case) else "fail"
         results.append({"id": case["id"], "status": status, "expected": case["expected"], "got": answer})

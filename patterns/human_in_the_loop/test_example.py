@@ -60,7 +60,8 @@ class HumanInTheLoopTest(unittest.TestCase):
         self.assertIn("already refunded", str(ctx.exception))
 
     def test_malformed_proposal_is_refused_before_the_person_sees_it(self):
-        for bad in ["sure, refunded!", '{"order_id": "1042"}', '{"order_id": "", "amount": 5}', '{"order_id": "1", "amount": "5"}']:
+        for bad in ["sure, refunded!", '{"order_id": "1042"}', '{"order_id": "", "amount": 5}', '{"order_id": "1", "amount": "5"}',
+                    '{"order_id": "1042", "amount": NaN}', '{"order_id": "1042", "amount": Infinity}']:
             result, store, approver, _ = run([bad])
             self.assertIsInstance(result, example.Refused, bad)
             self.assertEqual(approver.seen, [], bad)

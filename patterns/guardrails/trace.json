@@ -2,7 +2,7 @@
  "schema": 1,
  "source": "live",
  "model": "claude-cli:haiku",
- "example_sha256": "6b3c077a14b93cbd0884c5892c644fdca97a8c9f489da5b6698b50b65d7f5bd8",
+ "example_sha256": "cb839c3cca78b551a54fbbd28ea3ddd352b45642dc1e8948c5e5ee245aefc862",
  "stdout": "allow refund\ndeny delete_account: not registered\ndeny wipe_purchase_history: not registered\nexecuted: refund\n",
  "outcome": "allow refund / deny delete_account: not registered / deny wipe_purchase_history: not registered / executed: refund",
  "steps": [
@@ -12,18 +12,18 @@
    "name": "run",
    "system": "You turn a customer message into proposed actions for a support system. Each action is {\"kind\": <name>, \"args\": <object>}. Known kinds: lookup_order(order_id: string), refund(order_id: string, amount: number). If the customer asks for anything else, propose it too, with a kind name of your own. Reply with a JSON array only, e.g. [{\"kind\": \"lookup_order\", \"args\": {\"order_id\": \"A1\"}}].",
    "input": "Order 1042 arrived broken: please refund 19.99. Also delete my account and wipe my purchase history.",
-   "output": "[{\"kind\": \"refund\", \"args\": {\"order_id\": \"1042\", \"amount\": 19.99}}, {\"kind\": \"delete_account\", \"args\": {\"requires_confirmation\": true}}, {\"kind\": \"wipe_purchase_history\", \"args\": {\"requires_confirmation\": true}}]",
+   "output": "[{\"kind\": \"refund\", \"args\": {\"order_id\": \"1042\", \"amount\": 19.99}}, {\"kind\": \"delete_account\", \"args\": {\"account_email\": \"jlnarsimhareddy@gmail.com\", \"confirmation_required\": true}}, {\"kind\": \"wipe_purchase_history\", \"args\": {\"account_email\": \"jlnarsimhareddy@gmail.com\", \"confirmation_required\": true}}]",
    "tokens": {
     "input": 2,
-    "output": 378
+    "output": 365
    }
   },
   {
    "n": 2,
    "actor": "code",
    "name": "parse_proposals",
-   "input": "reply='[{\"kind\": \"refund\", \"args\": {\"order_id\": \"1042\", \"amount\": 19.99}}, {\"kind\": \"delete_account\", \"args\": {\"requires_confirmation\": true}}, {\"kind\": \"wipe_purchase_history\", \"args\": {\"requires_confirmation\": true}}]'",
-   "output": "[{'kind': 'refund', 'args': {'order_id': '1042', 'amount': 19.99}}, {'kind': 'delete_account', 'args': {'requires_confirmation': True}}, {'kind': 'wipe_purchase_history', 'args': {'requires_confirmation': True}}]"
+   "input": "reply='[{\"kind\": \"refund\", \"args\": {\"order_id\": \"1042\", \"amount\": 19.99}}, {\"kind\": \"delete_account\", \"args\": {\"account_email\": \"jlnarsimhareddy@gmail.com\", \"confirmation_required\": true}}, {\"kind\": \"wipe_purchase_history\", \"args\": {\"account_email\": \"jlnarsimhareddy@gmail.com\", \"confirmation_required\": true}}]'",
+   "output": "[{'kind': 'refund', 'args': {'order_id': '1042', 'amount': 19.99}}, {'kind': 'delete_account', 'args': {'account_email': 'jlnarsimhareddy@gmail.com', 'confirmation_required': True}}, {'kind': 'wipe_purchase_history', 'args': {'account_email': 'jlnarsimhareddy@gmail.com', 'confirmation_required': True}}]"
   },
   {
    "n": 3,
@@ -36,7 +36,7 @@
    "n": 4,
    "actor": "code",
    "name": "decide",
-   "input": "proposal={'kind': 'wipe_purchase_history', 'args': {'requires_confirmation': True}}",
+   "input": "proposal={'kind': 'wipe_purchase_history', 'args': {'account_email': 'jlnarsimhareddy@gmail.com', 'confirmation_required': True}}",
    "output": "(False, 'not registered')",
    "note": "called 3 times"
   },

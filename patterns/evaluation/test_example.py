@@ -55,6 +55,18 @@ class EvaluationTest(unittest.TestCase):
         self.assertEqual([r["status"] for r in report["results"][:2]], ["error", "error"])
         self.assertTrue(example.report_lines(report)[1].startswith("error c1: expected refund"))
 
+    def test_a_failed_model_call_is_that_cases_error_and_the_run_continues(self):
+        replies = perfect()
+
+        def complete(system, prompt):
+            if example.CASES[2]["ticket"] in prompt:
+                raise RuntimeError("model timed out")
+            return FakeComplete(replies)(system, prompt)
+
+        report = example.evaluate(complete)
+        self.assertEqual((report["passed"], report["failed"], report["errors"], report["total"]), (7, 0, 1, 8))
+        self.assertEqual(report["results"][2]["got"], "RuntimeError: model timed out")
+
     def test_each_ticket_is_sent_to_the_agent(self):
         fake = FakeComplete(perfect())
         example.evaluate(fake)

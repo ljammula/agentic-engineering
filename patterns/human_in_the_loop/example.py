@@ -9,6 +9,7 @@
 The executor records the refund and returns a receipt. `run` takes any `complete(system, prompt) -> str`.
 """
 import json
+import math
 import os
 import sys
 
@@ -68,8 +69,8 @@ def parse_proposal(reply):
     order_id, amount, reason = data.get("order_id"), data.get("amount"), data.get("reason")
     if not isinstance(order_id, str) or not order_id.strip():
         raise Refused("proposal has no order_id")
-    if isinstance(amount, bool) or not isinstance(amount, (int, float)):
-        raise Refused("proposal amount is not a number")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount):
+        raise Refused("proposal amount is not a finite number")
     return {"order_id": order_id.strip(), "amount": float(amount), "reason": str(reason or "")}
 
 
