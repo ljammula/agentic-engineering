@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Exploration and discovery - Agentic engineering, measured</title>
+<meta name="description" content="The agent generates hypotheses or tries novel actions, evaluates them and keeps what works, aiming at new findings rather than a known answer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Exploration and discovery - Agentic engineering, measured">
+<meta property="og:description" content="The agent generates hypotheses or tries novel actions, evaluates them and keeps what works, aiming at new findings rather than a known answer.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/exploration.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Exploration and discovery</h1>
+<p class="unit-summary">The agent generates hypotheses or tries novel actions, evaluates them and keeps what works, aiming at new findings rather than a known answer.</p>
+<section><h2>Problem</h2><p>Some goals have no known answer to retrieve or compute: a research question, a search for new candidates. An agent that only follows a fixed plan returns the first plausible answer and never tries the alternatives that would find a better one.</p></section>
+<section><h2>Flow</h2><ol><li>goal --&gt; open-ended search --&gt; findings</li></ol></section>
+<section><h2>Use it when</h2><p>The goal is open-ended search or research where the answer is not already known.</p></section>
+<section><h2>Not for</h2><p>tasks with a known correct answer or a fixed procedure, and anything where a wrong trial is costly or irreversible (spending money, changing records)</p></section>
+<section><h2>Cost</h2><p>Many model calls per finding (generate, test, rank, repeat), a budget cap to stop it, and an evaluator you must trust: a weak scorer makes the search optimise the wrong thing.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://doi.org/10.1007/978-3-032-01402-3" rel="noopener">Agentic Design Patterns, ch. 21: Exploration and Discovery</a> <span class="muted">(book, 2025)</span></li><li><a href="https://arxiv.org/abs/2502.18864" rel="noopener">Accelerating scientific discovery with Co-Scientist</a> <span class="muted">(paper, 2025)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-exploration">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

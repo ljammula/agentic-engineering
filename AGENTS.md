@@ -113,9 +113,10 @@ shows a Notes band, newest date first, only when notes exist.
 | `src/style.css` | styles; system fonts, light and dark, reduced motion |
 | `src/og.png` | the share card (1200x630 screenshot of the landing page; `og:image` and the README picture), copied to `docs/og.png`; regenerate with headless Chrome `--window-size=1200,630 --screenshot` on `docs/index.html` |
 | `build.py` | writes `docs/` (the Measured band after Coverage, with one row per pattern and result label); `--check` exits 1 naming stale files |
+| `pattern_pages.py` | `render(entry, site_url)`: one pattern as a static page (no script) with its own title and og/twitter meta, sections from the entry, references and a link into the hub; also owns the favicon `src/page.html` uses |
 | `verify.py` | data and site checks |
 | `tests/`, `src/*.test.js` | unittest for build, catalogue, verify, `new_pattern.py` and `live.py` (pattern tests run with `python3 -m unittest discover -s patterns -t .`); `node --test src/*.test.js` for quiz logic |
-| `docs/` | generated site (committed), including `video/aag-demo.mp4`, `video/captions.vtt` and `traces/<id>.js`, one per pattern with a `trace.json` (`window.AE_TRACES[<id>]` = source, model, outcome, steps, plus `alternates` [label, source, model, outcome, steps, step_stages] when extra runs exist; loaded by a script tag, so it works from `file://`; `build.py --check` also names a trace file no pattern owns) |
+| `docs/` | generated site (committed), including `video/aag-demo.mp4`, `video/captions.vtt` and `p/<id>.html` (one shareable page per pattern, `SITE_URL` in `build.py`; `build.py --check` also names a page no pattern owns) and `traces/<id>.js`, one per pattern with a `trace.json` (`window.AE_TRACES[<id>]` = source, model, outcome, steps, plus `alternates` [label, source, model, outcome, steps, step_stages] when extra runs exist; loaded by a script tag, so it works from `file://`; `build.py --check` also names a trace file no pattern owns) |
 
 Build turns `src/quiz.js`, `src/search.js`, `src/review.js`, `src/compare.js`, `src/explain.js`, `src/diagram.js` and `src/player.js` into classic scripts exposing `window.Quiz`, `window.Search`, `window.Review`, `window.Compare`, `window.Explain`, `window.Diagram` and `window.Player`, because browsers
 block ES modules on `file://`. Each pattern with traces shows them side by side (without, with), labelled by source (`trace_sources`: scripted, recorded, live, illustrative); illustrative traces are hand-written and drawn dashed. The Recorded runs band plays the captioned demo video.
@@ -140,6 +141,7 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                    7 notes valid: every notes/*.md parses (title, ISO date, https refs), `related` ids are patterns,
                      checks pass the quiz schema, no `<id>.checks.json` without its `.md`
                    8 in-page anchors, u-<id>, c-<id> and n-<id> containers   9 no external resource loads
+                     (also: one docs/p/<id>.html per pattern and none other, each with no `<script>`, no external load and a hub link whose `u-<id>` is in index.html)
                    10 comparisons valid: each compare.py imports and has the six names, case ids unique; each results/<label>.json
                       has the schema, label = file stem, a non-empty `runs` list where each run has per_case ids = CASES ids in order and arm totals = per_case sums; prices.json entries are well formed and every result label has a price
                    11 leak check against $DENY over every file in the repo but .git/ and caches (mp4 not read;

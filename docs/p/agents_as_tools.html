@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Agents as tools (manager pattern) - Agentic engineering, measured</title>
+<meta name="description" content="A manager agent calls specialist agents as tools, reads their results and writes the final answer itself, so it never gives up control.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agents as tools (manager pattern) - Agentic engineering, measured">
+<meta property="og:description" content="A manager agent calls specialist agents as tools, reads their results and writes the final answer itself, so it never gives up control.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/agents_as_tools.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Agents as tools (manager pattern)</h1>
+<p class="unit-summary">A manager agent calls specialist agents as tools, reads their results and writes the final answer itself, so it never gives up control.</p>
+<section><h2>Problem</h2><p>A request that needs several specialists cannot be answered by handing the conversation to one of them, and one agent holding every specialist&#x27;s rules mixes them up.</p></section>
+<section><h2>Flow</h2><ol><li>request --&gt; [1 expose] --&gt; each specialist is a tool: name, description, {input} schema</li><li>manager --&gt; [2 call] --&gt; the manager asks for one or more specialist tools</li><li>call --&gt; [3 run] --&gt; code checks the name and input, runs that specialist on its own prompt, returns its text as the tool result</li><li>results --&gt; [4 answer] --&gt; the manager writes the final answer; more than 5 turns is an error</li></ol></section>
+<section><h2>Use it when</h2><p>One request needs the output of several specialists and a single voice must combine them.</p></section>
+<section><h2>Not for</h2><p>a conversation that should move to a specialist who then talks to the user; a request one agent answers well alone</p></section>
+<section><h2>Cost</h2><p>A manager call per turn plus a call per specialist used, a manager that can call the wrong tool or paraphrase a result badly, and a model with native tool calling.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://openai.github.io/openai-agents-python/multi_agent/" rel="noopener">Agent orchestration - OpenAI Agents SDK</a> <span class="muted">(vendor, 2025)</span></li><li><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" rel="noopener">A practical guide to building agents</a> <span class="muted">(vendor, 2025)</span></li><li><a href="https://openai.github.io/openai-agents-python/tools/" rel="noopener">Tools - OpenAI Agents SDK</a> <span class="muted">(vendor, 2025)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-agents_as_tools">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

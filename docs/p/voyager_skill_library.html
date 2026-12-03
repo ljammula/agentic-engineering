@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Voyager skill library - Agentic engineering, measured</title>
+<meta name="description" content="The agent writes small executable skills, keeps only skills that pass checks, and retrieves relevant saved skills for later tasks.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Voyager skill library - Agentic engineering, measured">
+<meta property="og:description" content="The agent writes small executable skills, keeps only skills that pass checks, and retrieves relevant saved skills for later tasks.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/voyager_skill_library.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Voyager skill library</h1>
+<p class="unit-summary">The agent writes small executable skills, keeps only skills that pass checks, and retrieves relevant saved skills for later tasks.</p>
+<section><h2>Problem</h2><p>A capable agent repeats solved subproblems because its useful procedures are neither checked nor saved for reuse.</p></section>
+<section><h2>Flow</h2><ol><li>task + relevant saved source --&gt; [1 write function] --&gt; candidate skill</li><li>candidate + test cases --&gt; [2 validate, run] --&gt; store only passing skill</li><li>next task --&gt; [3 retrieve by description] --&gt; reuse checked source</li></ol></section>
+<section><h2>Use it when</h2><p>Tasks recur as small, testable procedures whose implementations can be reused safely.</p></section>
+<section><h2>Not for</h2><p>untrusted code with access to secrets, files, networks or production systems; this teaching sandbox is not a security boundary and production needs a container or VM</p></section>
+<section><h2>Cost</h2><p>Every skill needs tests and child-process execution, and a weak check can save a bad procedure; this teaching sandbox is not a security boundary, so production needs a container or VM.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://arxiv.org/abs/2305.16291" rel="noopener">Voyager: An Open-Ended Embodied Agent with Large Language Models</a> <span class="muted">(paper, 2023)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-voyager_skill_library">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Routing - Agentic engineering, measured</title>
+<meta name="description" content="A classifier step sorts each input into a category and sends it to a handler, prompt or model specialised for that category.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Routing - Agentic engineering, measured">
+<meta property="og:description" content="A classifier step sorts each input into a category and sends it to a handler, prompt or model specialised for that category.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/routing.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Routing</h1>
+<p class="unit-summary">A classifier step sorts each input into a category and sends it to a handler, prompt or model specialised for that category.</p>
+<section><h2>Problem</h2><p>One prompt that handles every kind of ticket carries every rule at once, so the refund rules and the escalation rules interfere with each other.</p></section>
+<section><h2>Flow</h2><ol><li>ticket --&gt; [1 classify] --&gt; kind</li><li>kind --&gt; [2 dispatch] --&gt; refund handler | escalation handler</li></ol></section>
+<section><h2>Use it when</h2><p>Inputs fall into distinct categories that are better handled separately.</p></section>
+<section><h2>Not for</h2><p>inputs that all need the same handling; category-to-alert routing is fixed in code</p></section>
+<section><h2>Cost</h2><p>A classification call or rule up front, and a misrouted ticket gets the wrong handler.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Building effective agents</a> <span class="muted">(vendor, 2024)</span></li><li><a href="https://doi.org/10.1007/978-3-032-01402-3" rel="noopener">Agentic Design Patterns, ch. 2: Routing</a> <span class="muted">(book, 2025)</span></li><li><a href="https://arxiv.org/abs/2406.18665" rel="noopener">RouteLLM: Learning to Route LLMs with Preference Data</a> <span class="muted">(paper, 2024)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-routing">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

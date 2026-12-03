@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Orchestrator-workers - Agentic engineering, measured</title>
+<meta name="description" content="A central model breaks a task into subtasks that are not known beforehand, delegates them to worker agents and combines their results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orchestrator-workers - Agentic engineering, measured">
+<meta property="og:description" content="A central model breaks a task into subtasks that are not known beforehand, delegates them to worker agents and combines their results.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/orchestrator_workers.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Orchestrator-workers</h1>
+<p class="unit-summary">A central model breaks a task into subtasks that are not known beforehand, delegates them to worker agents and combines their results.</p>
+<section><h2>Problem</h2><p>A daily brief needs several different looks at the ledger and the outcomes, one prompt over all of them gets a thin answer, and nothing stops a model that writes a number from writing a wrong one.</p></section>
+<section><h2>Flow</h2><ol><li>period payload + reads --&gt; [1 slice] --&gt; fact tables with ids, counted by code</li><li>tables --&gt; [2 plan] --&gt; slice names from a schema enum, never numbers</li><li>names --&gt; [3 assign] --&gt; at most three, listed, no repeats, or the whole plan is refused before any worker runs</li><li>slices --&gt; [4 work] --&gt; one finding each, run at once, at most three short lines of words and placeholders</li><li>surviving findings --&gt; [5 combine] --&gt; at most five lines</li><li>lines --&gt; [6 ground] --&gt; code checks them, fills in the counts and writes the report; a bad line is ungrounded</li></ol></section>
+<section><h2>Use it when</h2><p>Subtasks depend on the input and cannot be listed in advance.</p></section>
+<section><h2>Not for</h2><p>work one model call does in a pass, a task whose pieces the spec already fixes, or one that proposes an action (a brief proposes nothing)</p></section>
+<section><h2>Cost</h2><p>A plan call, up to three worker calls and a combine call in place of one decide call, and a combine that can leave out or blur what a worker found. The figures rule proves every number is a count code made, not that the words are true.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Building effective agents</a> <span class="muted">(vendor, 2024)</span></li><li><a href="https://doi.org/10.1007/978-3-032-01402-3" rel="noopener">Agentic Design Patterns, ch. 7: Multi-Agent Collaboration</a> <span class="muted">(book, 2025)</span></li><li><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" rel="noopener">A practical guide to building agents</a> <span class="muted">(vendor, 2025)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-orchestrator_workers">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

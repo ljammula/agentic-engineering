@@ -179,10 +179,11 @@ def check_evidence_has_pattern(root):
 class _Collect(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.ids, self.hrefs, self.loads = set(), [], []
+        self.ids, self.hrefs, self.loads, self.scripts = set(), [], [], 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        self.scripts += tag == "script"
         if a.get("id"):
             self.ids.add(a["id"])
         if tag == "a" and (a.get("href") or "").startswith("#"):
@@ -194,9 +195,9 @@ class _Collect(HTMLParser):
             self.loads.append((tag, a["poster"]))
 
 
-def parse_page(docs_dir):
+def parse_page(docs_dir, name="index.html"):
     parser = _Collect()
-    parser.feed((Path(docs_dir) / "index.html").read_text(encoding="utf-8"))
+    parser.feed((Path(docs_dir) / name).read_text(encoding="utf-8"))
     return parser
 
 
@@ -281,6 +282,24 @@ def check_no_external_loads(docs_dir):
         text = js.read_text(encoding="utf-8")
         for m in re.finditer(r"\b(?:fetch|XMLHttpRequest|importScripts|sendBeacon)\b", text):
             problems.append(f"{js.name} may make a network request ({m.group(0)})")
+    return problems
+
+
+def check_pattern_pages(docs_dir, unit_ids):
+    """docs/p/<id>.html: one page per pattern and none other, no script, no external load, hub link target in index.html."""
+    folder = Path(docs_dir) / "p"
+    found = {p.stem for p in folder.glob("*.html")} if folder.is_dir() else set()
+    problems = [f"p/{uid}.html is missing" for uid in sorted(set(unit_ids) - found)]
+    problems += [f"p/{name}.html has no pattern" for name in sorted(found - set(unit_ids))]
+    index_ids = parse_page(docs_dir).ids
+    for uid in sorted(found & set(unit_ids)):
+        page = parse_page(docs_dir, f"p/{uid}.html")
+        if page.scripts:
+            problems.append(f"p/{uid}.html has a <script>")
+        problems += [f"p/{uid}.html: <{tag}> loads {url}" for tag, url in page.loads
+                     if re.match(r"(https?:)?//", url, flags=re.I)]
+        if f"u-{uid}" not in index_ids:
+            problems.append(f"p/{uid}.html links to u-{uid}, which index.html lacks")
     return problems
 
 
@@ -682,6 +701,7 @@ def run(root=ROOT, deny=None, require_deny=None):
         ("notes valid", lambda: check_notes(root)),
         ("in-page anchors and u-, c-, n-<id> containers", lambda: check_anchors(docs, raw_patterns(root), configs, note_ids(root))),
         ("no external resource loads", lambda: check_no_external_loads(docs)),
+        ("one script-free, self-contained docs/p/<id>.html per pattern", lambda: check_pattern_pages(docs, raw_patterns(root))),
         ("patterns complete", lambda: check_patterns(root)),
         ("comparisons valid", lambda: check_comparisons(root)),
         ("diagrams valid", lambda: check_diagrams(root)),

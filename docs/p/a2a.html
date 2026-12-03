@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Inter-agent communication (A2A) - Agentic engineering, measured</title>
+<meta name="description" content="Agents built by different teams or vendors discover each other through published capability cards and exchange tasks and results over a common wire protocol.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inter-agent communication (A2A) - Agentic engineering, measured">
+<meta property="og:description" content="Agents built by different teams or vendors discover each other through published capability cards and exchange tasks and results over a common wire protocol.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/a2a.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Inter-agent communication (A2A)</h1>
+<p class="unit-summary">Agents built by different teams or vendors discover each other through published capability cards and exchange tasks and results over a common wire protocol.</p>
+<section><h2>Problem</h2><p>An outside party&#x27;s agent wants a refund on an order and needs a way in that gives it no right to propose, approve or read anything, and whose free text never reaches a decision.</p></section>
+<section><h2>Flow</h2><ol><li>outside agent --&gt; [1 send request] --&gt; inbox --&gt; ticket for ticket_triage</li><li>ticket_triage --&gt; [2 propose refund] --&gt; person approves or rejects</li><li>outside agent --&gt; [3 poll task] --&gt; working, waiting on approval, then completed or rejected</li></ol></section>
+<section><h2>Use it when</h2><p>Separately owned agents must collaborate without sharing code, memory or a framework.</p></section>
+<section><h2>Not for</h2><p>agents that already share the ledger, or a request the outside party should decide itself: it picks the claim and amount within bounds, and a person decides</p></section>
+<section><h2>Cost</h2><p>A new entry point to secure, a filing and its ticket for each request (capped for each outside party), and a ledger read for each poll.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://doi.org/10.1007/978-3-032-01402-3" rel="noopener">Agentic Design Patterns, ch. 15: Inter-Agent Communication (A2A)</a> <span class="muted">(book, 2025)</span></li><li><a href="https://a2a-protocol.org/latest/specification/" rel="noopener">Agent2Agent (A2A) Protocol specification</a> <span class="muted">(vendor, 2025)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-a2a">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>CodeAct - Agentic engineering, measured</title>
+<meta name="description" content="The model writes Python actions that combine data work and tool use, while the runtime validates and executes each action.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CodeAct - Agentic engineering, measured">
+<meta property="og:description" content="The model writes Python actions that combine data work and tool use, while the runtime validates and executes each action.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/codeact.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>CodeAct</h1>
+<p class="unit-summary">The model writes Python actions that combine data work and tool use, while the runtime validates and executes each action.</p>
+<section><h2>Problem</h2><p>A sequence of tiny JSON tool calls makes the model hand every value back and forth, even when one short computation would do.</p></section>
+<section><h2>Flow</h2><ol><li>question + in-file data --&gt; [1 write Python] --&gt; code block</li><li>code --&gt; [2 validate AST, run isolated] --&gt; Observation</li><li>Observation --&gt; [3 answer or next action] --&gt; Final Answer (at most 4 turns)</li></ol></section>
+<section><h2>Use it when</h2><p>A task needs several small computations over supplied data and a narrowly limited Python action is useful.</p></section>
+<section><h2>Not for</h2><p>untrusted code with access to secrets, files, networks or production systems; this teaching sandbox is not a security boundary and production needs a container or VM</p></section>
+<section><h2>Cost</h2><p>Each action needs parsing and a child process, and a wrong allow-list can reject useful code; this teaching sandbox is not a security boundary, so production needs a container or VM.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://arxiv.org/abs/2402.01030" rel="noopener">Executable Code Actions Elicit Better LLM Agents</a> <span class="muted">(paper, 2024)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-codeact">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

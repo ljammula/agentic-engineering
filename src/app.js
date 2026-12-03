@@ -231,6 +231,7 @@
     if (u.summary) root.appendChild(h("p", { class: "unit-summary", text: u.summary }));
     root.appendChild(badges);
     if (u.aliases.length) root.appendChild(h("p", { class: "aliases", text: "Also called: " + u.aliases.join(", ") }));
+    root.appendChild(h("p", { class: "share-link muted" }, h("a", { href: "p/" + u.id + ".html", text: "Share link" })));
     if (u.explain) root.appendChild(section(E.walkthroughTitle(u.explain), E.walkthroughBlock(h, u.explain)));
     root.appendChild(section("The problem", para(u.problem)));
     var flowPre = h("pre", { class: "flow", tabindex: "0" }, u.flow.join("\n"));

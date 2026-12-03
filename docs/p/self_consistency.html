@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Self-consistency - Agentic engineering, measured</title>
+<meta name="description" content="Sample several independent reasoning paths for one question, extract each final answer in code, and take the majority answer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Self-consistency - Agentic engineering, measured">
+<meta property="og:description" content="Sample several independent reasoning paths for one question, extract each final answer in code, and take the majority answer.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/self_consistency.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Self-consistency</h1>
+<p class="unit-summary">Sample several independent reasoning paths for one question, extract each final answer in code, and take the majority answer.</p>
+<section><h2>Problem</h2><p>A single chain of thought can slip on one step and still end with a confident answer, and nothing in that one reply shows the slip.</p></section>
+<section><h2>Flow</h2><ol><li>question --&gt; [1 sample] --&gt; N independent reasoning paths, each ending in &#x27;Answer: &lt;value&gt;&#x27;</li><li>paths --&gt; [2 extract] --&gt; N answers (unparseable ones dropped and counted)</li><li>answers --&gt; [3 vote] --&gt; majority answer | error on a tie or too few valid</li></ol></section>
+<section><h2>Use it when</h2><p>The question has one short, checkable final answer (a number, a label) and a single reasoning path is sometimes wrong.</p></section>
+<section><h2>Not for</h2><p>open-ended writing, or answers with no single value to compare</p></section>
+<section><h2>Cost</h2><p>N model calls instead of one, plus the tokens of N full reasoning paths; if the paths make the same mistake, the vote agrees on the wrong answer.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://arxiv.org/abs/2203.11171" rel="noopener">Self-Consistency Improves Chain of Thought Reasoning in Language Models</a> <span class="muted">(paper, 2022)</span></li><li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Building effective agents</a> <span class="muted">(vendor, 2024)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-self_consistency">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>
