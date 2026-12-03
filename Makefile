@@ -1,6 +1,7 @@
 PYTHON ?= python3
 AAG ?= ../agent-approval-gate
 CONFIGS ?= ../agent-configs
+STARTER ?= ../agentic-engineering-starter
 JOBS ?= 4
 REPEATS ?= 3
 CASES ?= 0
@@ -8,7 +9,7 @@ VIDEO ?= $(AAG)-notes/release/aag-v2.mp4
 DENY ?= $(HOME)/.config/agentic-engineering/leak-words.txt
 export DENY
 
-.PHONY: verify build sync new live trace compare promptfoo
+.PHONY: verify build sync sync-track2 new live trace compare promptfoo
 
 verify:
 	$(PYTHON) build.py --check && $(PYTHON) verify.py && $(PYTHON) -m unittest discover -s tests && $(PYTHON) -m unittest discover -s patterns -t . && node --test src/*.test.js
@@ -20,6 +21,11 @@ sync:
 	make -C $(AAG) learn-export OUT=$(CURDIR)/data/aag VIDEO=$(VIDEO)
 	mkdir -p $(CURDIR)/data/configs
 	$(PYTHON) $(CONFIGS)/learn/export.py --out $(CURDIR)/data/configs --deny $(DENY) --commit $$(git -C $(CONFIGS) rev-parse HEAD)
+	$(PYTHON) build.py
+
+# Measured track-2 practices from the starter repo's results/ (only practices with both arms).
+sync-track2:
+	$(PYTHON) $(STARTER)/scripts/export_hub.py --out $(CURDIR)/data/track2
 	$(PYTHON) build.py
 
 new:
