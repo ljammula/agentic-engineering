@@ -140,6 +140,26 @@ class CatalogueTest(unittest.TestCase):
     def test_practices_absent_folder_is_empty(self):
         self.assertEqual(catalogue.load_practices(self.root), ([], None))
 
+    def add_concepts(self, *ids):
+        configs = self.root / "data" / "configs"
+        configs.mkdir(parents=True)
+        bundle = {"schema": 1, "source": "agent-configs", "concepts": [{"id": i} for i in ids]}
+        (configs / "bundle.json").write_text(json.dumps(bundle))
+        (configs / "manifest.json").write_text("{}")
+
+    def test_practices_follow_paths_json_list_then_unlisted_by_id(self):
+        self.add_paths()
+        self.add_concepts("c", "a", "z", "b")
+        edit_json(self.root / "paths.json", lambda d: d.update(practices=["z", "b"]))
+        concepts, _ = catalogue.load_practices(self.root)
+        self.assertEqual([c["id"] for c in concepts], ["z", "b", "a", "c"])
+
+    def test_practices_without_a_list_sort_by_id(self):
+        self.add_paths()
+        self.add_concepts("b", "a")
+        concepts, _ = catalogue.load_practices(self.root)
+        self.assertEqual([c["id"] for c in concepts], ["a", "b"])
+
 
 if __name__ == "__main__":
     unittest.main()

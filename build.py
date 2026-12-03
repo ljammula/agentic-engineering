@@ -231,6 +231,11 @@ def render_concept(c, commit):
     if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
         raise ValueError(f'concept {c["id"]} is not reviewed; it must never be on the page')
     source = f'{CONFIGS_REPO}/blob/{commit}/{c["skill"]}'
+    exercise = c.get("exercise")
+    do_it = (
+        f'<a class="do-it" href="{esc(exercise["repo"] + "/tree/" + exercise["tag"])}" rel="noopener">Do it</a> '
+        if exercise else ""
+    )
     steps = "".join(f"<li>{esc(step)}</li>" for step in c["practice"])
     return (
         f'<article class="concept" id="c-{esc(c["id"])}">'
@@ -238,7 +243,7 @@ def render_concept(c, commit):
         f'<p class="concept-problem">{esc(c["problem"])}</p>'
         f'<ul class="practice">{steps}</ul>'
         f'<h4>Why the rule exists</h4><p>{esc(c["evidence"])}</p>'
-        f'<p class="concept-meta"><a href="{esc(source)}" rel="noopener">Source</a>'
+        f'<p class="concept-meta">{do_it}<a href="{esc(source)}" rel="noopener">Source</a>'
         f' <span class="muted">Reviewed {esc(c["reviewed"]["date"])}</span></p>'
         f'<div class="concept-checks" data-concept="{esc(c["id"])}"></div>'
         "</article>"
@@ -250,14 +255,17 @@ def render_building(concepts, configs_manifest):
     if not concepts:
         return ""
     cards = "".join(render_concept(c, configs_manifest["commit"]) for c in concepts)
+    lede = (
+        "Working practices for building software with coding agents, taken from the author's agent "
+        "configuration repo and reviewed by the author. Unlike the patterns above, they are practices, "
+        "not measured results."
+    )
+    if any(c.get("exercise") for c in concepts):
+        lede += " A \u201cDo it\u201d link opens that practice's step in the starter repo."
     return (
         '\n\n<section class="band" id="building" aria-labelledby="building-h">'
         '<h2 id="building-h">Building with agents</h2>'
-        '<p class="lede">' + esc(
-            "Working practices for building software with coding agents, taken from the author's agent "
-            "configuration repo and reviewed by the author. Unlike the patterns above, they are practices, "
-            "not measured results."
-        ) + "</p>"
+        '<p class="lede">' + esc(lede) + "</p>"
         f'<div class="concepts">{cards}</div></section>'
     )
 

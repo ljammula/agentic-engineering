@@ -202,5 +202,13 @@
     }
    ]
   }
+ ],
+ "practices": [
+  "agent-brief",
+  "before-done",
+  "karpathy-guidelines",
+  "live-validation",
+  "model-routing",
+  "pre-pr-review"
  ]
 }

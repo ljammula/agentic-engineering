@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
-from helpers import GOOD_CHECKS, add_configs, add_note, edit_json, make_site  # noqa: E402
+from helpers import GOOD_CHECKS, add_configs, add_note, edit_configs, edit_json, make_site  # noqa: E402
 
 
 class BuildTest(unittest.TestCase):
@@ -319,6 +319,28 @@ class ConceptsBuildTest(unittest.TestCase):
             self.page,
         )
         self.assertEqual(self.page.count("agent-configs @ 0123abc"), 2)
+
+    def test_band_follows_paths_json_practices_order(self):
+        edit_json(self.root / "paths.json", lambda d: d.update(practices=["beta-rule", "alpha-rule"]))
+        page = build.build_files(self.root)["index.html"].decode()
+        self.assertLess(page.index("c-beta-rule"), page.index("c-alpha-rule"))
+
+    def test_no_exercise_no_do_it_link(self):
+        self.assertNotIn("Do it", self.page)
+
+    def test_exercise_renders_do_it_link_and_lede_sentence(self):
+        exercise = {"repo": "https://example.org/starter", "tag": "step-01", "check": "make check"}
+        edit_configs(self.root, lambda b: b["concepts"][0].update(exercise=exercise, checks=[]))
+        page = build.build_files(self.root)["index.html"].decode()
+        band = page.split('id="building"')[1].split("</section>")[0]
+        self.assertIn(
+            '<p class="concept-meta"><a class="do-it" href="https://example.org/starter/tree/step-01" rel="noopener">'
+            "Do it</a> <a href=",
+            band,
+        )
+        self.assertEqual(band.count("Do it</a>"), 1)
+        self.assertIn("link opens that practice&#x27;s step in the starter repo", band)
+        self.assertIn("<b>6</b> quiz questions", page)
 
     def test_data_script_carries_concepts_and_commit(self):
         self.assertIn('"configs_commit":"0123abcdef456789"', self.page)

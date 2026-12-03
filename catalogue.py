@@ -34,6 +34,12 @@ def load_paths(root):
     return _read_json(path)["paths"] if path.is_file() else []
 
 
+def load_practice_order(root):
+    """Concept ids in band order from paths.json `practices`; empty when the file or key is absent."""
+    path = Path(root) / "paths.json"
+    return _read_json(path).get("practices", []) if path.is_file() else []
+
+
 def placed_ids(paths):
     """Pattern ids in page order: paths by `order`, units as each path lists them."""
     return [i for p in sorted(paths, key=lambda p: p["order"]) for i in p["units"]]
@@ -104,13 +110,16 @@ def load_entries(root, aag_dir="data/aag", patterns_dir="patterns"):
 
 
 def load_practices(root, data_dir="data/configs"):
-    """The agent-configs concepts and their manifest; (empty, None) when the folder is absent."""
+    """The agent-configs concepts and their manifest, in paths.json `practices` order (unlisted ones last,
+    by id); (empty, None) when the folder is absent."""
     base = Path(root) / data_dir
     if not (base / "bundle.json").is_file():
         return [], None
     bundle = _read_json(base / "bundle.json")
     manifest = _read_json(base / "manifest.json")
-    return sorted(bundle["concepts"], key=lambda c: c["id"]), manifest
+    rank = {cid: i for i, cid in enumerate(load_practice_order(root))}
+    key = lambda c: (0, rank[c["id"]], "") if c["id"] in rank else (1, 0, c["id"])  # noqa: E731
+    return sorted(bundle["concepts"], key=key), manifest
 
 
 def load_catalogue(root):

@@ -46,9 +46,11 @@ The new code is only: the task set, the practice overlays, a results exporter, a
 
 ## Design
 
-1. **Concepts (agent-configs/learn).** Each track-2 practice is a concept with two new optional keys:
+1. **Concepts (agent-configs/learn).** Each track-2 practice is a concept with one new optional key:
    - `exercise`: `{"repo": "<starter repo URL>", "tag": "<tag>", "check": "<command that exits 0>"}`
-   - `order`: integer; the band sorts by `(order is None, order, id)`.
+
+   Band order lives in the hub, not the concept: `paths.json` `practices` lists the concept ids; the band follows
+   it and `verify.py` requires every exported concept listed exactly once (reordering needs no re-stamp).
 
    `checks` stays required but may be `[]` when `exercise` is present (otherwise exactly 3). `skill` stays
    required and must be an existing file path in agent-configs; export fails if it is missing. Every track-2
@@ -68,8 +70,8 @@ The new code is only: the task set, the practice overlays, a results exporter, a
    - **Metrics, all computed in code:** tasks passed (hidden tests); visible check failures before finishing
      (count of the agent's own `make verify` runs that exited non-zero, from the trajectory) as the rework
      measure; input and output tokens; seconds; errors. No dollar figures.
-   - **One adapter first:** Claude Code via Harbor. Codex CLI second. A local model arm only where it can run
-     serially overnight (one inference stream at a time).
+   - **One adapter first:** Claude Code via Harbor on the subscription login. Codex CLI on its own login second.
+     No local model arm.
 
 3. **Hub (agentic-engineering).** The band renders `exercise` as a "Do it" link and, when results exist, the same
    with/without table the patterns use. Results arrive as `data/track2/` (bundle + manifest with sha256 and
@@ -77,7 +79,7 @@ The new code is only: the task set, the practice overlays, a results exporter, a
    Results join concepts by id: `results/<concept-id>/<label>.json`, one measured concept per result set. The band
    lede changes to say which practices are measured.
 
-4. **Starter repo (new, public, name open).** A fresh small Go API + React/TypeScript app written to a contract,
+4. **Starter repo (new, public): `agentic-engineering-starter`.** A fresh small Go API + React/TypeScript app written to a contract,
    created with new git history (not a copy of an existing private repo's history). Layout: `app/` (frozen),
    `tasks/` (Harbor tasks with hidden tests), `practices/<concept-id>/` (the overlay plus `STEP.md`, the numbered
    steps a reader follows), `results/`. Learner tags (`step-01`...) apply overlays cumulatively for reading
@@ -103,10 +105,10 @@ and team rollout become hub notes (plain-text lessons), not measured practices, 
 
 | Phase | Work | Exit bar |
 |---|---|---|
-| P0 schema | agent-configs: allowed optional keys (`exercise`, `order`), `checks` `[]` only with `exercise`, `skill` path must exist, stale reviewed concepts **fail** export (not warn), `bundle_bytes` sort by order then id; tests. Hub: `catalogue.py` sort, `render_concept` exercise link, band lede, `verify.py` concept checks for the new keys; tests | `make verify` green in both repos; the six existing concepts render unchanged |
+| P0 schema | agent-configs: allowed optional key `exercise`, `checks` `[]` only with `exercise`, `skill` path must exist, stale reviewed concepts **fail** export (not warn); tests. Hub: `paths.json` `practices` order, `render_concept` exercise link, band lede, `verify.py` concept checks for the new key and the order list; tests | `make verify` green in both repos; the six existing concepts render unchanged |
 | P1 starter skeleton | New public repo: frozen app, 20 Harbor tasks with hidden tests, baseline arm on Claude Code (5 runs), leak check in CI | Baseline per-task results committed; rerun of a 5-task slice falls within the recorded spread |
 | P2 first practice end to end | `repo-context`: AGENTS.md template in agent-configs, overlay + `STEP.md`, with arm, results export to hub `data/track2/`, hub table | Hub shows `repo-context` with both arms' per-task numbers, or "no gain" with numbers |
-| P3 existing concepts | Add `exercise`/`order` to before-done, pre-pr-review, model-routing; **re-stamp each with `stamp.py`** (adding keys changes the review hash); measure each | Each re-stamped concept exports and shows its numbers |
+| P3 existing concepts | Add `exercise` to before-done, pre-pr-review, model-routing; **re-stamp each with `stamp.py`** (adding keys changes the review hash); measure each | Each re-stamped concept exports and shows its numbers |
 | P4 guard-effects | New hook artifact, concept, overlay, measurement | Same bar |
 | P5 notes and method | Method page (baseline, Harbor, metrics, variance) and the two notes | `make verify` green |
 
@@ -123,14 +125,27 @@ Each phase is one PR per repo, `make verify` green before merge.
 ## Cost
 
 Per practice: 2 arms x 20 tasks x 5 runs = 200 agent runs on one adapter, plus a 5-task pilot. Six practices with
-one adapter is about 1,200 runs; check usage limits before each full run and run the local arm only overnight.
+one adapter is about 1,200 runs; check usage limits before each full run.
 
-## Open questions
+## Decisions (owner, 2026-12-03)
 
-0. **Auth gate for P1 (check first).** There is no Anthropic API key. Confirm Harbor's `claude-code` agent runs
-   on the subscription login (an OAuth token passed into the container). If it cannot, Codex CLI on its login is
-   the first adapter instead, and Claude Code follows when a supported route exists.
-1. Starter repo name.
-2. Whether Codex CLI is the second adapter or the local model is.
-3. Whether to drop `order` and sort concepts by a path list in `paths.json` instead (keeps concept files free of
-   layout data, at the cost of a second place to edit).
+0. **Auth gate: yes, by code.** Harbor's `claude-code` agent (`src/harbor/agents/installed/claude_code.py`,
+   `_resolve_auth_env`, checked at `main` `fc5ab8eb84` and the installed 0.20.0) passes `CLAUDE_CODE_OAUTH_TOKEN`
+   into the container; with no API key the CLI uses it, and `CLAUDE_FORCE_OAUTH=1` drops any key. The token comes
+   from `claude setup-token` (subscription). Each run gets its own `CLAUDE_CONFIG_DIR`, so "clean agent config"
+   holds. A live smoke run with a real token is still due before P1; runs count against subscription limits.
+1. Starter repo: `agentic-engineering-starter`.
+2. Second adapter: Codex CLI. No local model arm.
+3. Order: a `practices` list in `paths.json`, not an `order` key in each concept.
+
+## P0 adversarial review (Codex, read-only, redacted copy without git history)
+
+Ten claims given to break; six held on inspection. Each finding was reproduced on the live branches before deciding.
+
+| Finding | Reproduced | Outcome |
+|---|---|---|
+| `exercise.repo` of `https://` passed both sides and rendered `href="https:///tree/<tag>"` | yes | Accepted: both sides now require an https URL with a host |
+| `practice: [1, 2, 3]` passed both sides and "fails to render" | accepted on both sides; the render does not fail (`esc` calls `str`) | Accepted as a validation gap: every bullet must be non-empty text |
+| Export writes `bundle.json` then `manifest.json`, so a failed second write leaves the first | only when `manifest.json` is a directory | Rejected: unchanged by P0, and every validation failure still writes nothing |
+| The hub accepts 2-option concept checks; export requires 3-4 | yes | Rejected: unchanged by P0; the hub is the more lenient reader and renders either |
+
