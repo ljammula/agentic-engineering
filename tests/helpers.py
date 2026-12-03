@@ -15,6 +15,7 @@ def make_site(tmp):
     shutil.copytree(FIXTURE, tmp / "data" / "aag")
     for name in ("paths.json", "catalogue.json"):
         shutil.copy(FIXTURE.parent / name, tmp / name)
+    shutil.copy(FIXTURE.parent / "prices.json", tmp / "prices.json")
     for pid in ("one", "two"):
         shutil.copytree(FIXTURE.parent / "patterns" / pid, tmp / "patterns" / pid)
     return tmp

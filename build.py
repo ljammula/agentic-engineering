@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from catalogue import load_catalogue, load_entries, load_paths, load_practices
+from cost import cost_per_correct, format_usd
 from diagram import glyph, render_diagram, render_legend, render_strip, sprite
 from notes import load_notes
 from trace_files import load_trace, step_stages, trace_script
@@ -310,6 +311,8 @@ def render_coverage(catalogue):
 def format_range(values, decimals=None):
     """One value, or "min-max" over the runs; `decimals` formats each value first (seconds)."""
     def show(value):
+        if callable(decimals):
+            return decimals(value)
         return str(value) if decimals is None else f"{value:.{decimals}f}"
     low, high = show(min(values)), show(max(values))
     return low if low == high else f"{low}-{high}"
@@ -336,14 +339,21 @@ def arm_range(result, arm, key):
     return format_range([run["arms"][arm][key] for run in result["runs"]])
 
 
+def cost_per_correct_range(result, arm):
+    """The cost per correct answer over the runs, or "-" when no run has a cost and a correct answer."""
+    values = [v for v in (cost_per_correct(run["arms"][arm]) for run in result["runs"]) if v is not None]
+    return format_range(values, format_usd) if values else "-"
+
+
 def render_measured_row(unit, result):
     cases = result["cases"]
     correct = " -&gt; ".join(f'{arm_range(result, arm, "correct")}/{cases}' for arm in ("without", "with"))
     calls = " -&gt; ".join(arm_range(result, arm, "calls") for arm in ("without", "with"))
+    cost = " -&gt; ".join(cost_per_correct_range(result, arm) for arm in ("without", "with"))
     return (
         f'<tr><th scope="row"><a href="#u-{esc(unit["id"])}">{esc(unit["title"])}</a></th>'
         f'<td>{esc(result["model"])}</td><td>{len(result["runs"])}</td>'
-        f"<td>{correct}</td><td>{calls}</td></tr>"
+        f"<td>{correct}</td><td>{calls}</td><td>{cost}</td></tr>"
     )
 
 
@@ -363,6 +373,7 @@ def render_measured(units):
         '<table class="result measured-table"><thead><tr>'
         '<th scope="col">Pattern</th><th scope="col">Model</th><th scope="col">Runs</th>'
         '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
+        '<th scope="col">Cost per correct, without -&gt; with</th>'
         "</tr></thead><tbody>" + body + "</tbody></table></div>"
         '<p class="muted measured-note">' + esc(band_note(len(r["runs"]) for _, r in rows)) + "</p></section>"
     )

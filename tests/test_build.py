@@ -146,9 +146,10 @@ class BuildTest(unittest.TestCase):
         band = page.split('id="measured"')[1].split("</section>")[0]
         self.assertIn(
             '<tr><th scope="row"><a href="#u-one">Native one</a></th><td>claude-cli:fixture</td>'
-            "<td>1</td><td>1/2 -&gt; 2/2</td><td>2 -&gt; 5</td></tr>",
+            "<td>1</td><td>1/2 -&gt; 2/2</td><td>2 -&gt; 5</td><td>0.00042 -&gt; 0.00052</td></tr>",
             band,
         )
+        self.assertIn('<th scope="col">Cost per correct, without -&gt; with</th>', band)
         self.assertEqual(band.count('<th scope="row">'), 1)
         self.assertIn(
             '<p class="muted measured-note">One run of each arm; a difference of one or two cases is within run-to-run noise.</p>',

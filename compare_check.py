@@ -1,9 +1,11 @@
 """The "comparisons valid" check: each compare.py is complete and each results/<label>.json is consistent with it."""
 import json
+import math
 import re
 from pathlib import Path
 
 from compare_load import ATTRIBUTES, load_compare
+from cost import PRICE_KEYS
 
 LABEL = re.compile(r"[a-z0-9-]+")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -141,8 +143,48 @@ def check_result(pid, path, ids):
     return problems
 
 
-def check_comparisons(root):
+def is_price(value):
+    """A finite number >= 0 (JSON allows Infinity and NaN, which would make every cost meaningless)."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0
+
+
+def check_price_entry(label, entry):
+    if not isinstance(entry, dict):
+        return [f"{label}: must be an object"]
+    problems = [f"{label}: keys must be exactly model, {', '.join(PRICE_KEYS)}, source, checked"] \
+        if set(entry) != {"model", *PRICE_KEYS, "source", "checked"} else []
+    if not (isinstance(entry.get("model"), str) and entry["model"]):
+        problems.append(f"{label}: model must be a non-empty string")
+    problems += [f"{label}: {k} must be a number >= 0" for k in PRICE_KEYS if not is_price(entry.get(k))]
+    if not (isinstance(entry.get("source"), str) and entry["source"].startswith("https://")):
+        problems.append(f"{label}: source must start with https://")
+    if not (isinstance(entry.get("checked"), str) and DATE.fullmatch(entry["checked"])):
+        problems.append(f"{label}: checked must be YYYY-MM-DD")
+    return problems
+
+
+def check_prices(root):
+    """prices.json (when present) is well formed, and every result label under patterns/*/results/ has a price."""
+    path = Path(root) / "prices.json"
+    prices = {}
+    if path.is_file():
+        try:
+            prices = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            return [f"prices.json: unreadable ({type(exc).__name__})"]
+        if not isinstance(prices, dict):
+            return ["prices.json: must be a JSON object"]
     problems = []
+    for label, entry in prices.items():
+        problems += check_price_entry(f"prices.json {label}", entry)
+    for result in sorted((Path(root) / "patterns").glob("*/results/*.json")):
+        if result.stem not in prices:
+            problems.append(f"result {result.parent.parent.name}/{result.name}: no price for label {result.stem} in prices.json")
+    return problems
+
+
+def check_comparisons(root):
+    problems = check_prices(root)
     for folder in sorted(p for p in (Path(root) / "patterns").glob("*") if p.is_dir()):
         results = sorted((folder / "results").glob("*.json"))
         if not (folder / "compare.py").is_file():

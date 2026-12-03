@@ -48,7 +48,7 @@ To use one elsewhere, copy `example.py` and `harness/model.py` into the same fol
 
 For some patterns the same cases run twice on one model, once without the pattern and once with it. The page shows, per
 model and arm: correct, errors, model calls, retries, input tokens (full price), cached input tokens, output tokens and seconds (a "With and without" table in the
-pattern, a row in the Measured band).
+pattern, a row in the Measured band). The table also shows cost and cost per correct answer at the API list prices in `prices.json`.
 
 ```text
 make compare P=<pattern id> LABEL=<label> [JOBS=4] [CASES=<n>] PYTHON=python3.12
