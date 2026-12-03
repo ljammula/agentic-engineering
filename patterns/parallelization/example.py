@@ -23,31 +23,35 @@ class ReadError(RuntimeError):
     """A read failed; the message names which one."""
 
 
-class Reads:
-    """The three independent reads. Each takes the order id and sleeps to simulate latency."""
-
-    def __init__(self, sleep=time.sleep, latency=LATENCY):
-        self.sleep = sleep
-        self.latency = latency
-
-    def order(self, order_id):
-        self.sleep(self.latency)
-        return f"order {order_id}: paid, shipped from warehouse 3, no delivery scan"
-
-    def timeline(self, order_id):
-        self.sleep(self.latency)
-        return f"timeline {order_id}: label created day 1, picked up day 2, last scan day 2 at hub B"
-
-    def carrier_candidates(self, order_id):
-        self.sleep(self.latency)
-        return f"carrier candidates {order_id}: misrouted parcel at hub C matches weight and postcode"
+def read_order(order_id, sleep=time.sleep):
+    sleep(LATENCY)
+    return f"order {order_id}: paid, shipped from warehouse 3, no delivery scan"
 
 
-def fan_out(reads, order_id, workers=3):
+def read_timeline(order_id, sleep=time.sleep):
+    sleep(LATENCY)
+    return f"timeline {order_id}: label created day 1, picked up day 2, last scan day 2 at hub B"
+
+
+def read_carrier_candidates(order_id, sleep=time.sleep):
+    sleep(LATENCY)
+    return f"carrier candidates {order_id}: misrouted parcel at hub C matches weight and postcode"
+
+
+READS = (read_order, read_timeline, read_carrier_candidates)
+
+
+def _named(reads):
+    """{name: read}: a mapping as given, or a sequence named by each function (`read_order` is "order")."""
+    if hasattr(reads, "items"):
+        return dict(reads)
+    return {read.__name__.removeprefix("read_"): read for read in reads}
+
+
+def fan_out(order_id, reads=READS, workers=3):
     """Run every read at once; return {name: text}. A failed read raises ReadError naming it."""
-    names = ("order", "timeline", "carrier_candidates")
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {name: pool.submit(getattr(reads, name), order_id) for name in names}
+        futures = {name: pool.submit(read, order_id) for name, read in _named(reads).items()}
         evidence = {}
         for name, future in futures.items():
             try:
@@ -57,10 +61,10 @@ def fan_out(reads, order_id, workers=3):
     return evidence
 
 
-def run(complete, reads, order_id, clock=time.monotonic):
+def run(complete, order_id, reads=READS, clock=time.monotonic):
     """Return {"diagnosis", "evidence", "seconds"}; raises ReadError before any model call if a read fails."""
     started = clock()
-    evidence = fan_out(reads, order_id)
+    evidence = fan_out(order_id, reads)
     seconds = clock() - started
     prompt = "\n".join(evidence.values())
     return {"diagnosis": complete(SYSTEM, prompt).strip(), "evidence": evidence, "seconds": seconds}
@@ -80,9 +84,8 @@ def _model_complete():
 
 
 if __name__ == "__main__":
-    reads = Reads()
-    result = run(_model_complete(), reads, sys.argv[1] if len(sys.argv) > 1 else "1042")
-    serial = reads.latency * len(result["evidence"])
+    result = run(_model_complete(), sys.argv[1] if len(sys.argv) > 1 else "1042")
+    serial = LATENCY * len(result["evidence"])
     print(f"{len(result['evidence'])} reads in {result['seconds']:.2f} s; one after another would take {serial:.2f} s")
     print(f"diagnosis: {result['diagnosis']}")
     assert result["seconds"] < serial, "the reads did not overlap"

@@ -67,8 +67,10 @@ def render(value, depth=RENDER_DEPTH):
 class Steps:
     """The ordered steps of one recording; `n` counts from 1."""
 
-    def __init__(self):
+    def __init__(self, trace_from=None):
         self.items = []
+        self.trace_from = trace_from  # example.trace_from: code steps count from this function's start
+        self.started = False
         self.model_label = None
         self.executing_tools = False  # between a model's tool calls and its next turn
         self._lock = threading.Lock()
@@ -82,8 +84,15 @@ class Steps:
 
     def records_code(self):
         """Code steps count once the run is under way: after the first model step, so import-time and set-up calls
-        are left out. (A call made while a tool runs is left out too; the monitor checks that when the call starts.)"""
+        are left out. (A call made while a tool runs is left out too; the monitor checks that when the call starts.)
+        With `trace_from` they count from the moment that function starts instead."""
+        if self.trace_from:
+            return self.started
         return any(s["actor"] == "model" for s in self.items)
+
+    def note_start(self, name):
+        if name == self.trace_from:
+            self.started = True
 
     def note_model(self, label):
         self.model_label = self.model_label or label
@@ -215,6 +224,7 @@ class CodeMonitor:
 
     def _start(self, code, offset):
         if self._wanted(code):
+            self._steps.note_start(code.co_name)
             frame = sys._getframe(1)
             self._open[frame] = (arguments_text(frame), self._steps.executing_tools)
 
@@ -296,10 +306,20 @@ def build_trace(path, steps, stdout, source, skip=()):
     }
 
 
+def example_spec(example_file):
+    """The `example` object of the pattern.json beside the example file."""
+    pattern = json.loads((Path(example_file).parent / "pattern.json").read_text(encoding="utf-8"))
+    return pattern["example"]
+
+
 def trace_skip(example_file):
     """`example.trace_skip` of the pattern: helper functions whose calls the trace leaves out."""
-    pattern = json.loads((Path(example_file).parent / "pattern.json").read_text(encoding="utf-8"))
-    return tuple(pattern["example"].get("trace_skip", ()))
+    return tuple(example_spec(example_file).get("trace_skip", ()))
+
+
+def trace_from(example_file):
+    """`example.trace_from` of the pattern: the function whose start begins the code steps (default: none)."""
+    return example_spec(example_file).get("trace_from")
 
 
 def record(pid, root=ROOT, inner=None, source=None, label=None):
@@ -314,7 +334,7 @@ def record(pid, root=ROOT, inner=None, source=None, label=None):
     _, file, expect, _ = found[0]
     path = str(Path(file).resolve())
     inner = inner or model_layer.model_from_env()
-    steps = Steps()
+    steps = Steps(trace_from(file))
     stdout = run_example(path, steps, inner)
     if stdout.startswith("SKIP:"):
         raise SystemExit(f"{pid}: the example skipped itself: {stdout.strip()}")
