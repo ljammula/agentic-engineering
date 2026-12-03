@@ -522,16 +522,26 @@ class VerifyTest(unittest.TestCase):
         self.built()
         deny = self.root / "deny.txt"
         deny.write_text("zzz\n")
-        (self.docs / "shot.png").write_bytes(png_bytes(b"IDAT")[:-3])
-        self.assertEqual(
-            verify.check_leaks(self.docs, self.data, deny),
-            [f"{self.docs / 'shot.png'} is not a well-formed PNG, not scanned"],
-        )
+        signature = b"\x89PNG\r\n\x1a\n"
+        malformed = {
+            "truncated": png_bytes(b"IDAT")[:-3],
+            "signature only": signature,
+            "no IEND": png_bytes(b"IDAT")[:-16],
+            "huge length": signature + (2**31).to_bytes(4, "big") + b"IHDR",
+            "not a png": b"GIF89a" + bytes(20),
+        }
+        for name, data in malformed.items():
+            with self.subTest(name):
+                (self.docs / "shot.png").write_bytes(data)
+                self.assertEqual(
+                    verify.check_leaks(self.docs, self.data, deny),
+                    [f"{self.docs / 'shot.png'} is not a well-formed PNG, not scanned"],
+                )
 
 
 def png_bytes(*kinds):
-    """A PNG signature followed by one 4-byte chunk of each kind (CRC not checked by the scan)."""
-    body = b"".join(len(b"data").to_bytes(4, "big") + k + b"data" + b"\0\0\0\0" for k in kinds)
+    """A PNG signature, then IHDR, one 4-byte chunk of each kind and IEND (CRC not checked by the scan)."""
+    body = b"".join(len(b"data").to_bytes(4, "big") + k + b"data" + b"\0\0\0\0" for k in (b"IHDR", *kinds, b"IEND"))
     return b"\x89PNG\r\n\x1a\n" + body
 
 

@@ -316,13 +316,14 @@ def png_text_chunks(data):
     """Names of the text metadata chunks in a PNG, or None when the bytes are not a well-formed PNG."""
     if not data.startswith(b"\x89PNG\r\n\x1a\n"):
         return None
-    found, pos = [], 8
+    kinds, pos = [], 8
     while pos + 8 <= len(data):
         length, kind = int.from_bytes(data[pos:pos + 4], "big"), data[pos + 4:pos + 8]
-        if kind in PNG_TEXT_CHUNKS:
-            found.append(kind.decode("ascii"))
+        kinds.append(kind)
         pos += 12 + length
-    return found if pos == len(data) else None
+    if pos != len(data) or not kinds or kinds[0] != b"IHDR" or kinds[-1] != b"IEND":
+        return None
+    return [k.decode("ascii") for k in kinds if k in PNG_TEXT_CHUNKS]
 
 
 def scan_file(f, words):

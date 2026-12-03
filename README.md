@@ -12,7 +12,8 @@ What it shows:
 - Eight patterns run on the same cases with and without the pattern, on Claude Haiku and Codex, 3 runs each, scored in code.
 - A pattern pays where the model misses without it: reflection lifts Haiku from 16-17 to 18-20 of 20 briefs; an agent loop
   lifts Codex from 16-19 to 33-36 of 40 questions.
-- Most others score the same either way; each result shows both arms' calls, tokens and seconds, so the price is visible.
+- Most others score within one case of each other either way; each result shows both arms' calls, tokens and seconds,
+  so the price is visible.
 
 Measured evidence comes from [agent-approval-gate](https://github.com/ljammula/agent-approval-gate); agent-building
 practices from [agent-configs](https://github.com/ljammula/agent-configs). Open `docs/index.html` directly (works from
@@ -37,7 +38,7 @@ AE_MODEL=claude-cli python3 patterns/prompt_chain/example.py
 OPENAI_BASE_URL=http://localhost:8080/v1 AE_MODEL=openai:<model> python3 patterns/prompt_chain/example.py
 ```
 
-Patterns with `requires_tools: true` (`tool_use`) take a `ToolModel` with native tool calling: only `openai:<model>` is one.
+Patterns with `requires_tools: true` (of those with an example: `tool_use`, `tool_interface_design`, `agents_as_tools`) take a `ToolModel` with native tool calling: only `openai:<model>` is one.
 On the other adapters their example prints `SKIP: ...` and exits 0.
 
 To use one elsewhere, copy `example.py` and `harness/model.py` into the same folder.
