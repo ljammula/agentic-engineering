@@ -506,6 +506,35 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(verify.check_leaks(self.docs, self.data, deny), [f"{self.docs / 'blob.bin'} is binary, not scanned"])
 
 
+    def test_leak_check_passes_a_png_without_text_chunks_and_flags_one_with_them(self):
+        self.built()
+        deny = self.root / "deny.txt"
+        deny.write_text("zzz\n")
+        (self.docs / "shot.png").write_bytes(png_bytes(b"IDAT"))
+        self.assertEqual(verify.check_leaks(self.docs, self.data, deny), [])
+        (self.docs / "shot.png").write_bytes(png_bytes(b"tEXt", b"IDAT"))
+        self.assertEqual(
+            verify.check_leaks(self.docs, self.data, deny),
+            [f"{self.docs / 'shot.png'} carries text metadata (tEXt); strip it"],
+        )
+
+    def test_leak_check_reports_a_malformed_png(self):
+        self.built()
+        deny = self.root / "deny.txt"
+        deny.write_text("zzz\n")
+        (self.docs / "shot.png").write_bytes(png_bytes(b"IDAT")[:-3])
+        self.assertEqual(
+            verify.check_leaks(self.docs, self.data, deny),
+            [f"{self.docs / 'shot.png'} is not a well-formed PNG, not scanned"],
+        )
+
+
+def png_bytes(*kinds):
+    """A PNG signature followed by one 4-byte chunk of each kind (CRC not checked by the scan)."""
+    body = b"".join(len(b"data").to_bytes(4, "big") + k + b"data" + b"\0\0\0\0" for k in kinds)
+    return b"\x89PNG\r\n\x1a\n" + body
+
+
 class ConfigsVerifyTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

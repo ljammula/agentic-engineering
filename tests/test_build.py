@@ -35,6 +35,16 @@ class BuildTest(unittest.TestCase):
         (self.root / "docs" / "style.css").write_text("body{}")
         self.assertEqual(build.stale(self.root), ["style.css"])
 
+    def test_share_card_image_ships_and_the_page_names_it(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        url = re.search(r'<meta property="og:image" content="([^"]+)">', page).group(1)
+        self.assertEqual(url, "https://ljammula.github.io/agentic-engineering/og.png")
+        shipped = (self.root / "docs" / "og.png").read_bytes()
+        self.assertEqual(shipped, (self.root / "src" / "og.png").read_bytes())
+        self.assertTrue(shipped.startswith(b"\x89PNG"))
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', page)
+        self.assertIn('<link rel="icon" href="data:image/svg+xml,', page)
+
     def test_check_names_a_missing_file(self):
         (self.root / "docs" / "index.html").unlink()
         self.assertEqual(build.stale(self.root), ["index.html"])

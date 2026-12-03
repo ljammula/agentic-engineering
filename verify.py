@@ -309,9 +309,31 @@ def check_tree_leaks(root, deny_path):
     return [p for f in tree_files(root, skip=deny_path) for p in scan_file(f, words)]
 
 
+PNG_TEXT_CHUNKS = {b"tEXt", b"zTXt", b"iTXt"}
+
+
+def png_text_chunks(data):
+    """Names of the text metadata chunks in a PNG, or None when the bytes are not a well-formed PNG."""
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return None
+    found, pos = [], 8
+    while pos + 8 <= len(data):
+        length, kind = int.from_bytes(data[pos:pos + 4], "big"), data[pos + 4:pos + 8]
+        if kind in PNG_TEXT_CHUNKS:
+            found.append(kind.decode("ascii"))
+        pos += 12 + length
+    return found if pos == len(data) else None
+
+
 def scan_file(f, words):
     if f.suffix.lower() == ".mp4":
         return []  # binary video: its captions file is scanned instead
+    if f.suffix.lower() == ".png":
+        # a screenshot of the page, whose text is scanned; only metadata chunks could carry text
+        chunks = png_text_chunks(f.read_bytes())
+        if chunks is None:
+            return [f"{f} is not a well-formed PNG, not scanned"]
+        return [f"{f} carries text metadata ({', '.join(chunks)}); strip it"] if chunks else []
     try:
         text = f.read_text(encoding="utf-8").lower()
     except UnicodeDecodeError:
