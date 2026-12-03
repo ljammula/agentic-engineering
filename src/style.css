@@ -375,3 +375,4 @@ select, input[type="search"] { font: inherit; padding: .5rem .6rem; color: var(-
 
 .notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; max-width: 46rem; }
 .note-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.share-link { margin: 0 0 .5rem; font-size: .85rem; }

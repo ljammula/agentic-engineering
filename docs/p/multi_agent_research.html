@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Multi-agent research system - Agentic engineering, measured</title>
+<meta name="description" content="A lead agent plans a research question, spawns subagents that each search in their own context in parallel, then combines their findings into one answer with citations.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multi-agent research system - Agentic engineering, measured">
+<meta property="og:description" content="A lead agent plans a research question, spawns subagents that each search in their own context in parallel, then combines their findings into one answer with citations.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/multi_agent_research.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Multi-agent research system</h1>
+<p class="unit-summary">A lead agent plans a research question, spawns subagents that each search in their own context in parallel, then combines their findings into one answer with citations.</p>
+<section><h2>Problem</h2><p>One agent working through a broad question fills its context with every search result, runs the directions one after another, and loses early findings as the window fills.</p></section>
+<section><h2>Flow</h2><ol><li>question --&gt; [1 plan] --&gt; 1-4 research questions (shape and count validated)</li><li>each question --&gt; [2 subagent, own context, concurrent] --&gt; findings, each with a source id it was actually given</li><li>findings --&gt; [3 synthesise] --&gt; answer citing source ids; a citation no finding backs is rejected</li></ol></section>
+<section><h2>Use it when</h2><p>The question is broad and splits into independent directions to search at once, and the answer is worth several times the cost of a single chat.</p></section>
+<section><h2>Not for</h2><p>tasks where every step depends on the last, or where agents need one shared context; the source reports multi-agent runs using about 15 times the tokens of a chat</p></section>
+<section><h2>Cost</h2><p>Many more tokens than one agent (the source measured about 15 times a chat), a plan call, one call per subagent and a synthesis call. A subagent that misreads a passage sends a wrong finding up, and the citation check only proves the source was supplied, not that it says that.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://www.anthropic.com/research/multi-agent-research-system" rel="noopener">How we built our multi-agent research system</a> <span class="muted">(vendor, 2025)</span></li><li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Building effective agents</a> <span class="muted">(vendor, 2024)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-multi_agent_research">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

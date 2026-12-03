@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tracing and observability - Agentic engineering, measured</title>
+<meta name="description" content="Record a trace for each run and spans for its model and tool calls so failures can be inspected afterward.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tracing and observability - Agentic engineering, measured">
+<meta property="og:description" content="Record a trace for each run and spans for its model and tool calls so failures can be inspected afterward.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/tracing_observability.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Tracing and observability</h1>
+<p class="unit-summary">Record a trace for each run and spans for its model and tool calls so failures can be inspected afterward.</p>
+<section><h2>Problem</h2><p>A final wrong answer hides which call failed, what it received, and how long each step took.</p></section>
+<section><h2>Flow</h2><ol><li>run --&gt; [trace] --&gt; trace_id</li><li>model/tool calls --&gt; [spans] --&gt; timings, sizes, errors</li><li>spans --&gt; [inspect] --&gt; locate failed step</li></ol></section>
+<section><h2>Use it when</h2><p>A multi-step agent needs an inspectable history to debug slow or failed runs.</p></section>
+<section><h2>Not for</h2><p>a one-off deterministic function where ordinary logs already show the cause</p></section>
+<section><h2>Cost</h2><p>Every span adds storage and operational work; prompt and reply sizes aid diagnosis but do not include token counts unless the model adapter exposes them.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://openai.github.io/openai-agents-python/tracing/" rel="noopener">Tracing - OpenAI Agents SDK</a> <span class="muted">(vendor, 2025)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-tracing_observability">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

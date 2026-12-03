@@ -388,6 +388,40 @@ class VerifyTest(unittest.TestCase):
         index.write_text(index.read_text().replace('src="app.js"', 'src="https://example.com/x.js"'))
         self.assertEqual(verify.check_no_external_loads(self.docs), ["<script> loads https://example.com/x.js"])
 
+    def test_pattern_pages_pass_when_built(self):
+        self.built()
+        self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]), [])
+
+    def test_pattern_page_with_a_script_fails(self):
+        self.built()
+        page = self.docs / "p" / "one.html"
+        page.write_text(page.read_text().replace("</body>", "<script>1</script></body>"))
+        self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]), ["p/one.html has a <script>"])
+
+    def test_pattern_page_with_an_external_stylesheet_fails(self):
+        self.built()
+        page = self.docs / "p" / "one.html"
+        page.write_text(page.read_text().replace("../style.css", "https://example.com/s.css"))
+        self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]),
+                         ["p/one.html: <link> loads https://example.com/s.css"])
+
+    def test_missing_pattern_page_fails(self):
+        self.built()
+        (self.docs / "p" / "two.html").unlink()
+        self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]), ["p/two.html is missing"])
+
+    def test_orphan_pattern_page_fails(self):
+        self.built()
+        (self.docs / "p" / "stray.html").write_text("<html></html>")
+        self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]), ["p/stray.html has no pattern"])
+
+    def test_pattern_page_whose_hub_target_is_gone_fails(self):
+        self.built()
+        index = self.docs / "index.html"
+        index.write_text(index.read_text().replace('id="u-two"', 'id="gone"'))
+        self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]),
+                         ["p/two.html links to u-two, which index.html lacks"])
+
     def test_outbound_text_link_is_allowed(self):
         self.built()
         index = self.docs / "index.html"

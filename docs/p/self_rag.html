@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Self-RAG - Agentic engineering, measured</title>
+<meta name="description" content="The model decides whether a question needs retrieval, grades each retrieved passage for relevance, and checks that its answer is supported by them, instead of always retrieving and always trusting the result.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Self-RAG - Agentic engineering, measured">
+<meta property="og:description" content="The model decides whether a question needs retrieval, grades each retrieved passage for relevance, and checks that its answer is supported by them, instead of always retrieving and always trusting the result.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/self_rag.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Self-RAG</h1>
+<p class="unit-summary">The model decides whether a question needs retrieval, grades each retrieved passage for relevance, and checks that its answer is supported by them, instead of always retrieving and always trusting the result.</p>
+<section><h2>Problem</h2><p>Plain retrieval fetches passages for every question, including ones that need none, and passes weak or off-topic passages to the model as if they were evidence, so the answer can state something the sources do not say.</p></section>
+<section><h2>Flow</h2><ol><li>question --&gt; [1 decide] --&gt; retrieve yes | no (code accepts only those words)</li><li>yes --&gt; [2 retrieve + grade] --&gt; top passages, each labelled relevant | irrelevant (unknown = irrelevant)</li><li>relevant passages --&gt; [3 answer] --&gt; answer citing passage ids, ids checked against the passages supplied</li><li>answer --&gt; [4 verify] --&gt; SUPPORTED | NOT; NOT retries once with a note, then &#x27;not enough information&#x27;</li></ol></section>
+<section><h2>Use it when</h2><p>Questions are a mix of ones that need your documents and ones that do not, and a confident answer the sources do not support costs more than a refusal.</p></section>
+<section><h2>Not for</h2><p>questions that always need the corpus (plain retrieval is cheaper), or checks that must be exact: the support check is itself a model judgement.</p></section>
+<section><h2>Cost</h2><p>A decision call, one grading call per passage, an answer call and a verify call, plus a retry on failure, where plain retrieval makes one call. The paper trains reflection tokens into the model; prompting for the same judgements is slower, and the grader can be wrong.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://arxiv.org/abs/2310.11511" rel="noopener">Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection</a> <span class="muted">(paper, 2023)</span></li><li><a href="https://arxiv.org/abs/2005.11401" rel="noopener">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a> <span class="muted">(paper, 2020)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-self_rag">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

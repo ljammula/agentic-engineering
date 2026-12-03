@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Durable execution - Agentic engineering, measured</title>
+<meta name="description" content="Record each finished step of a long run in a journal, so after a crash the run replays finished steps from the journal and continues from the failure point.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Durable execution - Agentic engineering, measured">
+<meta property="og:description" content="Record each finished step of a long run in a journal, so after a crash the run replays finished steps from the journal and continues from the failure point.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/durable_execution.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Durable execution</h1>
+<p class="unit-summary">Record each finished step of a long run in a journal, so after a crash the run replays finished steps from the journal and continues from the failure point.</p>
+<section><h2>Problem</h2><p>A multi-step run that dies at step 3 starts over from step 1, paying again for the model calls and repeating side effects it already made.</p></section>
+<section><h2>Flow</h2><ol><li>input --&gt; [1 extract] --&gt; journal(step 1, input hash)</li><li>journal --&gt; [2 reorder] --&gt; journal(step 2, input hash)   (crash here)</li><li>rerun: step 1, 2 replayed from journal (no model call) --&gt; [3 summary] --&gt; output</li></ol></section>
+<section><h2>Use it when</h2><p>A run has several costly or slow steps, or steps with side effects, and a crash or restart partway must not redo finished work.</p></section>
+<section><h2>Not for</h2><p>short single-call tasks; steps that cannot be recorded or made idempotent. Production needs a workflow engine such as Temporal, not a JSON file: concurrent workers, retries, timers and long waits are out of scope for this sketch</p></section>
+<section><h2>Cost</h2><p>A journal write per step, and storage that must survive the crash. Replay is only correct if each step is deterministic or its result is recorded and reused, and if side effects are idempotent; changing the pipeline&#x27;s code or inputs can orphan or wrongly reuse old entries. A workflow engine adds a service to run.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://docs.temporal.io/evaluate/understanding-temporal" rel="noopener">Understanding Temporal</a> <span class="muted">(vendor, 2025)</span></li><li><a href="https://docs.temporal.io/workflows" rel="noopener">Temporal Workflow (event history and replay)</a> <span class="muted">(vendor, 2025)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-durable_execution">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

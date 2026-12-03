@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Computer use - Agentic engineering, measured</title>
+<meta name="description" content="The agent observes a screen and sends bounded mouse or keyboard actions in a loop, checking each action against the current interface.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Computer use - Agentic engineering, measured">
+<meta property="og:description" content="The agent observes a screen and sends bounded mouse or keyboard actions in a loop, checking each action against the current interface.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/computer_use.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Computer use</h1>
+<p class="unit-summary">The agent observes a screen and sends bounded mouse or keyboard actions in a loop, checking each action against the current interface.</p>
+<section><h2>Problem</h2><p>A GUI task cannot be completed through a fixed text answer because the next action depends on the screen&#x27;s current state.</p></section>
+<section><h2>Flow</h2><ol><li>screen --&gt; [observe] --&gt; accessibility tree</li><li>tree --&gt; [choose action] --&gt; validate target and value</li><li>action --&gt; [apply] --&gt; updated screen --&gt; repeat (step cap)</li></ol></section>
+<section><h2>Use it when</h2><p>A task must interact with a graphical interface and each action can be checked against the current screen.</p></section>
+<section><h2>Not for</h2><p>work that has a direct API, or any run that would expose real credentials or unrestricted access to a user&#x27;s machine</p></section>
+<section><h2>Cost</h2><p>Screenshots or visual observations can use many tokens and each observe-act cycle adds latency. Use a sandboxed VM without real credentials; the simulated example does not establish a production security boundary.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://www.anthropic.com/news/3-5-models-and-computer-use" rel="noopener">Computer use, Claude 3.5 Sonnet, and Claude 3.5 Haiku</a> <span class="muted">(vendor, 2024)</span></li><li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" rel="noopener">Computer use tool - Claude Platform Docs</a> <span class="muted">(vendor, 2024)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-computer_use">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

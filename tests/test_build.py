@@ -494,6 +494,30 @@ class TraceFilesTest(unittest.TestCase):
         self.assertEqual(build.stale(self.root), [])
         self.assertFalse((self.root / "docs" / "traces" / "gone.js").exists())
 
+    def test_a_page_is_built_for_every_pattern(self):
+        build.write(self.root)
+        for pid in ("one", "two"):
+            page = (self.root / "docs" / "p" / f"{pid}.html").read_text()
+            self.assertIn(f"https://ljammula.github.io/agentic-engineering/p/{pid}.html", page)
+            self.assertIn(f"../index.html#u-{pid}", page)
+        index = (self.root / "docs" / "index.html").read_text()
+        self.assertIn('<link rel="icon" href="data:image/svg+xml,', index)
+        app = (self.root / "docs" / "app.js").read_text()
+        self.assertIn('href: "p/" + u.id + ".html", text: "Share link"', app)
+
+    def test_check_names_a_stale_missing_or_orphan_pattern_page(self):
+        build.write(self.root)
+        page = self.root / "docs" / "p" / "one.html"
+        page.write_text("old")
+        self.assertEqual(build.stale(self.root), ["p/one.html"])
+        page.unlink()
+        self.assertEqual(build.stale(self.root), ["p/one.html"])
+        build.write(self.root)
+        (self.root / "docs" / "p" / "gone.html").write_text("x")
+        self.assertEqual(build.stale(self.root), ["p/gone.html"])
+        build.write(self.root)
+        self.assertFalse((self.root / "docs" / "p" / "gone.html").exists())
+
     def test_the_player_scripts_ship_and_load_before_app(self):
         build.write(self.root)
         page = (self.root / "docs" / "index.html").read_text()

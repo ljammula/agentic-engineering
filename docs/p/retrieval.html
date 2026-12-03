@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Knowledge retrieval (RAG) - Agentic engineering, measured</title>
+<meta name="description" content="Fetch relevant documents from an external store at query time and put them in the prompt, so the answer rests on current, citable sources rather than on model weights alone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Knowledge retrieval (RAG) - Agentic engineering, measured">
+<meta property="og:description" content="Fetch relevant documents from an external store at query time and put them in the prompt, so the answer rests on current, citable sources rather than on model weights alone.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/retrieval.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Knowledge retrieval (RAG)</h1>
+<p class="unit-summary">Fetch relevant documents from an external store at query time and put them in the prompt, so the answer rests on current, citable sources rather than on model weights alone.</p>
+<section><h2>Problem</h2><p>A refund proposal written from the model&#x27;s memory of the policy cites sections that do not exist, and nothing checks the citation.</p></section>
+<section><h2>Flow</h2><ol><li>claim code + ticket category + order status --&gt; [1 query] --&gt; search terms</li><li>terms --&gt; [2 retrieve] --&gt; policy sections</li><li>sections --&gt; [3 include] --&gt; prompt (untrusted text) + the ids found</li><li>a refund&#x27;s evidence --&gt; guardrails check the citation --&gt; a retrieved section: go on | not: person</li></ol></section>
+<section><h2>Use it when</h2><p>The answer depends on private, changing or very large knowledge the model was not trained on.</p></section>
+<section><h2>Not for</h2><p>facts that live in a system and change (use a read tool), or a corpus too large to keep the terms coded</p></section>
+<section><h2>Cost</h2><p>A search read on every task and about 1,800 more prompt characters; a miss returns the wrong sections and the playbook must send it to a person. A citation proves the section was retrieved, not that it supports the decision.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://www.anthropic.com/research/building-effective-agents" rel="noopener">Building effective agents</a> <span class="muted">(vendor, 2024)</span></li><li><a href="https://doi.org/10.1007/978-3-032-01402-3" rel="noopener">Agentic Design Patterns, ch. 14: Knowledge Retrieval (RAG)</a> <span class="muted">(book, 2025)</span></li><li><a href="https://arxiv.org/abs/2005.11401" rel="noopener">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a> <span class="muted">(paper, 2020)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-retrieval">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

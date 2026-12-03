@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>LLM-as-judge - Agentic engineering, measured</title>
+<meta name="description" content="A model compares two answers against a question and names the better one; code runs the comparison in both orders and accepts only a verdict that survives the swap.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LLM-as-judge - Agentic engineering, measured">
+<meta property="og:description" content="A model compares two answers against a question and names the better one; code runs the comparison in both orders and accepts only a verdict that survives the swap.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/llm_as_judge.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>LLM-as-judge</h1>
+<p class="unit-summary">A model compares two answers against a question and names the better one; code runs the comparison in both orders and accepts only a verdict that survives the swap.</p>
+<section><h2>Problem</h2><p>Open-ended answers have no exact string to test against, and a judge model tends to favour whichever answer it sees first, so one verdict can reflect position rather than quality.</p></section>
+<section><h2>Flow</h2><ol><li>question + answer A + answer B --&gt; [1 judge] --&gt; winner in order (A,B)</li><li>question + answer B + answer A --&gt; [2 judge swapped] --&gt; winner in order (B,A), mapped back</li><li>both verdicts --&gt; [3 accept] --&gt; winner if they agree | tie</li></ol></section>
+<section><h2>Use it when</h2><p>You need to rank or grade free-text outputs at a scale a person cannot read, and there is no exact answer to compare with.</p></section>
+<section><h2>Not for</h2><p>answers code can check exactly (a number, a schema), or decisions where a wrong grade is costly and no person samples the judge&#x27;s work</p></section>
+<section><h2>Cost</h2><p>Two judge calls per comparison, a judge that still shares the biases of the model it grades (such as favouring longer answers), and a tie rate that rises when the judge is unsure.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://arxiv.org/abs/2306.05685" rel="noopener">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</a> <span class="muted">(paper, 2023)</span></li><li><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests" rel="noopener">Define success criteria and build evaluations</a> <span class="muted">(vendor, 2025)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-llm_as_judge">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

@@ -10,9 +10,11 @@ from catalogue import load_catalogue, load_entries, load_paths, load_practices
 from cost import cost_per_correct, format_usd
 from diagram import glyph, render_diagram, render_legend, render_strip, sprite
 from notes import load_notes
+from pattern_pages import FAVICON_HREF, render as render_pattern_page
 from trace_files import load_extra_traces, load_trace, step_stages, trace_script
 
 ROOT = Path(__file__).resolve().parent
+SITE_URL = "https://ljammula.github.io/agentic-engineering/"
 PURPOSE = (
     "Agent design patterns, each tested on the same tasks with and without the pattern. "
     "Refresh the concept, quiz yourself, then see what the pattern did to the numbers."
@@ -491,6 +493,7 @@ def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, 
         "summary": "",
     }
     values = {
+        "FAVICON": FAVICON_HREF,
         "PURPOSE": esc(PURPOSE),
         "STATS": render_stats(bundle, concepts, notes),
         "SOURCE": render_source(manifest, configs_manifest if concepts else None),
@@ -548,6 +551,7 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
         ".nojekyll": b"",
     }
     files.update(video_files(root, data_dir, manifest))
+    files.update({f'p/{u["id"]}.html': render_pattern_page(u, SITE_URL).encode("utf-8") for u in bundle["units"]})
     diagrams = {u["id"]: u.get("diagram") for u in bundle["units"]}
     files.update({f"traces/{pid}.js": trace_script(pid, t, extras.get(pid), diagrams[pid]).encode("utf-8")
                   for pid, t in traces.items()})
@@ -578,9 +582,11 @@ def write(root=ROOT, data_dir="data/aag"):
 
 
 def extra_trace_files(root, files):
-    """docs/traces/ files no pattern's trace produces any more, as docs-relative paths."""
-    folder = Path(root) / "docs" / "traces"
-    found = [f"traces/{p.name}" for p in sorted(folder.glob("*")) if p.is_file()] if folder.is_dir() else []
+    """docs/traces/ and docs/p/ files nothing produces any more, as docs-relative paths."""
+    found = []
+    for sub in ("traces", "p"):
+        folder = Path(root) / "docs" / sub
+        found += [f"{sub}/{p.name}" for p in sorted(folder.glob("*")) if p.is_file()] if folder.is_dir() else []
     return [name for name in found if name not in files]
 
 

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Exception handling and recovery - Agentic engineering, measured</title>
+<meta name="description" content="Detect failed tool calls and bad outputs, then retry, fall back, repair state or escalate instead of letting the failure pass silently down the run.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Exception handling and recovery - Agentic engineering, measured">
+<meta property="og:description" content="Detect failed tool calls and bad outputs, then retry, fall back, repair state or escalate instead of letting the failure pass silently down the run.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/exception_handling.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Exception handling and recovery</h1>
+<p class="unit-summary">Detect failed tool calls and bad outputs, then retry, fall back, repair state or escalate instead of letting the failure pass silently down the run.</p>
+<section><h2>Problem</h2><p>A tool that times out, bad JSON from the model, or a model error can leave a task claimed forever.</p></section>
+<section><h2>Flow</h2><ol><li>step fails --&gt; [1 classify fault] --&gt; timeout | bad JSON | model error</li><li>any fault --&gt; [2 escalate] --&gt; task released</li></ol></section>
+<section><h2>Use it when</h2><p>Steps can fail transiently or permanently and the run must still end in a known, safe state.</p></section>
+<section><h2>Not for</h2><p>faults that are safe to ignore</p></section>
+<section><h2>Cost</h2><p>Extra code for every fault, and an escalation is work for a person.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://doi.org/10.1007/978-3-032-01402-3" rel="noopener">Agentic Design Patterns, ch. 12: Exception Handling and Recovery</a> <span class="muted">(book, 2025)</span></li><li><a href="https://arxiv.org/abs/2503.13657" rel="noopener">Why Do Multi-Agent LLM Systems Fail?</a> <span class="muted">(paper, 2025)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-exception_handling">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

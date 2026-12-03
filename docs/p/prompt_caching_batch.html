@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Prompt caching and batch - Agentic engineering, measured</title>
+<meta name="description" content="Keep repeated context at a stable prompt prefix and group independent small questions into one request when the latency target permits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prompt caching and batch - Agentic engineering, measured">
+<meta property="og:description" content="Keep repeated context at a stable prompt prefix and group independent small questions into one request when the latency target permits.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/prompt_caching_batch.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Prompt caching and batch</h1>
+<p class="unit-summary">Keep repeated context at a stable prompt prefix and group independent small questions into one request when the latency target permits.</p>
+<section><h2>Problem</h2><p>Repeated instructions and reference data consume input work on every call, while separate tiny calls add overhead.</p></section>
+<section><h2>Flow</h2><ol><li>shared instructions + reference --&gt; [1 prefix] --&gt; the same leading bytes in every call</li><li>questions --&gt; [2 batch] --&gt; one call returning [{id, answer}, ...]</li><li>items --&gt; [3 check] --&gt; keep known, unrepeated, well-formed answers; re-ask the rest one at a time</li></ol></section>
+<section><h2>Use it when</h2><p>Calls share a large byte-identical prefix and the questions are independent with a compatible latency target.</p></section>
+<section><h2>Not for</h2><p>interactive work where batch API latency, which can extend to hours, is unacceptable, or calls with changing shared context</p></section>
+<section><h2>Cost</h2><p>A stable prefix only enables a provider cache; it does not control cache policy. Batching can reduce request count but increases response validation and retry work. A CLI harness adds per-call overhead; see notes/cli-harness-overhead.md.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" rel="noopener">Prompt caching - Claude Platform Docs</a> <span class="muted">(vendor, 2025)</span></li><li><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" rel="noopener">Batch processing - Claude Platform Docs</a> <span class="muted">(vendor, 2025)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-prompt_caching_batch">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>

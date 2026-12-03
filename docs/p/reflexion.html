@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Reflexion - Agentic engineering, measured</title>
+<meta name="description" content="After a failed attempt that an external check judged, the model writes a short lesson in words; the lessons, not the old attempts, are stored and given to the next trial.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d1117'/%3E%3Cpath d='M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z' fill='%2379c0ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reflexion - Agentic engineering, measured">
+<meta property="og:description" content="After a failed attempt that an external check judged, the model writes a short lesson in words; the lessons, not the old attempts, are stored and given to the next trial.">
+<meta property="og:url" content="https://ljammula.github.io/agentic-engineering/p/reflexion.html">
+<meta property="og:image" content="https://ljammula.github.io/agentic-engineering/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main class="pattern-page">
+<p><a href="../index.html#map">All patterns</a></p>
+<h1>Reflexion</h1>
+<p class="unit-summary">After a failed attempt that an external check judged, the model writes a short lesson in words; the lessons, not the old attempts, are stored and given to the next trial.</p>
+<section><h2>Problem</h2><p>A retry that repeats the same prompt repeats the same mistake, and a retry that carries the whole failed transcript spends its context on the error instead of on the fix.</p></section>
+<section><h2>Flow</h2><ol><li>task + lessons so far --&gt; [1 attempt] --&gt; an answer</li><li>answer --&gt; [2 judge] --&gt; external check by code: solved | list of failed constraints</li><li>failed --&gt; [3 reflect] --&gt; one-sentence lesson --&gt; memory</li><li>memory --&gt; next trial (at most 4) | stop unsolved</li></ol></section>
+<section><h2>Use it when</h2><p>The task is tried more than once and something outside the model (tests, a checker, an environment) says exactly what failed.</p></section>
+<section><h2>Not for</h2><p>tasks with no external signal, where the model would judge its own failure, or one-shot tasks that cannot be retried</p></section>
+<section><h2>Cost</h2><p>Up to 4 attempts plus up to 3 reflection calls instead of 1 call; a vague or wrong lesson sends later trials the wrong way, and the memory grows with every failure unless it is capped.</p></section>
+<section><h2>References</h2><ul class="linklist"><li><a href="https://arxiv.org/abs/2303.11366" rel="noopener">Reflexion: Language Agents with Verbal Reinforcement Learning</a> <span class="muted">(paper, 2023)</span></li><li><a href="https://arxiv.org/abs/2303.17651" rel="noopener">Self-Refine: Iterative Refinement with Self-Feedback</a> <span class="muted">(paper, 2023)</span></li></ul></section>
+<p><a class="hub-link" href="../index.html#u-reflexion">Open in the hub: concept, quiz, recorded run and measured results</a></p>
+</main>
+</body>
+</html>
