@@ -52,7 +52,7 @@ is skipped). `LIVE_LOG=<path>` also writes each run's output to that file. `make
 | `correct(answer, case)` | decided in code only, the same function for both arms |
 
 Patterns with a comparison (cases): `agent_loop` (40: 20 fact + exact-arithmetic, 20 hard tier), `llm_as_judge` (20),
-`prompt_injection_defences` (20), `reflection` (20), `retrieval` (15 over a 40-document corpus), `routing` (20),
+`prompt_injection_defences` (20), `reflection` (20), `retrieval` (35: 15 over a 40-document corpus, 20 hard tier over 600 documents in `hard_corpus.py`), `routing` (20),
 `self_consistency` (20), `structured_outputs` (20). Each has `claude-haiku` and `codex-gpt-6-luna` results, 3 runs each.
 
 

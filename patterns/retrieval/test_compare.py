@@ -15,15 +15,32 @@ class FakeComplete:
 
 
 class CompareTest(unittest.TestCase):
-    def test_forty_documents_and_fifteen_questions_with_unique_ids(self):
+    def test_fifteen_easy_and_twenty_hard_questions_with_unique_ids(self):
         self.assertEqual(list(compare.CORPUS), [f"d{i}" for i in range(1, 41)])
-        self.assertEqual(len({c["id"] for c in compare.CASES}), 15)
-        self.assertEqual(len({c["doc"] for c in compare.CASES}), 15)
+        self.assertEqual(list(compare.HARD_CORPUS), [f"d{i}" for i in range(1, 601)])
+        self.assertEqual([c["id"] for c in compare.CASES], [f"rt{i:02d}" for i in range(1, 36)])
+        self.assertEqual([c["tier"] for c in compare.CASES], ["easy"] * 15 + ["hard"] * 20)
+        self.assertEqual(len({(c["tier"], c["doc"]) for c in compare.CASES}), 35)
 
     def test_each_fact_is_in_exactly_its_document_and_in_no_other(self):
         for case in compare.CASES:
-            holders = [i for i, text in compare.CORPUS.items() if re.search(case["answer"], text, re.IGNORECASE)]
+            corpus = compare.corpus(case)
+            holders = [i for i, text in corpus.items() if re.search(case["answer"], text, re.IGNORECASE)]
             self.assertEqual(holders, [case["doc"]], case["id"])
+
+    def test_hard_documents_differ_from_their_siblings_only_in_town_and_number(self):
+        for case in (c for c in compare.CASES if c["tier"] == "hard"):
+            town = re.search(r"the (\w+) ", case["question"]).group(1)
+            text = compare.HARD_CORPUS[case["doc"]]
+            self.assertIn(f"The {town} ", text, case["id"])
+            shape = re.sub(r"The \w+ |[\d,]+", "", text)
+            siblings = [t for t in compare.HARD_CORPUS.values() if re.sub(r"The \w+ |[\d,]+", "", t) == shape]
+            self.assertEqual(len(siblings), 25, case["id"])
+
+    def test_bm25_keeps_every_hard_answer_document_in_the_top_three(self):
+        # the tier tests the whole-corpus arm, not a retrieval miss: the with arm always gets the right document
+        for case in (c for c in compare.CASES if c["tier"] == "hard"):
+            self.assertIn(case["doc"], example.retrieve(case["question"], compare.HARD_CORPUS), case["id"])
 
     def test_the_facts_are_the_ones_the_questions_ask_for(self):
         literal = {  # case id -> the fact, written here from the question and checked against the document text
@@ -32,8 +49,19 @@ class CompareTest(unittest.TestCase):
             "rt11": "11.6 kilometres", "rt12": "3 metres deep", "rt13": "9 florins", "rt14": "412 millimetres",
             "rt15": "140 tonnes",
         }
-        for case in compare.CASES:
+        for case in (c for c in compare.CASES if c["tier"] == "easy"):
             self.assertIn(literal[case["id"]], compare.CORPUS[case["doc"]], case["id"])
+
+    def test_a_hard_answer_is_the_only_number_in_the_document_that_holds_every_word_of_the_question(self):
+        skip = {"many", "does", "did", "have", "sell"}  # question words, and the one verb whose stem changes (sold)
+        for case in (c for c in compare.CASES if c["tier"] == "hard"):
+            text = compare.HARD_CORPUS[case["doc"]]
+            words = [w for w in re.findall(r"[A-Za-z]{4,}", case["question"]) if w.lower() not in skip]
+            for word in words:  # a 4-letter stem, so carry/carries and count/counted match
+                self.assertIn(word.lower()[:4], text.lower(), (case["id"], word))
+            numbers = re.findall(r"\d[\d,]*", text)
+            self.assertEqual(len(numbers), 1, case["id"])
+            self.assertRegex(numbers[0], f"^{case['answer']}$", case["id"])
 
     def test_without_puts_every_document_in_one_prompt(self):
         fake = FakeComplete(["The bell rings at 06:30 [d3]."])
@@ -44,6 +72,12 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(prompt.count("\n[d"), 40)
         self.assertIn("[d40] Pellowick had 5,930 residents", prompt)
         self.assertTrue(prompt.endswith(f"Question: {case['question']}"))
+
+    def test_without_puts_the_hard_corpus_in_one_prompt_for_a_hard_case(self):
+        fake = FakeComplete(["n/a"])
+        case = next(c for c in compare.CASES if c["tier"] == "hard")
+        compare.without(fake, case)
+        self.assertEqual(fake.calls[0][1].count("\n[d"), 600)
 
     def test_with_pattern_gives_the_model_only_retrieved_documents_and_checks_citations(self):
         case = compare.CASES[0]

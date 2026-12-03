@@ -11,7 +11,8 @@ What it shows:
 
 - Eight patterns run on the same cases with and without the pattern, on Claude Haiku and Codex, 3 runs each, scored in code.
 - A pattern pays where the model misses without it: reflection lifts Haiku from 16-17 to 18-20 of 20 briefs; an agent loop
-  lifts Codex from 16-19 to 33-36 of 40 questions.
+  lifts Codex from 16-19 to 33-36 of 40 questions; retrieval lifts Codex from 14-16 to 20 of 20 questions over 600
+  near-identical documents.
 - Most others score within one case of each other either way; each result shows both arms' calls, tokens and seconds,
   so the price is visible.
 
