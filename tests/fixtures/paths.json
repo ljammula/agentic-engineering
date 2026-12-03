@@ -48,5 +48,9 @@
     }
    ]
   }
+ ],
+ "practices": [
+  "alpha-rule",
+  "beta-rule"
  ]
 }
