@@ -10,8 +10,8 @@ const units = [
   { id: "e_title", title: "Loop runner", aliases: [], canonical: "", summary: "", problem: "", use_when: "" },
 ];
 
-test("tiers: title prefix 8 > title/alias/id/canonical substring 4 > summary 2 > problem 1", () => {
-  // e_title 8 (title prefix); c_can 4 (canonical) and human_in_the_loop 4 (id substring) tie in input order; b_sum 2; a_plain 1
+test("tiers: title prefix 10 > title/alias/id/canonical substring 4 > summary 2 > problem 1", () => {
+  // e_title 10 (title prefix); c_can 4 (canonical) and human_in_the_loop 4 (id substring) tie in input order; b_sum 2; a_plain 1
   assert.deepEqual(rank("loop", units), ["e_title", "c_can", "human_in_the_loop", "b_sum", "a_plain"]);
 });
 
@@ -24,6 +24,14 @@ test("alias prefix scores 8", () => {
   assert.deepEqual(rank("hit", units), ["human_in_the_loop"]);
 });
 
+test("a title prefix beats an alias prefix", () => {
+  const us = [
+    { id: "prompt_injection_defences", title: "Prompt injection defences", aliases: ["plan-then-execute"] },
+    { id: "planning", title: "Planning", aliases: [] },
+  ];
+  assert.deepEqual(rank("plan", us), ["planning", "prompt_injection_defences"]); // 10 vs 8
+});
+
 test("every token must match (AND)", () => {
   assert.deepEqual(rank("loop runner", units), ["e_title"]);
   assert.deepEqual(rank("loop zzz", units), []);
@@ -34,7 +42,7 @@ test("scores add across tokens", () => {
     { id: "x", title: "Aa", summary: "foo bar" },
     { id: "y", title: "Foo", summary: "bar" },
   ];
-  assert.deepEqual(rank("foo bar", us), ["y", "x"]); // y: 8+2, x: 2+2
+  assert.deepEqual(rank("foo bar", us), ["y", "x"]); // y: 10+2, x: 2+2
 });
 
 test("ties keep input order", () => {
@@ -55,7 +63,7 @@ test("missing, null and non-string fields do not throw", () => {
   ];
   assert.deepEqual(rank("match", us), ["n"]);
   assert.deepEqual(rank("alt", us), ["n"]);
-  assert.deepEqual(rank("m", us), ["m", "n"]);
+  assert.deepEqual(rank("m", us), ["n", "m"]); // n: title prefix 10; m: id prefix 8
 });
 
 test("query is case-insensitive", () => {

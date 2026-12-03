@@ -23,7 +23,8 @@ function fields(unit) {
 
 // Best single score of one token on one unit; 0 means no match.
 function tokenScore(token, f) {
-  if (f.title.startsWith(token) || f.names.some((n) => n.startsWith(token))) return 8;
+  if (f.title.startsWith(token)) return 10;  // a title beats an alias ("plan": Planning over plan-then-execute)
+  if (f.names.some((n) => n.startsWith(token))) return 8;
   if (f.title.includes(token) || f.names.some((n) => n.includes(token)) || f.canonical.includes(token)) return 4;
   if (f.summary.includes(token)) return 2;
   if (f.rest.some((s) => s.includes(token))) return 1;
