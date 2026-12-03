@@ -446,6 +446,8 @@ def check_pattern_fields(path, pattern):
     reviewed = pattern.get("reviewed")
     if not (isinstance(reviewed, dict) and reviewed.get("by") and reviewed.get("date")):
         problems.append(f"{label}: not reviewed (needs reviewed.by and reviewed.date)")
+    if not isinstance(pattern.get("capstone", False), bool):
+        problems.append(f"{label}: capstone must be true or false")
     problems += check_pitch(label, pattern.get("pitch"))
     if pattern.get("example") is not None:
         problems += check_example(path, label, pattern["example"])

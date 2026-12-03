@@ -76,7 +76,8 @@
     "voyager_skill_library",
     "computer_use",
     "agent_skills",
-    "multi_agent_research"
+    "multi_agent_research",
+    "capstone_refund_desk"
    ],
    "requires": [
     "foundations"

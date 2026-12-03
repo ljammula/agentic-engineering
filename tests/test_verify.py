@@ -83,6 +83,12 @@ class CheckPatternsTest(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertTrue(problems[0].startswith("pattern solo: example expect is not a valid regex"))
 
+    def test_capstone_flag_must_be_boolean(self):
+        self.edit(lambda p: p.update(capstone=True))
+        self.assertEqual(verify.check_patterns(self.root), [])
+        self.edit(lambda p: p.update(capstone="yes"))
+        self.assertEqual(verify.check_patterns(self.root), ["pattern solo: capstone must be true or false"])
+
     def test_unreviewed_pattern_fails(self):
         self.edit(lambda p: p.pop("reviewed"))
         self.assertEqual(

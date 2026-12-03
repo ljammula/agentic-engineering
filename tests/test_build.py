@@ -235,6 +235,13 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn("Pattern: Native one\\n<", page)
         self.assertTrue((self.root / "docs" / "explain.js").is_file())
 
+    def test_capstone_is_badged_and_left_out_of_the_pattern_count(self):
+        edit_json(self.root / "patterns" / "one" / "pattern.json", lambda p: p.update(capstone=True))
+        build.write(self.root)
+        page = (self.root / "docs" / "index.html").read_text()
+        self.assertIn("<b>1</b> patterns", page)
+        self.assertEqual(page.count('<span class="badge state-implemented">capstone</span>'), 1)
+
     def test_learn_prompt_escapes_angle_brackets(self):
         edit_json(self.root / "patterns" / "one" / "pattern.json", lambda p: p.update(cost="a <b> cost"))
         build.write(self.root)
@@ -363,6 +370,13 @@ class NotesAndCoverageTest(unittest.TestCase):
             page = build.build_files(root)["index.html"].decode()
         self.assertIn('id="n-plain"', page)
         self.assertNotIn('<option value="notes">', page)
+
+    def test_coverage_leaves_out_a_capstone_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_site(tmp)
+            edit_json(root / "catalogue.json", lambda c: c["patterns"][0].update(capstone=True))
+            band = build.build_files(root)["index.html"].decode().split('id="coverage"')[1].split("</section>")[0]
+        self.assertIn("1 of 2 patterns written", band)
 
     def test_notes_band_follows_choosing_without_concepts(self):
         page = self.page(True)
