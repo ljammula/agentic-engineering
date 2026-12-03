@@ -39,6 +39,12 @@ class RenderTest(unittest.TestCase):
         self.assertIn("1 of them are measured", lede)
         self.assertNotIn("Unlike the patterns above", lede)
 
+    def test_unsafe_row_only_when_any(self):
+        m = practice()
+        self.assertNotIn("Unsafe actions", build.render_practice_result(m))
+        m["without"]["unsafe_executed"], m["with"]["unsafe_executed"] = [4, 6], [0, 0]
+        self.assertIn("Unsafe actions executed</th><td>4-6 -&gt; 0</td>", build.render_practice_result(m))
+
     def test_unmeasured_lede_unchanged(self):
         lede = build.render_building([concept()], {"commit": "abc"})
         self.assertIn("Unlike the patterns above, they are practices, not measured results.", lede)

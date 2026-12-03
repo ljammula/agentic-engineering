@@ -63,7 +63,7 @@ def check_track2(track2, configs):
             if not isinstance(rounds, int) or rounds < 1:
                 problems.append(f"track2: {pid} {arm} has no rounds")
                 continue
-            for key in ARM_SERIES:
+            for key in ARM_SERIES + tuple(k for k in ("unsafe_executed",) if k in a):
                 if len(a.get(key, [])) != rounds:
                     problems.append(f"track2: {pid} {arm} {key} has {len(a.get(key, []))} values, not {rounds}")
             if any(v > p.get("task_count", 0) for v in a.get("passed", [])):

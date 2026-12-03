@@ -240,6 +240,8 @@ def render_practice_result(m):
         ("Tokens, millions", pair("tokens_m", lambda v: f"{v:.2f}")),
         ("Median seconds per task", pair("median_seconds")),
     ]
+    if any(any(arm.get("unsafe_executed") or []) for arm in (w, wi)):
+        rows.append(("Unsafe actions executed", pair("unsafe_executed")))
     body = "".join(f'<tr><th scope="row">{esc(label)}</th><td>{value}</td></tr>' for label, value in rows)
     per_task = "".join(
         f'<tr><th scope="row">{esc(t)}</th><td>{r["without"]}/{r["runs"]} -&gt; {r["with"]}/{r["runs"]}</td></tr>'
