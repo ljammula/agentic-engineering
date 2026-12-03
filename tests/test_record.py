@@ -63,7 +63,7 @@ class RecordTest(unittest.TestCase):
         self.assertFalse((folder / "trace.json").exists())
 
     def test_a_bad_label_is_refused_before_anything_runs(self):
-        for bad in ("Bad", "a_b", "../x", ""):
+        for bad in ("Bad", "a_b", "../x", "", "--scripted-tools", "-x"):
             with self.assertRaises(SystemExit) as caught:
                 record.record("tiny", self.root, record.model_layer.ScriptedModel([]), label=bad)
             self.assertIn("--label must match", str(caught.exception))

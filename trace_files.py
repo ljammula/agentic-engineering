@@ -14,7 +14,7 @@ def load_trace(pattern_dir):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
-LABEL_PATTERN = re.compile(r"^[a-z0-9-]+$")
+LABEL_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")  # starts with a letter or digit, so a flag is never a label
 
 
 def load_extra_traces(pattern_dir):
