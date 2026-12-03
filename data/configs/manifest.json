@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "agent-configs",
-  "commit": "5a92034e0502badde72b8e080728cabdb272816b",
-  "bundle_sha256": "998035d342de54ddab8e3547ea8ecf5dbc7938bd7b752c0c559db1eb52b3a4d2",
+  "commit": "a8213ddc725f80328b0a4042d2add83cffe5b258",
+  "bundle_sha256": "04ec96201c379ff0b90c6fedca505449b709cbe7265bb935c052fa12b9647af6",
   "concepts": 7
 }
