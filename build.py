@@ -528,6 +528,7 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
         "hero_view.js": (src / "hero_view.js").read_bytes(),
         "diagram.js": classic_script((src / "diagram.js").read_text(encoding="utf-8"), "Diagram").encode("utf-8"),
         "style.css": (src / "style.css").read_bytes(),
+        "og.png": (src / "og.png").read_bytes(),
         ".nojekyll": b"",
     }
     files.update(video_files(root, data_dir, manifest))
