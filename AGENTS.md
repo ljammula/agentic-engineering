@@ -158,6 +158,7 @@ unittest + node    build, catalogue, notes, verify, harness, pattern examples an
 The leak check reads the deny list named by `DENY` (default
 `~/.config/agentic-engineering/leak-words.txt`) and never stores its words here. It scans every file in the repo
 except `.git/`, caches and `.mp4` video, since all of it is public; a `.png` is checked for text metadata chunks only. Without a deny list it prints `SKIPPED`; with `REQUIRE_DENY=1` a missing or empty list fails.
-CI runs the same `make verify` (`.github/workflows/verify.yml`) with the list from the `LEAK_WORDS` secret and
-`REQUIRE_DENY=1`; only fork pull requests, which get no secrets, skip it with a warning.
+The CI workflow (`.github/workflows/verify.yml`: the same `make verify` with the list from the `LEAK_WORDS` secret and
+`REQUIRE_DENY=1`) is disabled in the repository settings to save Actions minutes, so run
+`make verify PYTHON=python3.12` locally before every merge; `gh workflow enable verify` turns it back on.
 
