@@ -9,7 +9,7 @@ VIDEO ?= $(AAG)-notes/release/aag-v2.mp4
 DENY ?= $(HOME)/.config/agentic-engineering/leak-words.txt
 export DENY
 
-.PHONY: verify build sync sync-track2 new live trace compare promptfoo
+.PHONY: verify build sync sync-track2 new live trace compare promptfoo phone-check
 
 verify:
 	$(PYTHON) build.py --check && $(PYTHON) verify.py && $(PYTHON) -m unittest discover -s tests && $(PYTHON) -m unittest discover -s patterns -t . && node --test src/*.test.js
@@ -44,3 +44,7 @@ compare:
 promptfoo:
 	$(if $(P),,$(error P=<pattern id> is required))
 	PYTHON=$(PYTHON) sh scripts/promptfoo.sh $(P) $(CASES) $(JOBS) $(REPEATS)
+
+# Phone layout at 390x844 in headless Chrome (needs Chrome; not part of verify).
+phone-check:
+	node scripts/phone_check.mjs docs/index.html

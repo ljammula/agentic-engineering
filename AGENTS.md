@@ -22,6 +22,7 @@ make build  # rebuild docs/ from patterns/, paths.json, data/aag (evidence), dat
 make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
 make new P=<id>                 # start patterns/<id>/ from templates/pattern/ and mark it written in catalogue.json
 make live [P=<id>]              # run each example on the model in AE_MODEL and check stdout against `example.expect`
+make phone-check                # docs/index.html at 390x844 in headless Chrome (needs Chrome): no script or console error, page no wider than the screen, no pinned top bar or hidden section link, the Measured table and every lesson's tables present and within the screen
 make trace P=<id> [LABEL=<label>] # run one example on the model in AE_MODEL and write patterns/<id>/trace.json, or with LABEL an extra run trace-<label>.json (TRACE_FLAGS=--scripted-tools: canned tool-calling model from `patterns/<id>/scripted_tools.json`)
 ```
 
@@ -104,7 +105,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `catalogue.py` | `load_entries` reads `patterns/*/pattern.json` into Entries in `paths.json` order and attaches the AAG unit of the same id as `evidence` (`None` when there is none; an AAG unit with no pattern is ignored); `load_practices` reads `data/configs/` in `paths.json` `practices` order; `load_catalogue` reads `catalogue.json`; `load_comparison` reads a pattern's arm descriptions (without running `compare.py`) and its results |
 | `src/page.html` | page template; build fills the hero, ledger, cards, unit containers, Recorded runs band, Building with agents band (only with concepts) and data |
 | `src/app.js` | DOM rendering and events (each unit shows its `summary` under the title and `use_when` before Not for), including the without/with run traces per pattern and the inline questions under each concept |
-| `src/compare.js` | the unit's "With and without" tables (text nodes only; takes the element factory); ES module, tested under node |
+| `src/compare.js` | the unit's "With and without" tables, one row per measure and a Without and a With column (text nodes only; takes the element factory); ES module, tested under node |
 | `src/quiz.js` | pure quiz logic (seeded shuffle, deck, filter, grade, score); ES module, tested under node |
 | `src/search.js` | pure pattern search: `rank(query, units)` (every whitespace token must match; title prefix 10, alias/id prefix 8, substring of title/alias/canonical 4, summary 2, problem/use_when 1; ties keep input order) and `statusText`; app.js wires it to the Patterns map box (hides non-matching cards, `/` focuses, Escape clears, Enter opens the top match); ES module, tested under node |
 | `src/explain.js` | the unit's first section "Explain it in 10 minutes" and last section "Learn more with an LLM" (copy button); ES module, tested under node |
@@ -113,11 +114,12 @@ shows a Notes band, newest date first, only when notes exist.
 | `trace_files.py` | build helpers: the player's fields of a trace, the step-to-stage map, `alternate_stages` (an extra run's k-th step of an (actor, name) lights the stage of the primary's k-th such step, lit or not; past the primary's count, the stage all those steps share, else none), the `traces/<id>.js` script text |
 | `diagram.py`, `diagram_check.py` | the swimlane diagram of each `pattern.json` `diagram`, and its "diagrams valid" check: one `{actor, steps?}` per flow stage; `steps` lists the trace step numbers (`n`) that belong to the stage (optional, only with a `trace.json`; each an integer that exists in the trace, in at most one stage; unlisted steps, such as a run's closing return, light no stage) |
 | `src/review.js` | pure spaced-repetition logic (Leitner boxes, due queue, stats, progress file parse); ES module, tested under node |
-| `src/style.css` | styles; system fonts, light and dark, reduced motion |
+| `src/style.css` | styles; system fonts, light and dark, reduced motion; under 760 px the top bar scrolls away and its links wrap |
 | `src/og.png` | the share card (1200x630 screenshot of the landing page; `og:image` and the README picture), copied to `docs/og.png`; regenerate with headless Chrome `--window-size=1200,630 --screenshot` on `docs/index.html` |
-| `build.py` | writes `docs/` (the Measured band after Coverage, with one row per pattern and result label); `--check` exits 1 naming stale files |
+| `build.py` | writes `docs/` (the Measured band after Coverage, with one row per pattern and result label; each cell has a `data-label`, and under 760 px the rows stack as label and value lines); `--check` exits 1 naming stale files |
 | `pattern_pages.py` | `render(entry, site_url)`: one pattern as a static page (no script) with its own title and og/twitter meta, sections from the entry, references and a link into the hub; also owns the favicon `src/page.html` uses |
 | `verify.py` | data and site checks |
+| `scripts/phone_check.mjs` | `make phone-check`: the phone layout check over the Chrome DevTools protocol (mobile emulation, every lesson with a table opened by `#u-<id>`); exit 1 naming each problem |
 | `tests/`, `src/*.test.js` | unittest for build, catalogue, verify, `new_pattern.py` and `live.py` (pattern tests run with `python3 -m unittest discover -s patterns -t .`); `node --test src/*.test.js` for quiz logic |
 | `docs/` | generated site (committed), including `video/aag-demo.mp4`, `video/captions.vtt` and `p/<id>.html` (one shareable page per pattern, `SITE_URL` in `build.py`; `build.py --check` also names a page no pattern owns) and `traces/<id>.js`, one per pattern with a `trace.json` (`window.AE_TRACES[<id>]` = source, model, outcome, steps, plus `alternates` [label, source, model, outcome, steps, step_stages] when extra runs exist; loaded by a script tag, so it works from `file://`; `build.py --check` also names a trace file no pattern owns) |
 

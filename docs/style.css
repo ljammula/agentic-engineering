@@ -65,6 +65,11 @@ p { margin: 0 0 .75rem; }
 .topbar nav a { white-space: nowrap; }
 .topbar nav a { color: var(--ink); text-decoration: none; padding: .25rem 0; border-bottom: 2px solid transparent; }
 .topbar nav a:hover { border-bottom-color: var(--accent); }
+/* On a phone the bar scrolls away and every section link shows, wrapped, instead of a sideways strip. */
+@media (max-width: 759px) {
+  .topbar { position: static; }
+  .topbar nav { flex-wrap: wrap; gap: .1rem 1rem; overflow-x: visible; }
+}
 
 main { max-width: 1240px; margin: 0 auto; padding: 0 16px 4rem; }
 
@@ -232,6 +237,13 @@ code { font-family: var(--mono); font-size: .9em; background: var(--bg); padding
 .compare-note { margin: .4rem 0 0; font-size: .9rem; }
 .table-scroll { overflow-x: auto; }
 .measured-table { margin-top: 1rem; }
+/* On a phone each result stacks: the pattern, then one "label  value" line per column (labels from data-label). */
+@media (max-width: 759px) {
+  .measured-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .measured-table tr { display: block; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  .measured-table th, .measured-table td { display: flex; gap: 1rem; padding: .1rem 0; border: 0; }
+  .measured-table td::before { content: attr(data-label); flex: 0 0 9rem; color: var(--muted); }
+}
 .verdict-line { margin-top: .75rem; }
 .note { border-left: 3px solid var(--loss); padding: .25rem .75rem; color: var(--ink); background: var(--loss-bg); }
 

@@ -56,11 +56,13 @@ export function resultHeading(result) {
   return result.label + ": " + result.model + ", " + result.date;
 }
 
+// One row per measure and one column per arm, so the arms sit side by side and the table fits a phone.
 function resultTable(h, result) {
-  const head = h("thead", {}, h("tr", {}, COLUMNS.map((c) => h("th", { scope: "col", text: c }))));
-  const rows = [armRow("Without", result.runs, "without", result.cases), armRow("With", result.runs, "with", result.cases)];
-  const body = h("tbody", {}, rows.map((row) =>
-    h("tr", {}, row.map((cell, i) => (i === 0 ? h("th", { scope: "row", text: cell }) : h("td", { text: cell }))))));
+  const without = armRow("Without", result.runs, "without", result.cases);
+  const withPattern = armRow("With", result.runs, "with", result.cases);
+  const head = h("thead", {}, h("tr", {}, ["Measure", without[0], withPattern[0]].map((c) => h("th", { scope: "col", text: c }))));
+  const body = h("tbody", {}, COLUMNS.slice(1).map((measure, i) =>
+    h("tr", {}, h("th", { scope: "row", text: measure }), h("td", { text: without[i + 1] }), h("td", { text: withPattern[i + 1] }))));
   return h("table", { class: "result compare-table" }, head, body);
 }
 

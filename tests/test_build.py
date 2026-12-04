@@ -154,8 +154,9 @@ class BuildTest(unittest.TestCase):
         self.assertIn('<a href="#measured">Measured</a>', page)
         band = page.split('id="measured"')[1].split("</section>")[0]
         self.assertIn(
-            '<tr><th scope="row"><a href="#u-one">Native one</a></th><td>claude-cli:fixture</td>'
-            "<td>1</td><td>1/2 -&gt; 2/2</td><td>2 -&gt; 5</td><td>0.00042 -&gt; 0.00052</td></tr>",
+            '<tr><th scope="row"><a href="#u-one">Native one</a></th><td data-label="Model">claude-cli:fixture</td>'
+            '<td data-label="Runs">1</td><td data-label="Correct">1/2 -&gt; 2/2</td>'
+            '<td data-label="Model calls">2 -&gt; 5</td><td data-label="Cost per correct">0.00042 -&gt; 0.00052</td></tr>',
             band,
         )
         self.assertIn('<th scope="col">Cost per correct, without -&gt; with</th>', band)
@@ -187,7 +188,11 @@ class BuildTest(unittest.TestCase):
             return {"arms": {"without": {"correct": without, "calls": calls}, "with": {"correct": with_, "calls": 9}}}
         result = {"model": "m", "cases": 20, "runs": [run(15, 20, 2), run(17, 20, 3), run(16, 20, 2)]}
         row = build.render_measured_row({"id": "u", "title": "U"}, result)
-        self.assertIn("<td>m</td><td>3</td><td>15-17/20 -&gt; 20/20</td><td>2-3 -&gt; 9</td>", row)
+        self.assertIn(
+            '<td data-label="Model">m</td><td data-label="Runs">3</td><td data-label="Correct">15-17/20 -&gt; 20/20</td>'
+            '<td data-label="Model calls">2-3 -&gt; 9</td>',
+            row,
+        )
 
     def test_no_results_means_no_measured_band_or_nav_link(self):
         import shutil

@@ -118,12 +118,12 @@
   function resultTable(r) {
     var better = r.better === "lower" ? "lower is better" : "higher is better";
     var rows = [
-      ["Result", r.with + " of " + r.n, r.without + " of " + r.n],
-      ["Cost per run", fmtMoney(r.cost_with), fmtMoney(r.cost_without)],
-      ["p95 latency", fmtSecs(r.p95_with_ms), fmtSecs(r.p95_without_ms)],
+      ["Result", r.without + " of " + r.n, r.with + " of " + r.n],
+      ["Cost per run", fmtMoney(r.cost_without), fmtMoney(r.cost_with)],
+      ["p95 latency", fmtSecs(r.p95_without_ms), fmtSecs(r.p95_with_ms)],
     ];
     var table = h("table", { class: "result" },
-      h("thead", {}, h("tr", {}, h("th", { scope: "col", text: "Measure" }), h("th", { scope: "col", text: "With the pattern" }), h("th", { scope: "col", text: "Without" }))),
+      h("thead", {}, h("tr", {}, h("th", { scope: "col", text: "Measure" }), h("th", { scope: "col", text: "Without" }), h("th", { scope: "col", text: "With the pattern" }))),
       h("tbody", {}, rows.map(function (row) {
         return h("tr", {}, h("th", { scope: "row", text: row[0] }), h("td", { text: row[1] }), h("td", { text: row[2] }));
       })));

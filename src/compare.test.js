@@ -30,12 +30,21 @@ test("block shows both arm descriptions then a table with both rows", () => {
   const block = comparisonBlock(h, comparison("openai"));
   assert.deepEqual(texts(block).slice(0, 4), ["Without: ", "One generation.", "With: ", "Reflection loop."]);
   const table = find(block, "table")[0];
-  assert.deepEqual(find(table, "th").map(texts).flat().slice(0, 11), ["Arm", "Correct", "Errors", "Calls", "Retries", "Input tokens (full price)", "Cached input tokens", "Output tokens", "Seconds", "Cost (USD)", "Cost per correct (USD)"]);
+  assert.deepEqual(find(find(table, "thead")[0], "th").map(texts).flat(), ["Measure", "Without", "With"]);
   const rows = find(find(table, "tbody")[0], "tr").map((tr) => texts(tr));
   assert.deepEqual(rows, [
-    ["Without", "17/20", "1", "20", "2", "18249", "36498", "2766", "42.3", "-", "-"],
-    ["With", "19/20", "1", "64", "2", "41724", "83448", "8437", "167.9", "-", "-"],
+    ["Correct", "17/20", "19/20"],
+    ["Errors", "1", "1"],
+    ["Calls", "20", "64"],
+    ["Retries", "2", "2"],
+    ["Input tokens (full price)", "18249", "41724"],
+    ["Cached input tokens", "36498", "83448"],
+    ["Output tokens", "2766", "8437"],
+    ["Seconds", "42.3", "167.9"],
+    ["Cost (USD)", "-", "-"],
+    ["Cost per correct (USD)", "-", "-"],
   ]);
+  assert.ok(find(find(table, "tbody")[0], "th").every((th) => th.attrs.scope === "row"));
 });
 
 test("the CLI note shows for a -cli adapter and not otherwise", () => {
@@ -107,7 +116,7 @@ test("a priced result shows cost cells and the price note; an unpriced one shows
   priced.results[0].runs[0].arms.with.cost_usd = 0.012;
   const block = comparisonBlock(h, priced);
   const rows = find(find(find(block, "table")[0], "tbody")[0], "tr").map((tr) => texts(tr));
-  assert.deepEqual(rows.map((r) => r.slice(9)), [["0.0057", "0.00034"], ["0.012", "0.00063"]]);
+  assert.deepEqual(rows.slice(8), [["Cost (USD)", "0.0057", "0.012"], ["Cost per correct (USD)", "0.00034", "0.00063"]]);
   assert.ok(texts(block).includes(priceNote(price)));
   assert.ok(!texts(comparisonBlock(h, comparison("claude-cli"))).includes(priceNote(price)));
 });
