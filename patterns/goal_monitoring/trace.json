@@ -2,7 +2,7 @@
  "schema": 1,
  "source": "live",
  "model": "claude-cli:haiku",
- "example_sha256": "60086cd2f29fab0b995ce36e7d6ee155ed1858dae053144222a4d2b67de3de0e",
+ "example_sha256": "3b9c71227936405e3e0d558622cbdb723a195741ceba32cffc4108b14947cda6",
  "stdout": "goal set: assign_courier 1001 by +10m\ngoal set: assign_courier 1002 by +10m\noutcome: cancel_order 1003 no_goal\noutcome: assign_courier 1001 met\noutcome: assign_courier 1002 missed\n",
  "outcome": "goal set: assign_courier 1001 by +10m / goal set: assign_courier 1002 by +10m / outcome: cancel_order 1003 no_goal / outcome: assign_courier 1001 met / outcome: assign_courier 1002 missed",
  "steps": [
@@ -15,7 +15,7 @@
    "output": "[{\"kind\": \"assign_courier\", \"order_id\": \"1001\"}, {\"kind\": \"assign_courier\", \"order_id\": \"1002\"}, {\"kind\": \"cancel_order\", \"order_id\": \"1003\"}]",
    "tokens": {
     "input": 2,
-    "output": 117
+    "output": 144
    }
   },
   {
@@ -28,19 +28,27 @@
   {
    "n": 3,
    "actor": "code",
+   "name": "rejection",
+   "input": "action={'kind': 'cancel_order', 'order_id': '1003'}",
+   "output": "None",
+   "note": "called 3 times"
+  },
+  {
+   "n": 4,
+   "actor": "code",
    "name": "execute_and_set_goals",
    "input": "actions=[{'kind': 'assign_courier', 'order_id': '1001'}, {'kind': 'assign_courier', 'order_id': '1002'}, {'kind': 'cancel_order', 'order_id': '1003'}], outcomes=[]",
    "output": "[{'kind': 'assign_courier', 'order_id': '1001', 'due': 600}, {'kind': 'assign_courier', 'order_id': '1002', 'due': 600}]"
   },
   {
-   "n": 4,
+   "n": 5,
    "actor": "code",
    "name": "run",
    "input": "message='Orders 1001 and 1002 are paid and have no courier: assign one to each. Also cancel order 1003.', outcomes=[]",
    "output": "[{'kind': 'assign_courier', 'order_id': '1001', 'due': 600}, {'kind': 'assign_courier', 'order_id': '1002', 'due': 600}]"
   },
   {
-   "n": 5,
+   "n": 6,
    "actor": "code",
    "name": "courier_assigned",
    "input": "order={'status': 'paid', 'courier': None}",
@@ -48,7 +56,7 @@
    "note": "called 2 times"
   },
   {
-   "n": 6,
+   "n": 7,
    "actor": "code",
    "name": "sweep",
    "input": "goals=[{'kind': 'assign_courier', 'order_id': '1001', 'due': 600}, {'kind': 'assign_courier', 'order_id': '1002', 'due': 600}], outcomes=[{'kind': 'cancel_order', 'order_id': '1003', 'outcome': 'no_goal'}]",

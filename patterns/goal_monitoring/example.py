@@ -1,5 +1,7 @@
 """Goal setting and monitoring: an executed action gets a goal and a deadline; at the deadline code reads the order.
 
+    0. validate               code checks every proposed action (known kind, order exists) before any runs;
+                              an invalid one is recorded as rejected and never executed
     1. set goal and deadline  after code executes a proposed action, it records the goal that action has
                               (assign_courier: the order has a courier) and a deadline; an action with no
                               readable goal (cancel_order) is recorded as no_goal at once
@@ -53,12 +55,18 @@ class OrderStore:
     def cancel_order(self, order_id):
         self.orders[order_id]["status"] = "cancelled"
 
+    def has_order(self, order_id):
+        return order_id in self.orders
+
     def read_order(self, order_id):
         return dict(self.orders[order_id])
 
 
 def parse_actions(reply):
-    """Return a list of {"kind", "order_id"} dicts, or raise ProposalError."""
+    """Return a list of {"kind", "order_id"} dicts of text values, or raise ProposalError.
+
+    Whether the kind is known and the order exists is decided later, per action, by `rejection`.
+    """
     start, end = reply.find("["), reply.rfind("]")
     if start < 0 or end < start:
         raise ProposalError(f"no JSON array in {reply[:60]!r}")
@@ -66,8 +74,10 @@ def parse_actions(reply):
         items = json.loads(reply[start:end + 1])
     except json.JSONDecodeError as err:
         raise ProposalError(str(err)) from err
+    if not isinstance(items, list):
+        raise ProposalError("not a list")
     for item in items:
-        ok = isinstance(item, dict) and set(item) == {"kind", "order_id"} and item["kind"] in KINDS
+        ok = isinstance(item, dict) and set(item) == {"kind", "order_id"} and isinstance(item["kind"], str)
         if not ok or not isinstance(item["order_id"], str) or not item["order_id"].strip():
             raise ProposalError(f"not an action: {item!r}")
     return items
@@ -81,10 +91,29 @@ def courier_assigned(order):
 GOALS = {"assign_courier": courier_assigned}
 
 
+def rejection(action, store):
+    """Return the reason an action must not run, or None."""
+    if action["kind"] not in KINDS:
+        return "unknown kind"
+    if not store.has_order(action["order_id"]):
+        return "unknown order"
+    return None
+
+
 def execute_and_set_goals(actions, store, clock, outcomes):
-    """Execute each action, then set its goal and deadline. Return the pending goals."""
+    """Validate every action first, then execute the valid ones and set their goals. Return the pending goals.
+
+    An invalid action is recorded as outcome "rejected" with its reason and never executed.
+    """
     goals = []
+    valid = []
     for action in actions:
+        reason = rejection(action, store)
+        if reason:
+            outcomes.append({**action, "outcome": "rejected", "reason": reason})
+        else:
+            valid.append(action)
+    for action in valid:
         getattr(store, action["kind"])(action["order_id"])
         if action["kind"] in GOALS:
             goals.append({**action, "due": clock.now() + DEADLINE_SECONDS})
@@ -134,5 +163,5 @@ if __name__ == "__main__":
     for row in outcomes:
         print(f"outcome: {row['kind']} {row['order_id']} {row['outcome']}")
     assert not left
-    assert len(outcomes) == len(goals) + sum(1 for o in outcomes if o["outcome"] == "no_goal")
-    assert all(o["outcome"] in ("met", "missed", "no_goal") for o in outcomes)
+    assert len(outcomes) == len(goals) + sum(1 for o in outcomes if o["outcome"] in ("no_goal", "rejected"))
+    assert all(o["outcome"] in ("met", "missed", "no_goal", "rejected") for o in outcomes)

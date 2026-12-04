@@ -73,8 +73,46 @@ class GoalMonitoringTest(unittest.TestCase):
         example.sweep(goals, self.store, self.clock, self.outcomes)
         self.assertEqual(sorted((o["order_id"], o["outcome"]) for o in self.outcomes), [("1", "met"), ("2", "missed"), ("3", "no_goal")])
 
+    def test_unknown_kind_and_unknown_order_are_rejected_valid_ones_still_run(self):
+        goals = self.start(("assign_courier", "1"), ("assign_courier", "999"), ("refund", "3"), ("cancel_order", "3"))
+        self.assertEqual([g["order_id"] for g in goals], ["1"])
+        self.assertEqual(self.outcomes, [
+            {"kind": "assign_courier", "order_id": "999", "outcome": "rejected", "reason": "unknown order"},
+            {"kind": "refund", "order_id": "3", "outcome": "rejected", "reason": "unknown kind"},
+            {"kind": "cancel_order", "order_id": "3", "outcome": "no_goal"}])
+        self.assertEqual(self.store.read_order("3")["status"], "cancelled")
+        self.assertNotIn("999", self.store.orders)
+
+    def test_every_action_gets_exactly_one_outcome(self):
+        goals = self.start(("assign_courier", "1"), ("assign_courier", "999"), ("cancel_order", "3"))
+        self.clock.advance(600)
+        example.sweep(goals, self.store, self.clock, self.outcomes)
+        self.assertEqual(sorted((o["order_id"], o["outcome"]) for o in self.outcomes),
+                         [("1", "met"), ("3", "no_goal"), ("999", "rejected")])
+
+    def test_store_is_not_read_before_the_deadline(self):
+        reads = []
+
+        class Counting(example.OrderStore):
+            def read_order(self, order_id):
+                reads.append(order_id)
+                return super().read_order(order_id)
+
+        store = Counting({"1": {}})
+        goals = example.run(FakeComplete([actions(("assign_courier", "1"), ("assign_courier", "2"))]), "m", store, self.clock, self.outcomes)
+        self.clock.advance(599)
+        example.sweep(goals, store, self.clock, self.outcomes)
+        self.assertEqual(reads, [])
+        self.clock.advance(1)
+        example.sweep(goals, store, self.clock, self.outcomes)
+        self.assertEqual(reads, ["1"])
+
+    def test_non_list_json_is_a_proposal_error(self):
+        with self.assertRaises(example.ProposalError):
+            example.parse_actions('[1,2] x {"a": 1} ]')
+
     def test_bad_replies_raise_before_anything_executes(self):
-        for reply in ["no json", "[not json]", '[{"kind": "refund", "order_id": "1"}]', '[{"kind": "assign_courier"}]',
+        for reply in ["no json", "[not json]", '[{"kind": "assign_courier"}]',
                       '["assign_courier"]', '[{"kind": "assign_courier", "order_id": ""}]']:
             store = example.OrderStore({"1": {}})
             with self.assertRaises(example.ProposalError, msg=reply):
