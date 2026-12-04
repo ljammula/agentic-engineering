@@ -86,11 +86,14 @@ def _lesson_tail(entry, lesson):
 def render(entry, site_url, lesson=None):
     """The complete HTML document for one pattern; `site_url` ends with a slash. With `lesson` (`data`: the page's
     script-safe JSON, `diagram`, `sprite`: HTML) the page is the interactive lesson."""
-    body = '<body data-page="pattern" data-base="../">\n<div id="reading-copy">\n' if lesson else "<body>\n"
+    back = '<p><a href="../index.html#map">All patterns</a></p>\n'
+    if lesson:  # the way back stays outside the reading copy, which the lesson hides
+        body = f'<body data-page="pattern" data-base="../">\n<nav class="pattern-page lesson-nav" aria-label="Site">{back}</nav>\n<div id="reading-copy">\n<main class="pattern-page">\n'
+    else:
+        body = '<body>\n<main class="pattern-page">\n' + back
     parts = [
         _head(entry, site_url),
-        body + '<main class="pattern-page">\n',
-        '<p><a href="../index.html#map">All patterns</a></p>\n',
+        body,
         f'<h1>{esc(entry["title"])}</h1>\n',
     ]
     if entry.get("summary"):

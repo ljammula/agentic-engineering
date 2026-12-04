@@ -155,6 +155,8 @@ const PATTERN_PAGE = `(() => {
   if (!copy || !lesson) return [location.pathname + ": no reading copy or lesson article"];
   if (!copy.hidden) problems.push("the reading copy is still visible");
   if (lesson.hidden) problems.push("the lesson is hidden");
+  const back = [...document.querySelectorAll('a[href="../index.html#map"]')].find((a) => a.getClientRects().length > 0);
+  if (!back) problems.push("no visible All patterns link back to the hub");
   if (!/Check yourself/.test([...lesson.querySelectorAll("h4")].map((x) => x.textContent).join("|"))) problems.push("no Check yourself heading");
   if (![...lesson.querySelectorAll("button")].some((b) => b.textContent.startsWith("Step through the run"))) problems.push("no Step through the run button");
   const width = document.documentElement.clientWidth;

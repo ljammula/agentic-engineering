@@ -111,6 +111,12 @@ class LessonTest(unittest.TestCase):
     def test_body_declares_the_page_kind_and_base(self):
         self.assertIn('<body data-page="pattern" data-base="../">', self.page)
 
+    def test_the_way_back_stays_outside_the_reading_copy(self):
+        page = self.page
+        back = page.index('<a href="../index.html#map">All patterns</a>')
+        self.assertLess(back, page.index('<div id="reading-copy">'))
+        self.assertEqual(page.count("All patterns</a>"), 1)
+
     def test_reading_copy_is_wrapped_and_visible(self):
         copy = self.page.split('<div id="reading-copy">')[1].split("</div>")[0]
         self.assertNotIn("hidden", self.page.split('<div id="reading-copy">')[0][-5:])
