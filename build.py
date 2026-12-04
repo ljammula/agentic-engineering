@@ -15,8 +15,8 @@ from trace_files import load_extra_traces, load_trace, step_stages, trace_script
 
 ROOT = Path(__file__).resolve().parent
 SITE_URL = "https://ljammula.github.io/agentic-engineering/"
-# Patterns whose p/<id>.html is the full interactive lesson (data, diagram and scripts), not only the reading copy.
-LESSON_PAGES = ("reflection",)
+# Patterns whose p/<id>.html is the full interactive lesson (data, diagram and scripts) over its reading copy: all.
+LESSON_PAGES = tuple(sorted(p.parent.name for p in (ROOT / "patterns").glob("*/pattern.json")))
 PURPOSE = (
     "Agent design patterns, each tested on the same tasks with and without the pattern. "
     "Refresh the concept, quiz yourself, then see what the pattern did to the numbers."
