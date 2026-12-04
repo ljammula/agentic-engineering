@@ -20,7 +20,7 @@
  "example": {
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/exploration/example.py",
-  "expect": "(?ms)^visit index$.*^stop: .+$.*^visited: \\d/4$"
+  "expect": "(?ms)^visit index$.*^stop: .+$.*^visited: \\d/6$"
  },
  "references": [
   {
