@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "source": "live",
+ "model": "claude-cli:haiku",
+ "example_sha256": "d399b30169cee803fa81ea3103edaf7838f355dc3ba0dbeb44574d25e7696a24",
+ "stdout": "step extract tier=small tokens=79 spent=79\nstep decide tier=large tokens=97 spent=176\nstep draft tier=small tokens=121 spent=297\ndone: spent 297 of 600\n",
+ "outcome": "step extract tier=small tokens=79 spent=79 / step decide tier=large tokens=97 spent=176 / step draft tier=small tokens=121 spent=297 / done: spent 297 of 600",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "run",
+   "system": "List the order id, the item and the complaint from this message, one per line.",
+   "input": "Order 1042 arrived with a cracked screen, delivered 12 days ago. Please refund the 479.99.",
+   "output": "Order ID: 1042\nItem: Not specified in your message\nComplaint: Arrived with a cracked screen (delivered 12 days ago; refund requested for 479.99)",
+   "tokens": {
+    "input": 2,
+    "output": 273
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "estimate_tokens",
+   "output": "79"
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "pick_tier",
+   "input": "kind='decide'",
+   "output": "'large'"
+  },
+  {
+   "n": 4,
+   "actor": "model",
+   "name": "run",
+   "system": "Reply approve or deny, then one sentence why, for a refund within 30 days of delivery.",
+   "input": "Order ID: 1042\nItem: Not specified in your message\nComplaint: Arrived with a cracked screen (delivered 12 days ago; refund requested for 479.99)",
+   "output": "**Approve.** The request is 12 days after delivery, within the 30-day window, and the cracked screen on arrival is a damage issue the refund policy covers.",
+   "tokens": {
+    "input": 910,
+    "output": 159
+   }
+  },
+  {
+   "n": 5,
+   "actor": "code",
+   "name": "estimate_tokens",
+   "output": "97"
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "pick_tier",
+   "input": "kind='draft'",
+   "output": "'small'"
+  },
+  {
+   "n": 7,
+   "actor": "model",
+   "name": "run",
+   "system": "Write a two-sentence reply to the customer stating this decision.",
+   "input": "**Approve.** The request is 12 days after delivery, within the 30-day window, and the cracked screen on arrival is a damage issue the refund policy covers.",
+   "output": "Your return request has been approved because it was submitted 12 days after delivery, within our 30-day return window. Since the screen arrived cracked, the item is covered under our damage policy, and we'll process your refund once the return is received.",
+   "tokens": {
+    "input": 894,
+    "output": 181
+   }
+  },
+  {
+   "n": 8,
+   "actor": "code",
+   "name": "estimate_tokens",
+   "output": "121"
+  },
+  {
+   "n": 9,
+   "actor": "code",
+   "name": "run",
+   "input": "ticket='Order 1042 arrived with a cracked screen, delivered 12 days ago. Please refund the 479.99.', cap=600, steps=[('extract', 'List the order id, the item and the complaint from this message, one per line.', '{ticket}'), ('decide', 'Reply approve or deny, then one sentence why, for a refund within 30 days of delivery.', '{previous}'), ('draft', 'Write a two-sentence reply to the customer stating this decision.', '{previous}')]",
+   "output": "{'status': 'done', 'spent': 297, 'log': [{'kind': 'extract', 'tier': 'small', 'tokens': 79, 'spent': 79}, {'kind': 'decide', 'tier': 'large', 'tokens': 97, 'spent': 176}, {'kind': 'draft', 'tier': 'small', 'tokens': 121, 'spent': 297}], 'output': \"Your return request has been approved because it was submitted 12 days after delivery, within our 30-day return window. Since the screen arrived cracked, the item is covered under our damage policy, and we'll process your refund once the return is received.\", 'stopped_before': None}"
+  }
+ ]
+}
