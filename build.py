@@ -501,7 +501,7 @@ def render_trace_links(bundle):
 def render_video(video):
     return (
         '<figure class="demo">'
-        f'<video controls preload="none" src="{esc(video["file"])}">'
+        f'<video controls preload="none" src="{esc(video["file"])}" poster="demo-poster.png">'
         f'<track kind="captions" src="{esc(video["captions"])}" srclang="en" label="English" default>'
         f'<a href="{esc(video["file"])}">Download the demo video</a>'
         "</video>"
@@ -616,14 +616,14 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
 
 
 def video_files(root, data_dir, manifest):
-    """The demo video and its captions, copied as bytes, when the export has them."""
+    """The demo video, its captions and its poster frame (src/demo-poster.png), copied as bytes, when the export has them."""
     video = manifest.get("video")
     if not video:
         return {}
     base = Path(root) / data_dir
-    return {
-        Path(video[key]).as_posix(): (base / video[key]).read_bytes() for key in ("file", "captions")
-    }
+    files = {Path(video[key]).as_posix(): (base / video[key]).read_bytes() for key in ("file", "captions")}
+    files["demo-poster.png"] = (Path(root) / "src" / "demo-poster.png").read_bytes()
+    return files
 
 
 def write(root=ROOT, data_dir="data/aag"):

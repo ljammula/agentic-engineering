@@ -523,7 +523,7 @@ class VerifyTest(unittest.TestCase):
         self.built()
         index = self.docs / "index.html"
         index.write_text(index.read_text().replace('src="video/captions.vtt"', 'src="https://example.com/c.vtt"')
-                         .replace("<video ", '<video poster="https://example.com/p.png" '))
+                         .replace('poster="demo-poster.png"', 'poster="https://example.com/p.png"'))
         self.assertEqual(
             sorted(verify.check_no_external_loads(self.docs)),
             ["<track> loads https://example.com/c.vtt", "<video> loads https://example.com/p.png"],

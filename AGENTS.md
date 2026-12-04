@@ -116,6 +116,7 @@ shows a Notes band, newest date first, only when notes exist.
 | `src/review.js` | pure spaced-repetition logic (Leitner boxes, due queue, stats, progress file parse); ES module, tested under node |
 | `src/style.css` | styles; system fonts, light and dark, reduced motion; under 760 px the top bar scrolls away and its links wrap |
 | `src/og.png` | the share card (1200x630 screenshot of the landing page; `og:image` and the README picture), copied to `docs/og.png`; regenerate with headless Chrome `--window-size=1200,630 --screenshot` on `docs/index.html` |
+| `src/demo-poster.png` | the demo video's poster frame (the title card at 2 s, 960 px), copied to `docs/demo-poster.png` with the video; regenerate with `ffmpeg -ss 2 -i data/aag/video/aag-demo.mp4 -frames:v 1 -map_metadata -1 -vf scale=960:-2 src/demo-poster.png` after the video changes |
 | `build.py` | writes `docs/` (the Measured band after Coverage, with one row per pattern and result label; each cell has a `data-label`, and under 760 px the rows stack as label and value lines); `--check` exits 1 naming stale files |
 | `pattern_pages.py` | `render(entry, site_url)`: one pattern as a static page (no script) with its own title and og/twitter meta, sections from the entry, references and a link into the hub; also owns the favicon `src/page.html` uses |
 | `verify.py` | data and site checks |
