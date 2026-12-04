@@ -17,6 +17,7 @@ supplies the "Building with agents" band: only owner-reviewed concepts export; w
 ```text
 make sync   # patterns: `make -C $(AAG) learn-export OUT=data/aag VIDEO=$(VIDEO)`
             # concepts: `$(CONFIGS)/learn/export.py --out data/configs --deny $(DENY) --commit <HEAD>`; then build
+make sync-track2  # measured practices: `$(STARTER)/scripts/export_hub.py --out data/track2`; then build
 make build  # rebuild docs/ from patterns/, paths.json, data/aag (evidence), data/configs and src/
 make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
 make new P=<id>                 # start patterns/<id>/ from templates/pattern/ and mark it written in catalogue.json
@@ -33,6 +34,7 @@ is skipped). `LIVE_LOG=<path>` also writes each run's output to that file. `make
 |----------|---------|
 | `AAG` | `../agent-approval-gate` |
 | `CONFIGS` | `../agent-configs` |
+| `STARTER` | `../agentic-engineering-starter` |
 | `VIDEO` | `$(AAG)-notes/release/aag-v2.mp4` |
 | `DENY` | `~/.config/agentic-engineering/leak-words.txt` (exported to `verify.py`; keep the list outside the repo) |
 

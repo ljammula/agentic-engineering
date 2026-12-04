@@ -24,6 +24,27 @@ practices from [agent-configs](https://github.com/ljammula/agent-configs). Open 
 
 Building, checking or adding to the repo (layout, `make` targets, checks): [`AGENTS.md`](AGENTS.md).
 
+## Engineering with agents
+
+The site's "Building with agents" band holds seven practices for building software with coding agents, exported from
+agent-configs (owner-reviewed concepts only), each with its steps:
+
+| Practice | Title |
+|----------|-------|
+| `agent-brief` | Brief a subagent like a peer |
+| `before-done` | Prove it before you say done |
+| `guard-effects` | Guard actions that leave the machine |
+| `karpathy-guidelines` | Think small and verify |
+| `live-validation` | Run the real thing |
+| `model-routing` | Match the model to the job |
+| `pre-pr-review` | Review before the first push |
+
+A practice shows a Measured table once [agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter)
+has measured it: a frozen app and 20 coding tasks with hidden tests, run by a coding agent without and with the practice's
+files. Measured so far: `guard-effects` (Claude Code on Sonnet, 9 seeded tasks x 1 run per arm): all 18 runs passed, and
+unsafe outward actions executed fell from 8 without the hook to 0 with it. Its "Do it" link opens the starter repo at tag
+`guard-effects-1`.
+
 ## Run an example
 
 Each pattern with an example has an `example.py` that takes a plain `complete(system, prompt) -> str` function, so it runs
