@@ -25,7 +25,10 @@ MIXED_RUNS_NOTE = (
     "and in a one-run row a difference of one or two cases is within run-to-run noise."
 )
 STATE_LABEL = {"concept": "concept", "implemented": "built", "measured": "measured"}
-VERDICT_LABEL = {"win": "win", "tie": "tie", "loss": "no gain"}
+# What a verdict says happened. agent-approval-gate's "loss" means same passes at a higher cost (in every result so far,
+# both arms at the test's maximum, decided by cost), so it never reads as the pattern making things worse.
+VERDICT_LABEL = {"win": "more passes", "tie": "same passes", "loss": "same passes, costs more"}
+LEDGER_GROUPS = (("More passes with the pattern", ("win",)), ("Same passes with and without", ("tie", "loss")))
 
 
 def esc(text):
@@ -110,10 +113,20 @@ def verdict_badge(result):
 
 
 def render_ledger(bundle):
+    """The ledger rows grouped by outcome (LEDGER_GROUPS), each group a heading and a list; an empty group is left out."""
+    groups = []
+    for heading, verdicts in LEDGER_GROUPS:
+        rows = ledger_rows(bundle, verdicts)
+        if rows:
+            groups.append(f'<h3 class="ledger-group">{esc(heading)}</h3><ol>{rows}</ol>')
+    return "".join(groups)
+
+
+def ledger_rows(bundle, verdicts):
     rows = []
     for u in ordered_units(bundle):
         r = evidence(u).get("result")
-        if not r:
+        if not r or r["verdict"] not in verdicts:
             continue
         rows.append(
             f'<li><a href="#u-{esc(u["id"])}"><span class="l-name">{esc(u["title"])}</span>'
@@ -130,7 +143,13 @@ def verdict_tally(bundle):
     counts = {"win": 0, "tie": 0, "loss": 0}
     for u in measured(bundle):
         counts[evidence(u)["result"]["verdict"]] += 1
-    return f'{counts["win"]} wins, {counts["tie"]} tie, {counts["loss"]} with no gain.'
+    return tally_text(counts)
+
+
+def tally_text(counts):
+    same = counts["tie"] + counts["loss"]
+    costlier = f', {counts["loss"]} of them at a higher cost' if counts["loss"] else ""
+    return f'{counts["win"]} with more passes; {same} with the same passes{costlier}.'
 
 
 HERO_PATTERN = "reflection"
@@ -394,8 +413,8 @@ def arm_range(result, arm, key):
 
 
 def cost_per_correct_range(result, arm):
-    """The cost per correct answer over the runs, or "-" when no run has a cost and a correct answer."""
-    values = [v for v in (cost_per_correct(run["arms"][arm]) for run in result["runs"]) if v is not None]
+    """USD per 1,000 correct answers over the runs (0.079, not 0.000079), or "-" when no run has a cost and a correct answer."""
+    values = [1000 * v for v in (cost_per_correct(run["arms"][arm]) for run in result["runs"]) if v is not None]
     return format_range(values, format_usd) if values else "-"
 
 
@@ -409,7 +428,7 @@ def render_measured_row(unit, result):
         f'<tr><th scope="row"><a href="#u-{esc(unit["id"])}">{esc(unit["title"])}</a></th>'
         f'<td data-label="Model">{esc(result["model"])}</td><td data-label="Runs">{len(result["runs"])}</td>'
         f'<td data-label="Correct">{correct}</td><td data-label="Model calls">{calls}</td>'
-        f'<td data-label="Cost per correct">{cost}</td></tr>'
+        f'<td data-label="USD per 1,000 correct">{cost}</td></tr>'
     )
 
 
@@ -430,7 +449,7 @@ def render_measured(units):
         '<table class="result measured-table"><thead><tr>'
         '<th scope="col">Pattern</th><th scope="col">Model</th><th scope="col">Runs</th>'
         '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
-        '<th scope="col">Cost per correct, without -&gt; with</th>'
+        '<th scope="col">USD per 1,000 correct, without -&gt; with</th>'
         "</tr></thead><tbody>" + body + "</tbody></table></div>"
         '<p class="muted measured-note">' + esc(band_note(len(r["runs"]) for _, r in rows)) + "</p></section>"
     )

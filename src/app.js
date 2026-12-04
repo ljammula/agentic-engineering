@@ -19,7 +19,7 @@
   var pageSeed = (Date.now() % 2147483647) + 1;
 
   var STATE_LABEL = { concept: "concept", implemented: "built", measured: "measured" };
-  var VERDICT_LABEL = { win: "win", tie: "tie", loss: "no gain" };
+  var VERDICT_LABEL = { win: "more passes", tie: "same passes", loss: "same passes, costs more" };  // as build.py
 
   function h(tag, attrs) {
     var el = document.createElement(tag);
@@ -114,6 +114,12 @@
 
   function fmtMoney(x) { return "$" + x.toFixed(4); }
   function fmtSecs(ms) { return (ms / 1000).toFixed(1) + " s"; }
+
+  // Names the test a verdict came from: "Measured in agent-approval-gate's support example".
+  function resultHeading(ev) {
+    var example = ev.scenario && ev.scenario.example;
+    return "Measured in agent-approval-gate" + (example ? "'s " + example + " example" : "");
+  }
 
   function resultTable(r) {
     var better = r.better === "lower" ? "lower is better" : "higher is better";
@@ -253,7 +259,9 @@
       }));
       root.appendChild(section("Easily confused with", conf));
     }
-    if (ev.result) root.appendChild(section("Measured result", resultTable(ev.result)));
+    // The two measurements side by side: agent-approval-gate's test, then this site's own cases.
+    if (ev.result) root.appendChild(section(resultHeading(ev), resultTable(ev.result)));
+    if (u.comparison && u.comparison.results.length) root.appendChild(section("With and without on this site's cases", C.comparisonBlock(h, u.comparison)));
     if (ev.traces) {
       var runs = section("Runs and traces", tracesBlock(ev.traces));
       runs.classList.add("traces-block");
@@ -264,7 +272,6 @@
       root.appendChild(section("Where it lives in the source repo", h("p", {}, h("a", { href: codeHref, rel: "noopener" }, h("code", { text: ev.code_label })))));
     }
     if (u.example) root.appendChild(section("Copy the example", exampleBlock(u.example)));
-    if (u.comparison && u.comparison.results.length) root.appendChild(section("With and without", C.comparisonBlock(h, u.comparison)));
     if (u.references && u.references.length) root.appendChild(section("References", referencesList(u.references)));
 
     if (u.checks.length) {

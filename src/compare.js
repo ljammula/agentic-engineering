@@ -4,7 +4,7 @@
 
 export const CLI_NOTE = "Calls through a CLI carry its own system prompt, so input tokens include that overhead.";
 export const ONE_RUN_NOTE = "One run of each arm; a difference of one or two cases is within run-to-run noise.";
-export const COLUMNS = ["Arm", "Correct", "Errors", "Calls", "Retries", "Input tokens (full price)", "Cached input tokens", "Output tokens", "Seconds", "Cost (USD)", "Cost per correct (USD)"];
+export const COLUMNS = ["Arm", "Correct", "Errors", "Calls", "Retries", "Input tokens (full price)", "Cached input tokens", "Output tokens", "Seconds", "Cost (USD)", "USD per 1,000 correct"];
 
 // Two significant figures, no exponent, trailing zeros dropped (0.0057, 0.00016, 1.2, 12); the same text as cost.format_usd.
 export function formatUsd(value) {
@@ -37,7 +37,7 @@ export function armRow(name, runs, arm, cases) {
   const costs = runs.map((run) => run.arms[arm].cost_usd);
   const perCorrect = runs.map((run) => {
     const { cost_usd: cost, correct } = run.arms[arm];
-    return cost === null || cost === undefined || !correct ? null : cost / correct;
+    return cost === null || cost === undefined || !correct ? null : 1000 * cost / correct;  // USD per 1,000 correct
   });
   return [
     name, over("correct") + "/" + cases, over("errors"), over("calls"), over("retries"),

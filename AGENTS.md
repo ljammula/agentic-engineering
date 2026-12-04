@@ -22,7 +22,7 @@ make build  # rebuild docs/ from patterns/, paths.json, data/aag (evidence), dat
 make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
 make new P=<id>                 # start patterns/<id>/ from templates/pattern/ and mark it written in catalogue.json
 make live [P=<id>]              # run each example on the model in AE_MODEL and check stdout against `example.expect`
-make phone-check                # docs/index.html at 390x844 in headless Chrome (needs Chrome): no script or console error, page no wider than the screen, no pinned top bar or hidden section link, no ledger name over its bars, the Measured table and every lesson's tables present and within the screen, no flow or prompt block running off the edge, and every step player line names the lit stage as the diagram's `<title>` does
+make phone-check                # docs/index.html at 390x844 in headless Chrome (needs Chrome): no script or console error, search box and quiz option borders at 3:1 or more in light and dark, page no wider than the screen, no pinned top bar or hidden section link, no ledger name over its bars, the Measured table and every lesson's tables present and within the screen, no flow or prompt block running off the edge, every step player line names the lit stage as the diagram's `<title>` does, and in a lesson agent-approval-gate's result, named by its example, comes directly before this site's own with/without
 make trace P=<id> [LABEL=<label>] # run one example on the model in AE_MODEL and write patterns/<id>/trace.json, or with LABEL an extra run trace-<label>.json (TRACE_FLAGS=--scripted-tools: canned tool-calling model from `patterns/<id>/scripted_tools.json`)
 ```
 
@@ -141,7 +141,8 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                    and practice non-empty, `reviewed` has by and date: an unreviewed concept fails; `exercise`
                    has a non-empty https repo, tag and check; no checks only with an exercise; paths.json
                    `practices` lists every concept exactly once)
-                   2 trace sources labelled           3 quiz schema: pattern checks, scenarios, concept checks
+                   2 trace sources labelled; every agent-approval-gate verdict agrees with the words the site shows (win: more
+                     passes; tie: same passes; loss: same passes and a higher cost)           3 quiz schema: pattern checks, scenarios, concept checks
                    4 requires/confused_with resolve to patterns; every pattern in exactly one path in
                      paths.json; every path unit is a pattern
                    5 every AAG unit has a patterns/<id> (evidence never drops silently)

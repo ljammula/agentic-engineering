@@ -100,7 +100,7 @@ class BuildTest(unittest.TestCase):
 
     def test_verdict_label_and_data_script(self):
         page = (self.root / "docs" / "index.html").read_text()
-        self.assertIn('class="badge verdict-win">win<', page)
+        self.assertIn('class="badge verdict-win">more passes<', page)
         self.assertIn('<script type="application/json" id="data">', page)
         self.assertIn('"trace_sources":{', page)
 
@@ -156,10 +156,10 @@ class BuildTest(unittest.TestCase):
         self.assertIn(
             '<tr><th scope="row"><a href="#u-one">Native one</a></th><td data-label="Model">claude-cli:fixture</td>'
             '<td data-label="Runs">1</td><td data-label="Correct">1/2 -&gt; 2/2</td>'
-            '<td data-label="Model calls">2 -&gt; 5</td><td data-label="Cost per correct">0.00042 -&gt; 0.00052</td></tr>',
+            '<td data-label="Model calls">2 -&gt; 5</td><td data-label="USD per 1,000 correct">0.42 -&gt; 0.52</td></tr>',
             band,
         )
-        self.assertIn('<th scope="col">Cost per correct, without -&gt; with</th>', band)
+        self.assertIn('<th scope="col">USD per 1,000 correct, without -&gt; with</th>', band)
         self.assertEqual(band.count('<th scope="row">'), 1)
         self.assertIn(
             '<p class="muted measured-note">One run of each arm; a difference of one or two cases is within run-to-run noise.</p>',
@@ -167,6 +167,22 @@ class BuildTest(unittest.TestCase):
         )
         self.assertLess(page.index('id="coverage"'), page.index('id="measured"'))
         self.assertLess(page.index('id="measured"'), page.index('id="runs"'))
+
+    def test_verdicts_say_what_happened_not_win_or_loss(self):
+        self.assertEqual(build.VERDICT_LABEL, {"win": "more passes", "tie": "same passes", "loss": "same passes, costs more"})
+        self.assertIn('<span class="badge verdict-loss">same passes, costs more</span>', build.verdict_badge({"verdict": "loss"}))
+
+    def test_tally_counts_more_passes_and_same_passes(self):
+        self.assertEqual(build.tally_text({"win": 2, "tie": 1, "loss": 3}),
+                         "2 with more passes; 4 with the same passes, 3 of them at a higher cost.")
+        self.assertEqual(build.tally_text({"win": 1, "tie": 0, "loss": 0}), "1 with more passes; 0 with the same passes.")
+
+    def test_ledger_groups_more_passes_before_same_passes(self):
+        page = (self.root / "docs" / "index.html").read_text()
+        ledger = page.split('class="ledger"')[1].split("</div>")[0]
+        self.assertIn('<h3 class="ledger-group">More passes with the pattern</h3><ol>', ledger)
+        self.assertIn('<span class="badge verdict-win">more passes</span>', ledger)
+        self.assertNotIn("Same passes with and without", ledger)  # the fixture has only a win
 
     def test_format_range_is_one_value_when_equal_else_min_max(self):
         self.assertEqual(build.format_range([20, 20, 20]), "20")

@@ -42,7 +42,7 @@ test("block shows both arm descriptions then a table with both rows", () => {
     ["Output tokens", "2766", "8437"],
     ["Seconds", "42.3", "167.9"],
     ["Cost (USD)", "-", "-"],
-    ["Cost per correct (USD)", "-", "-"],
+    ["USD per 1,000 correct", "-", "-"],
   ]);
   assert.ok(find(find(table, "tbody")[0], "th").every((th) => th.attrs.scope === "row"));
 });
@@ -105,8 +105,8 @@ test("armRow shows cost and cost per correct ranges over the runs", () => {
   // run 1: 0.17 USD, 4 correct -> 0.0425; run 2: 0.30 USD, 5 correct -> 0.06; run 3: 0 correct -> skipped
   const withCost = (cost, correct) => ({ ...arm(correct, 1, 1, 1, 1), cost_usd: cost });
   const runs = [{ arms: { with: withCost(0.17, 4) } }, { arms: { with: withCost(0.3, 5) } }, { arms: { with: withCost(0.5, 0) } }];
-  assert.deepEqual(armRow("With", runs, "with", 20).slice(9), ["0.17-0.5", "0.043-0.06"]);
-  assert.deepEqual(armRow("With", [runs[0]], "with", 20).slice(9), ["0.17", "0.043"]);
+  assert.deepEqual(armRow("With", runs, "with", 20).slice(9), ["0.17-0.5", "43-60"]);
+  assert.deepEqual(armRow("With", [runs[0]], "with", 20).slice(9), ["0.17", "43"]);
 });
 
 test("a priced result shows cost cells and the price note; an unpriced one shows neither", () => {
@@ -116,7 +116,7 @@ test("a priced result shows cost cells and the price note; an unpriced one shows
   priced.results[0].runs[0].arms.with.cost_usd = 0.012;
   const block = comparisonBlock(h, priced);
   const rows = find(find(find(block, "table")[0], "tbody")[0], "tr").map((tr) => texts(tr));
-  assert.deepEqual(rows.slice(8), [["Cost (USD)", "0.0057", "0.012"], ["Cost per correct (USD)", "0.00034", "0.00063"]]);
+  assert.deepEqual(rows.slice(8), [["Cost (USD)", "0.0057", "0.012"], ["USD per 1,000 correct", "0.34", "0.63"]]);
   assert.ok(texts(block).includes(priceNote(price)));
   assert.ok(!texts(comparisonBlock(h, comparison("claude-cli"))).includes(priceNote(price)));
 });
