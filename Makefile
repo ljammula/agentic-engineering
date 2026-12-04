@@ -23,9 +23,10 @@ sync:
 	$(PYTHON) $(CONFIGS)/learn/export.py --out $(CURDIR)/data/configs --deny $(DENY) --commit $$(git -C $(CONFIGS) rev-parse HEAD)
 	$(PYTHON) build.py
 
-# Measured track-2 practices from the starter repo's results/ (only practices with both arms).
+# Measured track-2 practices from the starter repo's results/ (only practices with both arms that are hub concepts).
 sync-track2:
-	$(PYTHON) $(STARTER)/scripts/export_hub.py --out $(CURDIR)/data/track2
+	$(PYTHON) $(STARTER)/scripts/export_hub.py --out $(CURDIR)/data/track2 \
+	  --concepts $$($(PYTHON) -c 'import json; print(",".join(c["id"] for c in json.load(open("data/configs/bundle.json"))["concepts"]))')
 	$(PYTHON) build.py
 
 new:
