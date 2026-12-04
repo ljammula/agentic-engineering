@@ -27,6 +27,11 @@
  ],
  "requires_tools": false,
  "path": "quality",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/reasoning/example.py",
+  "expect": "(?m)^((agree|decided): (approve|deny) \\d+\\.\\d\\d|split: person \\(fault split_vote\\))$"
+ },
  "references": [
   {
    "title": "Agentic Design Patterns, ch. 17: Reasoning Techniques",

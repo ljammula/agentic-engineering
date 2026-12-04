@@ -18,6 +18,11 @@
  ],
  "requires_tools": false,
  "path": "control",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/goal_monitoring/example.py",
+  "expect": "(?ms)^goal set: assign_courier \\d+ by \\+10m$.*^outcome: assign_courier \\d+ (met|missed)$"
+ },
  "references": [
   {
    "title": "Agentic Design Patterns, ch. 11: Goal Setting and Monitoring",

@@ -19,6 +19,11 @@
  ],
  "requires_tools": false,
  "path": "autonomy",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/learning/example.py",
+  "expect": "(?ms)^selected: reassign_courier \\(2 rejections\\)$.*^rule: RULE reassign_courier.*^committed: nothing"
+ },
  "references": [
   {
    "title": "Agentic Design Patterns, ch. 9: Learning and Adaptation",

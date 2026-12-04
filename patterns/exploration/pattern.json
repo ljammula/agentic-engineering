@@ -17,6 +17,11 @@
  ],
  "requires_tools": false,
  "path": "autonomy",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/exploration/example.py",
+  "expect": "(?ms)^visit index$.*^stop: .+$.*^visited: \\d/6$"
+ },
  "references": [
   {
    "title": "Agentic Design Patterns, ch. 21: Exploration and Discovery",
