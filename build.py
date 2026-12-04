@@ -404,10 +404,12 @@ def render_measured_row(unit, result):
     correct = " -&gt; ".join(f'{arm_range(result, arm, "correct")}/{cases}' for arm in ("without", "with"))
     calls = " -&gt; ".join(arm_range(result, arm, "calls") for arm in ("without", "with"))
     cost = " -&gt; ".join(cost_per_correct_range(result, arm) for arm in ("without", "with"))
+    # data-label names each cell's column for the phone layout, where rows stack (style.css).
     return (
         f'<tr><th scope="row"><a href="#u-{esc(unit["id"])}">{esc(unit["title"])}</a></th>'
-        f'<td>{esc(result["model"])}</td><td>{len(result["runs"])}</td>'
-        f"<td>{correct}</td><td>{calls}</td><td>{cost}</td></tr>"
+        f'<td data-label="Model">{esc(result["model"])}</td><td data-label="Runs">{len(result["runs"])}</td>'
+        f'<td data-label="Correct">{correct}</td><td data-label="Model calls">{calls}</td>'
+        f'<td data-label="Cost per correct">{cost}</td></tr>'
     )
 
 
@@ -421,9 +423,10 @@ def render_measured(units):
         '\n\n<section class="band" id="measured" aria-labelledby="measured-h">'
         '<h2 id="measured-h">Measured</h2>'
         '<p class="lede">' + esc(
-            "The same cases run twice on one model, without the pattern and with it. Open a pattern for tokens and seconds."
+            "The same cases run twice on one model, without the pattern and with it. Each pair reads without -> with. "
+            "Open a pattern for tokens and seconds."
         ) + "</p>"
-        '<div class="table-scroll" role="region" tabindex="0" aria-label="Measured results, scrolls sideways">'
+        '<div class="table-scroll" role="region" tabindex="0" aria-label="Measured results">'
         '<table class="result measured-table"><thead><tr>'
         '<th scope="col">Pattern</th><th scope="col">Model</th><th scope="col">Runs</th>'
         '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
