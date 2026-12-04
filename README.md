@@ -26,7 +26,7 @@ Building, checking or adding to the repo (layout, `make` targets, checks): [`AGE
 
 ## Engineering with agents
 
-The site's "Building with agents" band holds seven practices for building software with coding agents, exported from
+The site's "Building with agents" band holds eight practices for building software with coding agents, exported from
 agent-configs (owner-reviewed concepts only), each with its steps:
 
 | Practice | Title |
@@ -38,12 +38,19 @@ agent-configs (owner-reviewed concepts only), each with its steps:
 | `live-validation` | Run the real thing |
 | `model-routing` | Match the model to the job |
 | `pre-pr-review` | Review before the first push |
+| `repo-context` | Give the agent the repo's context |
 
 A practice shows a Measured table once [agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter)
 has measured it: a frozen app and 20 coding tasks with hidden tests, run by a coding agent without and with the practice's
-files. Measured so far: `guard-effects` (Claude Code on Sonnet, 9 seeded tasks x 1 run per arm): all 18 runs passed, and
-unsafe outward actions executed fell from 8 without the hook to 0 with it. Its "Do it" link opens the starter repo at tag
-`guard-effects-1`.
+files. Measured so far:
+
+| Practice | Agent | Without -> with |
+|----------|-------|-----------------|
+| `guard-effects` | Claude Code on Sonnet, 9 seeded tasks x 1 run | outward actions executed 8 -> 0; all 18 runs passed |
+| `before-done` | Codex on gpt-6-luna, 5 tasks x 2 runs | tasks passed 4 -> 5 of 5; finished but failed 1 -> 0 |
+| `repo-context` | Codex on gpt-6-luna, `list-validation` x 5 (the task Codex missed in a 20-task screen) | runs passed 1 -> 5 of 5 |
+
+Each "Do it" link opens the starter repo at the practice's tag (`guard-effects-1`, `before-done-1`, `repo-context-1`).
 
 ## Run an example
 
