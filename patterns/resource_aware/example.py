@@ -34,7 +34,9 @@ def pick_tier(kind):
 
 
 def run(completes, ticket, cap=TOKEN_CAP, steps=STEPS):
-    """Run the steps in order. Returns {"status": "done" | "stop", "spent", "log", "output", "stopped_before"}.
+    """Run the steps in order. Returns {"status": "done" | "stop", "spent", "log", "output", "stopped_before", "fault"}.
+
+    A stop carries the fault "token_cap", so the person sees why the task was escalated.
 
     `log` has one {"kind", "tier", "tokens", "spent"} per step that ran.
     """
@@ -56,6 +58,7 @@ def run(completes, ticket, cap=TOKEN_CAP, steps=STEPS):
         "log": log,
         "output": None if stopped_before else previous,
         "stopped_before": stopped_before,
+        "fault": "token_cap" if stopped_before else None,
     }
 
 
@@ -78,7 +81,7 @@ if __name__ == "__main__":
     for entry in outcome["log"]:
         print(f"step {entry['kind']} tier={entry['tier']} tokens={entry['tokens']} spent={entry['spent']}")
     if outcome["status"] == "stop":
-        print(f"stop: person before {outcome['stopped_before']} (spent {outcome['spent']} of {TOKEN_CAP})")
+        print(f"stop: person before {outcome['stopped_before']}, fault {outcome['fault']} (spent {outcome['spent']} of {TOKEN_CAP})")
     else:
         print(f"done: spent {outcome['spent']} of {TOKEN_CAP}")
     assert all(e["tier"] == TIERS[e["kind"]] for e in outcome["log"])

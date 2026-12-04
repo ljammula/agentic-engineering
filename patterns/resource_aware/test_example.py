@@ -47,6 +47,7 @@ class ResourceAwareTest(unittest.TestCase):
         out = example.run(t, "ticket", cap=first)  # spent == cap after step one
         self.assertEqual(out["status"], "stop")
         self.assertEqual(out["stopped_before"], "decide")
+        self.assertEqual(out["fault"], "token_cap")
         self.assertIsNone(out["output"])
         self.assertEqual(len(t["large"].calls), 0)
         self.assertEqual([e["kind"] for e in out["log"]], ["extract"])
