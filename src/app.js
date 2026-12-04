@@ -98,7 +98,7 @@
         btn._why.textContent = o.why;
         btn._why.hidden = false;
       });
-      status.textContent = g.correct ? "Correct." : "Not quite. The right answer is marked below.";
+      status.textContent = g.correct ? "Correct." : "Not quite. The right answer has the ✓.";
       status.className = "q-status " + (g.correct ? "ok" : "bad");
       if (onAnswer) onAnswer(g.correct);
     }

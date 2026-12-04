@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  create, next, prev, first, last, goto, current, atStart, atEnd, label, announcement,
+  create, next, prev, first, last, goto, current, atStart, atEnd, label, stageLabel, announcement,
   keyAction, apply, stageOf, sourceLine, tokensLine, actorLabel, createLoader, runs,
 } from "./player.js";
 
@@ -42,6 +42,12 @@ test("first, last and goto", () => {
   assert.equal(goto(s, 99).index, 2);
   assert.equal(goto(s, -4).index, 0);
   assert.equal(goto(s, "x").index, 2);
+});
+
+test("stageLabel adds the lit stage to the step label, so a reader who cannot see the diagram still knows it", () => {
+  assert.equal(stageLabel(create(steps), 2, "optimize"), "Step 1 of 3 · stage 2: optimize");
+  assert.equal(stageLabel(create(steps), null, null), "Step 1 of 3");
+  assert.equal(stageLabel(create(steps), 1, ""), "Step 1 of 3 · stage 1");
 });
 
 test("label counts from one", () => {

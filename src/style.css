@@ -67,6 +67,7 @@ p { margin: 0 0 .75rem; }
 .topbar nav a:hover { border-bottom-color: var(--accent); }
 /* On a phone the bar scrolls away and every section link shows, wrapped, instead of a sideways strip. */
 @media (max-width: 759px) {
+  html { scroll-padding-top: 0; }
   .topbar { position: static; }
   .topbar nav { flex-wrap: wrap; gap: .1rem 1rem; overflow-x: visible; }
 }
@@ -126,6 +127,13 @@ h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.02em; max-width: 14c
 .bar.without { background: var(--muted); opacity: .55; }
 .l-nums { grid-column: 1; grid-row: 2; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ledger .badge { grid-column: 3; grid-row: 1 / 3; justify-self: end; }
+/* On a phone a long name gets its own line: name, numbers, then the bars, with the verdict on the right. */
+@media (max-width: 759px) {
+  .ledger a { grid-template-columns: minmax(0, 1fr) 4.6rem; }
+  .l-bars { grid-column: 1; grid-row: 3; margin-top: .2rem; }
+  .ledger .badge { grid-column: 2; grid-row: 1 / 4; }
+  .l-name { overflow-wrap: anywhere; }
+}
 .ledger-key { font-size: .85rem; color: var(--muted); margin: .85rem 0 0; }
 .key { display: inline-block; width: 1.2em; height: 7px; border-radius: 2px; margin: 0 .35em 1px 0; }
 .key.with { background: var(--accent); }
@@ -200,6 +208,8 @@ h1 { font-size: clamp(2.3rem, 6vw, 4rem); letter-spacing: -.02em; max-width: 14c
   border-radius: 4px; padding: .8rem 1rem; overflow-x: auto; margin: 0; white-space: pre;
 }
 .flow code { background: none; padding: 0; overflow-wrap: normal; }
+/* On a phone the flow lines and the LLM prompt wrap instead of running off the edge. */
+@media (max-width: 759px) { .flow, .flow code { white-space: pre-wrap; overflow-wrap: anywhere; } }
 /* flow diagram: swimlanes by actor; shape and colour both carry the actor */
 .dg-wrap {
   display: grid; grid-template-columns: var(--label-w, 96px) minmax(0, 1fr); margin: 0 0 .9rem;

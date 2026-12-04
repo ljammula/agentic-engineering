@@ -25,6 +25,13 @@ export function label(state) {
   return "Step " + (state.index + 1) + " of " + state.steps.length;
 }
 
+// The step label with the diagram stage the step lights ("Step 4 of 11 · stage 2: optimize"): on a phone the diagram
+// is off screen while the step is read. No stage (null) gives the plain label; an empty verb gives the number alone.
+export function stageLabel(state, stage, verb) {
+  if (stage === null || stage === undefined) return label(state);
+  return label(state) + " · stage " + stage + (verb ? ": " + verb : "");
+}
+
 // The text a screen reader hears after a move.
 export function announcement(state) {
   const step = current(state);
