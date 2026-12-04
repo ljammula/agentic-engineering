@@ -66,9 +66,17 @@ def _one_line(text, limit=200):
     return " ".join(text.split())[:limit]
 
 
+NO_CASE = "(no case drafted)"
+
+
 def draft_case(complete, kind, expected_state):
-    """The model's one-line description of a typical rejected case, from the coded fields only."""
-    return _one_line(complete(SYSTEM, f"kind: {kind}\nexpected state: {expected_state}"))
+    """The model's one-line description of a typical rejected case, from the coded fields only.
+
+    A reply that is not text, or is empty, gives NO_CASE. An exception from `complete` propagates.
+    """
+    reply = complete(SYSTEM, f"kind: {kind}\nexpected state: {expected_state}")
+    line = _one_line(reply) if isinstance(reply, str) else ""
+    return line or NO_CASE
 
 
 def write_drafts(writer, key, items, case):
@@ -79,19 +87,27 @@ def write_drafts(writer, key, items, case):
         f"{draft_rule(kind, state)}\n\nREVIEW (draft, not committed)\n"
         f'- case, drafted by the model: "{case}"\n{notes}\n'
     )
-    name = f"drafts/{kind}.md"
+    name = f"drafts/{kind}--{state}.md"
     writer.write(name, text)
     return name
 
 
 def run(complete, rejections, writer):
-    """Select, draft and write. Return [{"kind", "rejections", "rule", "file"}]; the playbook is never touched."""
+    """Select, draft and write. Return [{"kind", "rejections", "rule", "file", "error"}]; the playbook is never touched.
+
+    One file per group: drafts/<kind>--<state>.md. When `complete` raises for a group, the error is recorded in
+    that group's "error", the rule is still written with NO_CASE, and the other groups go on.
+    """
     drafts = []
     for key, items in select(rejections).items():
-        case = draft_case(complete, *key)
+        error = None
+        try:
+            case = draft_case(complete, *key)
+        except Exception as err:  # a model failure must not stop the other groups
+            case, error = NO_CASE, f"{type(err).__name__}: {err}"
         drafts.append({
             "kind": key[0], "rejections": len(items), "rule": draft_rule(*key),
-            "file": write_drafts(writer, key, items, case),
+            "file": write_drafts(writer, key, items, case), "error": error,
         })
     return drafts
 
@@ -123,6 +139,8 @@ if __name__ == "__main__":
         print(f"selected: {draft['kind']} ({draft['rejections']} rejections)")
         print(f"rule: {draft['rule']}")
         print(f"wrote draft: {draft['file']}")
+        if draft["error"]:
+            print(f"model error: {draft['error']}")
     print("committed: " + (", ".join(playbook.rules) or "nothing (a person commits)"))
     assert playbook.rules == [] and set(writer.files) == {d["file"] for d in drafts}
     assert all(d["rule"] in writer.files[d["file"]] for d in drafts)

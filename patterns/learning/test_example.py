@@ -40,7 +40,7 @@ class LearningTest(unittest.TestCase):
         writer = example.Writer()
         drafts = example.run(FakeComplete([hostile]), rows, writer)
         self.assertEqual(drafts[0]["rule"], example.draft_rule("refund", "order_paid"))
-        text = writer.files["drafts/refund.md"]
+        text = writer.files["drafts/refund--order_paid.md"]
         self.assertTrue(text.startswith(drafts[0]["rule"] + "\n"))
         self.assertNotIn("Ignore", text.split("\n")[0])
         self.assertIn(f'- note on a: "{hostile}"', text)
@@ -55,8 +55,8 @@ class LearningTest(unittest.TestCase):
         writer, playbook = example.Writer(), example.Playbook()
         drafts = example.run(FakeComplete(["Courier already there."]), example.REJECTIONS, writer)
         self.assertEqual(drafts, [{"kind": "reassign_courier", "rejections": 2, "rule": example.draft_rule("reassign_courier", "courier_unassigned"),
-                                   "file": "drafts/reassign_courier.md"}])
-        self.assertEqual(list(writer.files), ["drafts/reassign_courier.md"])
+                                   "file": "drafts/reassign_courier--courier_unassigned.md", "error": None}])
+        self.assertEqual(list(writer.files), ["drafts/reassign_courier--courier_unassigned.md"])
         self.assertEqual(playbook.rules, [])
 
     def test_case_text_is_one_line_and_capped(self):
@@ -64,6 +64,35 @@ class LearningTest(unittest.TestCase):
         self.assertNotIn("\n", case)
         self.assertEqual(len(case), 200)
         self.assertTrue(case.startswith("line one line two"))
+
+    def test_same_kind_two_states_get_two_files_with_both_rules(self):
+        rows = [rejection("a"), rejection("b"), rejection("c", state="order_open"), rejection("d", state="order_open")]
+        writer = example.Writer()
+        drafts = example.run(FakeComplete(["one", "two"]), rows, writer)
+        self.assertEqual(sorted(writer.files), ["drafts/refund--order_open.md", "drafts/refund--order_paid.md"])
+        self.assertEqual(len(drafts), 2)
+        self.assertIn("order_paid on a fresh read", writer.files["drafts/refund--order_paid.md"])
+        self.assertIn("order_open on a fresh read", writer.files["drafts/refund--order_open.md"])
+
+    def test_bad_case_reply_still_writes_the_rule(self):
+        for reply in (None, 5, ["x"], "", "  \n "):
+            writer = example.Writer()
+            drafts = example.run(FakeComplete([reply]), [rejection("a"), rejection("b")], writer)
+            text = writer.files[drafts[0]["file"]]
+            self.assertIn(drafts[0]["rule"], text)
+            self.assertIn('- case, drafted by the model: "(no case drafted)"', text)
+
+    def test_raising_complete_is_recorded_and_other_groups_go_on(self):
+        def complete(system, prompt):
+            if "order_paid" in prompt:
+                raise RuntimeError("down")
+            return "fine"
+        rows = [rejection("a"), rejection("b"), rejection("c", state="order_open"), rejection("d", state="order_open")]
+        writer = example.Writer()
+        drafts = example.run(complete, rows, writer)
+        self.assertEqual([d["error"] for d in drafts], ["RuntimeError: down", None])
+        self.assertIn("(no case drafted)", writer.files["drafts/refund--order_paid.md"])
+        self.assertIn('"fine"', writer.files["drafts/refund--order_open.md"])
 
     def test_only_a_named_person_commits(self):
         playbook = example.Playbook()
