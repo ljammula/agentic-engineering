@@ -206,6 +206,11 @@ class BuildTest(unittest.TestCase):
         self.assertEqual((self.root / "docs/video/aag-demo.mp4").read_bytes(), (self.root / "data/aag/video/aag-demo.mp4").read_bytes())
         self.assertIn("Caption one", (self.root / "docs/video/captions.vtt").read_text())
 
+    def test_video_ships_with_its_poster_frame(self):
+        shipped = (self.root / "docs" / "demo-poster.png").read_bytes()
+        self.assertEqual(shipped, (self.root / "src" / "demo-poster.png").read_bytes())
+        self.assertTrue(shipped.startswith(b"\x89PNG"))
+
     def test_check_flags_a_changed_mp4(self):
         (self.root / "docs/video/aag-demo.mp4").write_bytes(b"other")
         self.assertEqual(build.stale(self.root), ["video/aag-demo.mp4"])
@@ -213,7 +218,7 @@ class BuildTest(unittest.TestCase):
     def test_runs_band_has_video_track_caption_and_trace_links(self):
         page = (self.root / "docs" / "index.html").read_text()
         self.assertIn('<a href="#runs">Runs</a>', page)
-        self.assertIn('<video controls preload="none" src="video/aag-demo.mp4">', page)
+        self.assertIn('<video controls preload="none" src="video/aag-demo.mp4" poster="demo-poster.png">', page)
         self.assertIn('<track kind="captions" src="video/captions.vtt" srclang="en" label="English" default>', page)
         self.assertIn("about 3 minutes long", page)
         self.assertIn('<a href="#u-one">Native one</a> <span class="muted">recorded from a run with the scripted model</span>', page)
@@ -228,7 +233,7 @@ class BuildTest(unittest.TestCase):
         del manifest["video"]
         mpath.write_text(json.dumps(manifest))
         files = build.build_files(self.root)
-        self.assertEqual(sorted(k for k in files if k.startswith("video")), [])
+        self.assertEqual(sorted(k for k in files if k.startswith("video") or k == "demo-poster.png"), [])
         self.assertNotIn("<video", files["index.html"].decode())
         self.assertNotIn("<track", files["index.html"].decode())
 

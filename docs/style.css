@@ -15,6 +15,7 @@
   --right-bg: #dcf3ea;
   --wrong-bg: #fbe3e1;
   --wrong: #a3261c;
+  --video-bg: #0d1421;  /* the demo's own backdrop, behind the poster and the letterbox */
   --serif: "Iowan Old Style", "Palatino Linotype", Charter, Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -49,7 +50,7 @@ a { color: var(--accent); }
 a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, pre:focus-visible {
   outline: 3px solid var(--accent); outline-offset: 2px;
 }
-h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.15; margin: 0; }
+h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.15; margin: 0; text-wrap: balance; }
 p { margin: 0 0 .75rem; }
 .skip { position: absolute; left: -999px; top: 0; background: var(--surface); padding: .5rem 1rem; z-index: 20; }
 .skip:focus { left: 0; }
@@ -312,6 +313,8 @@ code { font-family: var(--mono); font-size: .9em; background: var(--bg); padding
   color: var(--ink); background: var(--surface); border: 1.5px solid var(--ink);
 }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* A tap shows: the control sinks a pixel while pressed (no transition, so nothing to reduce for motion). */
+.btn:active:not([aria-disabled="true"]), .opt:active:not([aria-disabled="true"]), .card:active { transform: translateY(1px); }
 .rubric { margin: .75rem 0 0; padding-left: 1.1rem; }
 .band { margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); max-width: 760px; }
 .scenario { margin-top: 1.5rem; padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
@@ -358,7 +361,7 @@ select, input[type="search"] { font: inherit; padding: .5rem .6rem; color: var(-
 /* Recorded runs band and per-pattern traces */
 .band.wide { max-width: 960px; }
 .demo { margin: 1rem 0; }
-.demo video { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; }
+.demo video { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--video-bg); border-radius: 6px; }
 .demo figcaption, .muted { color: var(--muted); }
 .demo figcaption { margin-top: .5rem; font-size: .92rem; }
 .runs-sub { font-size: 1.15rem; margin: 1.25rem 0 .4rem; }
