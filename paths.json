@@ -204,6 +204,7 @@
   }
  ],
  "practices": [
+  "repo-context",
   "agent-brief",
   "before-done",
   "guard-effects",
