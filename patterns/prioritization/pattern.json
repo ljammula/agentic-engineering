@@ -23,6 +23,11 @@
  ],
  "requires_tools": false,
  "path": "control",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/prioritization/example.py",
+  "expect": "(?m)^lowest priority \\S+ claimed at claim [1-3] of 3$"
+ },
  "references": [
   {
    "title": "Agentic Design Patterns, ch. 20: Prioritization",
