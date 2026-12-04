@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from build import VERDICT_LABEL
 from catalogue import load_entries, load_paths, load_practice_order
 from compare_check import check_comparisons
 from live import Outcome, examples, judge
@@ -128,6 +129,27 @@ def check_trace_sources(data_dir):
         for side, trace in (u.get("traces") or {}).items():
             if trace["source"] not in known:
                 problems.append(f'{u["id"]} {side}: unknown trace source {trace["source"]}')
+    return problems
+
+
+def check_verdicts(data_dir):
+    """Every agent-approval-gate verdict agrees with the words build.py shows for it (VERDICT_LABEL)."""
+    return verdict_problems(load_bundle(data_dir)["units"])
+
+
+def verdict_problems(units):
+    problems = []
+    for u in units:
+        r = u.get("result")
+        if not r:
+            continue
+        shown = f'{u["id"]}: verdict {r["verdict"]} shown as \'{VERDICT_LABEL[r["verdict"]]}\', but '
+        if r["verdict"] == "win" and not r["with"] > r["without"]:
+            problems.append(shown + f'with {r["with"]} is not above without {r["without"]}')
+        elif r["verdict"] in ("tie", "loss") and r["with"] != r["without"]:
+            problems.append(shown + f'with {r["with"]} and without {r["without"]} differ')
+        elif r["verdict"] == "loss" and not r["cost_with"] > r["cost_without"]:
+            problems.append(shown + f'cost with {r["cost_with"]} is not above cost without {r["cost_without"]}')
     return problems
 
 
@@ -772,6 +794,7 @@ def run(root=ROOT, deny=None, require_deny=None):
     checks = [
         ("manifest hash and unit count", lambda: check_manifest(data)),
         ("trace sources labelled", lambda: check_trace_sources(data)),
+        ("verdicts match the words the site shows", lambda: check_verdicts(data)),
         ("quiz schema for every check and scenario", lambda: check_quiz_schema(root, configs)),
         ("references and path membership", lambda: check_references(root)),
         ("every AAG unit has a pattern", lambda: check_evidence_has_pattern(root)),

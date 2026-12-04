@@ -516,6 +516,27 @@ class VerifyTest(unittest.TestCase):
         edit_bundle(self.root, lambda b: b["units"][0]["traces"]["with"].update(source="invented"))
         self.assertEqual(verify.check_trace_sources(self.data), ["one with: unknown trace source invented"])
 
+    def test_verdicts_match_the_words_the_site_shows(self):
+        good = [
+            {"id": "w", "result": {"verdict": "win", "with": 9, "without": 3, "cost_with": 1, "cost_without": 1}},
+            {"id": "t", "result": {"verdict": "tie", "with": 5, "without": 5, "cost_with": 1, "cost_without": 1}},
+            {"id": "l", "result": {"verdict": "loss", "with": 5, "without": 5, "cost_with": 2, "cost_without": 1}},
+            {"id": "n"},
+        ]
+        self.assertEqual(verify.verdict_problems(good), [])
+        bad = [
+            {"id": "w", "result": {"verdict": "win", "with": 3, "without": 3, "cost_with": 1, "cost_without": 1}},
+            {"id": "t", "result": {"verdict": "tie", "with": 4, "without": 5, "cost_with": 1, "cost_without": 1}},
+            {"id": "l", "result": {"verdict": "loss", "with": 4, "without": 5, "cost_with": 2, "cost_without": 1}},
+            {"id": "c", "result": {"verdict": "loss", "with": 5, "without": 5, "cost_with": 1, "cost_without": 1}},
+        ]
+        self.assertEqual(verify.verdict_problems(bad), [
+            "w: verdict win shown as 'more passes', but with 3 is not above without 3",
+            "t: verdict tie shown as 'same passes', but with 4 and without 5 differ",
+            "l: verdict loss shown as 'same passes, costs more', but with 4 and without 5 differ",
+            "c: verdict loss shown as 'same passes, costs more', but cost with 1 is not above cost without 1",
+        ])
+
     def test_known_trace_sources_pass(self):
         self.assertEqual(verify.check_trace_sources(self.data), [])
 

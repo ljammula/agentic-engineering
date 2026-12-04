@@ -1,9 +1,10 @@
 // Phone layout check: opens docs/index.html from file:// in headless Chrome at 390x844 with mobile emulation and fails
-// (exit 1) on a script or console error, a page wider than the screen, a pinned top bar, a hidden section link, a ledger
-// name over its bars, a Measured table missing or wider than the screen, a lesson that does not open, or a lesson with no
-// table (every pattern with a comparison or a measured result), a table wider than the sheet, or a flow or prompt block
-// running off the edge (every lesson), or a step player line that does not name the lit stage as the diagram does
-// (every lesson with a recorded run). Needs Chrome (CHROME overrides the path); not part of `make verify`.
+// (exit 1) on a script or console error, a control border under 3:1 (light and dark), a page wider than the screen, a
+// pinned top bar, a hidden section link, a ledger name over its bars, a Measured table missing or wider than the
+// screen, a lesson that does not open, or a lesson with no table (every pattern with a comparison or a measured
+// result), a table wider than the sheet, or a flow or prompt block running off the edge (every lesson), or a step
+// player line that does not name the lit stage as the diagram does (every lesson with a recorded run). Needs Chrome
+// (CHROME overrides the path); not part of `make verify`.
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -66,6 +67,27 @@ const HOME = `(() => {
   return problems;
 })()`;
 
+// Runs in the page: a control whose border is under 3:1 against what it sits on (WCAG 1.4.11): the search box and
+// a quiz option, against their own fill and the page.
+const CONTRAST = `(() => {
+  const rgb = (c) => (c.match(/[\\d.]+/g) || []).slice(0, 3).map(Number);
+  const lum = (c) => { const v = rgb(c).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  const page = getComputedStyle(document.body).backgroundColor;
+  const scheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const problems = [];
+  const opt = document.createElement("button"); opt.className = "opt"; document.body.appendChild(opt);
+  for (const [name, el] of [["search box", document.getElementById("pattern-search")], ["quiz option", opt]]) {
+    const cs = getComputedStyle(el);
+    for (const [what, bg] of [["its fill", cs.backgroundColor], ["the page", page]]) {
+      const r = ratio(cs.borderTopColor, bg);
+      if (r < 3) problems.push(scheme + ": " + name + " border is " + r.toFixed(2) + ":1 against " + what);
+    }
+  }
+  opt.remove();
+  return problems;
+})()`;
+
 // Runs in the page: every pattern id, and whether its lesson shows a table.
 const LESSONS = `JSON.parse(document.getElementById("data").textContent).units
   .map((u) => ({ id: u.id, table: !!(u.comparison || (u.evidence && u.evidence.result)), trace: !!u.has_trace, staged: Object.keys(u.step_stages || {}).length > 0 }))`;
@@ -105,9 +127,16 @@ const LESSON = `((tableExpected) => {
   if (tableExpected && tables.length === 0) return [location.hash + ": no table in the open lesson"];
   const wide = tables.filter((t) => t.scrollWidth > reader.clientWidth)
     .map((t) => location.hash + ": table " + t.className + " is " + t.scrollWidth + " px in a " + reader.clientWidth + " px sheet");
+  // The two measurements sit together: agent-approval-gate's (named by its example), then this site's own cases.
+  const heads = [...reader.querySelectorAll(".unit:not([hidden]) h4")].map((x) => x.textContent);
+  const gate = heads.findIndex((t) => t.startsWith("Measured in agent-approval-gate"));
+  const own = heads.indexOf("With and without on this site's cases");
+  const order = [];
+  if (gate >= 0 && !/'s \\w+ example$/.test(heads[gate])) order.push(location.hash + ": '" + heads[gate] + "' does not name its example");
+  if (gate >= 0 && own >= 0 && own !== gate + 1) order.push(location.hash + ": this site's with/without does not follow agent-approval-gate's result");
   const cut = [...reader.querySelectorAll(".unit:not([hidden]) pre.flow")].filter((p) => p.scrollWidth > p.clientWidth + 1)
     .map((p) => location.hash + ": a flow or prompt block runs off the edge (" + p.scrollWidth + " px in " + p.clientWidth + ")");
-  return wide.concat(cut);
+  return wide.concat(cut, order);
 })(TABLE_EXPECTED)`;
 
 // Polls `expression` in the page until it is true; false after 10 s.
@@ -126,6 +155,10 @@ async function check(evaluate, send) {
     return { problems: ["the page did not load and render its pattern cards in 10 s"], lessons: 0 };
   }
   const problems = await evaluate(HOME);
+  problems.push(...(await evaluate(CONTRAST)));
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+  problems.push(...(await evaluate(CONTRAST)));
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
   const lessons = await evaluate(LESSONS);
   for (const { id, table, trace, staged } of lessons) {
     await evaluate(`location.hash = "#u-${id}"`);
