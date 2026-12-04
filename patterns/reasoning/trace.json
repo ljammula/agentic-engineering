@@ -2,7 +2,7 @@
  "schema": 1,
  "source": "live",
  "model": "claude-cli:haiku",
- "example_sha256": "d9b04c38d48cfd417af42f31e64bd2648ca760af221822c7abd0b69a017dd782",
+ "example_sha256": "eb8af5f4466fb05fc172a6384901667c97a4893879646ae976d3a38ad8e5690c",
  "stdout": "answer 1: approve 479.99\nanswer 2: approve 479.99\nanswer 3: approve 479.99\nagree: approve 479.99\n",
  "outcome": "answer 1: approve 479.99 / answer 2: approve 479.99 / answer 3: approve 479.99 / agree: approve 479.99",
  "steps": [
@@ -15,11 +15,18 @@
    "output": "{\"action\": \"approve\", \"amount\": 479.99}",
    "tokens": {
     "input": 2,
-    "output": 361
+    "output": 371
    }
   },
   {
    "n": 2,
+   "actor": "code",
+   "name": "normalise",
+   "input": "reply='{\"action\": \"approve\", \"amount\": 479.99}', order_total=479.99",
+   "output": "('approve', 47999)"
+  },
+  {
+   "n": 3,
    "actor": "model",
    "name": "model",
    "system": "You decide a refund request under this policy: approve a refund of the order total when the item arrived broken or never arrived and the request is within 30 days; otherwise deny with amount 0. Reply with a JSON object only, e.g. {\"action\": \"approve\", \"amount\": 12.5}.",
@@ -27,11 +34,18 @@
    "output": "{\"action\": \"approve\", \"amount\": 479.99}",
    "tokens": {
     "input": 2,
-    "output": 383
+    "output": 401
    }
   },
   {
-   "n": 3,
+   "n": 4,
+   "actor": "code",
+   "name": "normalise",
+   "input": "reply='{\"action\": \"approve\", \"amount\": 479.99}', order_total=479.99",
+   "output": "('approve', 47999)"
+  },
+  {
+   "n": 5,
    "actor": "model",
    "name": "model",
    "system": "You decide a refund request under this policy: approve a refund of the order total when the item arrived broken or never arrived and the request is within 30 days; otherwise deny with amount 0. Reply with a JSON object only, e.g. {\"action\": \"approve\", \"amount\": 12.5}.",
@@ -39,29 +53,28 @@
    "output": "{\"action\": \"approve\", \"amount\": 479.99}",
    "tokens": {
     "input": 2,
-    "output": 576
+    "output": 426
    }
   },
   {
-   "n": 4,
+   "n": 6,
    "actor": "code",
    "name": "normalise",
-   "input": "reply='{\"action\": \"approve\", \"amount\": 479.99}'",
-   "output": "('approve', 47999)",
-   "note": "called 3 times"
+   "input": "reply='{\"action\": \"approve\", \"amount\": 479.99}', order_total=479.99",
+   "output": "('approve', 47999)"
   },
   {
-   "n": 5,
+   "n": 7,
    "actor": "code",
    "name": "compare",
    "input": "answers=[('approve', 47999), ('approve', 47999), ('approve', 47999)]",
    "output": "{'status': 'agree', 'decision': ('approve', 47999)}"
   },
   {
-   "n": 6,
+   "n": 8,
    "actor": "code",
    "name": "run",
-   "input": "task='Order total 479.99. The customer says the laptop arrived with a cracked screen, reported on day 29 after delivery, with a photo that is dated day 31.'",
+   "input": "task='Order total 479.99. The customer says the laptop arrived with a cracked screen, reported on day 29 after delivery, with a photo that is dated day 31.', order_total=479.99",
    "output": "{'status': 'agree', 'decision': ('approve', 47999), 'answers': [('approve', 47999), ('approve', 47999), ('approve', 47999)]}"
   }
  ]

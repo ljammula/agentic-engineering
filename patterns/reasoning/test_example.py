@@ -54,7 +54,54 @@ class ReasoningTest(unittest.TestCase):
     def test_bad_answers_are_unreadable(self):
         for text in ["[]", '{"action": "refund", "amount": 5}', '{"action": "approve", "amount": -1}',
                      '{"action": "approve", "amount": true}', '{"action": "approve"}', '{"action": 3, "amount": 1}']:
-            self.assertIsNone(example.normalise(text), text)
+            self.assertIsNone(example.normalise(text, 479.99), text)
+
+    def test_policy_is_checked_in_code(self):
+        total = 479.99
+        n = example.normalise
+        self.assertEqual(n(reply("approve", 479.99), total), ("approve", 47999))
+        self.assertEqual(n(reply("approve", 0.01), total), ("approve", 1))
+        self.assertIsNone(n(reply("approve", 480), total))
+        self.assertIsNone(n(reply("approve", 0), total))
+        self.assertEqual(n(reply("deny", 0), total), ("deny", 0))
+        self.assertIsNone(n(reply("deny", 5), total))
+        for bad in ("Infinity", "NaN", "-Infinity"):
+            self.assertIsNone(n('{"action": "approve", "amount": %s}' % bad, total), bad)
+
+    def test_a_raising_sample_is_unreadable_and_run_does_not_crash(self):
+        calls = []
+
+        def complete(system, prompt):
+            calls.append(prompt)
+            if "Attempt 2" in prompt:
+                raise RuntimeError("down")
+            return reply("deny", 0)
+        out = example.run(complete, "t")
+        self.assertEqual(out["answers"], [("deny", 0), None, ("deny", 0)])
+        self.assertEqual((out["status"], out["fault"], out["decision"]), ("split", "split_vote", None))
+
+    def test_split_carries_the_fault(self):
+        out = example.run(FakeComplete([reply("deny", 0), reply("deny", 0), "x"]), "t")
+        self.assertEqual((out["status"], out["fault"], out["decision"]), ("split", "split_vote", None))
+
+    def test_near_limit_is_within_twenty_percent_of_the_limit(self):
+        self.assertTrue(example.near_limit(479.99))
+        self.assertTrue(example.near_limit(400))
+        self.assertFalse(example.near_limit(399.99))
+        self.assertFalse(example.near_limit(40))
+
+    def test_near_limit_gets_three_samples(self):
+        fake = FakeComplete([reply("deny", 0)] * 3)
+        example.run(fake, "t", 450)
+        self.assertEqual(len(fake.calls), 3)
+
+    def test_far_from_the_limit_gets_one_decide_call(self):
+        fake = FakeComplete([reply("approve", 40)])
+        out = example.run(fake, "t", 40)
+        self.assertEqual(len(fake.calls), 1)
+        self.assertEqual((out["status"], out["decision"]), ("decided", ("approve", 4000)))
+        bad = example.run(FakeComplete(["no"]), "t", 40)
+        self.assertEqual((bad["status"], bad["fault"], bad["decision"]), ("split", "split_vote", None))
 
     def test_asks_exactly_three_times_with_distinct_prompts_and_never_again(self):
         fake = FakeComplete([reply("approve", 1), reply("deny", 0), reply("approve", 1)])

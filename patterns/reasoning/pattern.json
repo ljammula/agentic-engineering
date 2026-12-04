@@ -30,7 +30,7 @@
  "example": {
   "file": "example.py",
   "run": "AE_MODEL=claude-cli python3 patterns/reasoning/example.py",
-  "expect": "(?m)^(agree: (approve|deny) \\d+\\.\\d\\d|split: person)$"
+  "expect": "(?m)^(agree: (approve|deny) \\d+\\.\\d\\d|split: person \\(fault split_vote\\))$"
  },
  "references": [
   {
