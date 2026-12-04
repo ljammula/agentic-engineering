@@ -131,6 +131,8 @@ const PLAYER = `(async (staged) => {
 // Runs in the page (with TABLE_EXPECTED set): the open lesson's missing or too-wide tables and cut-off blocks.
 const LESSON = `((tableExpected) => {
   const reader = document.getElementById("reader");
+  // Folded reference sections are opened so what they hold is measured too.
+  reader.querySelectorAll(".unit:not([hidden]) details.fold").forEach((d) => { d.open = true; });
   const tables = [...reader.querySelectorAll(".unit:not([hidden]) table")];
   if (tableExpected && tables.length === 0) return [location.hash + ": no table in the open lesson"];
   const wide = tables.filter((t) => t.scrollWidth > reader.clientWidth)
@@ -142,6 +144,13 @@ const LESSON = `((tableExpected) => {
   const order = [];
   if (gate >= 0 && !/'s \\w+ example$/.test(heads[gate])) order.push(location.hash + ": '" + heads[gate] + "' does not name its example");
   if (gate >= 0 && own >= 0 && own !== gate + 1) order.push(location.hash + ": this site's with/without does not follow agent-approval-gate's result");
+  // Lesson order: problem, flow, check yourself, the measurements, then when to use it; reference sections folded below.
+  const at = (t) => heads.indexOf(t);
+  const want = ["The problem", "How it flows", "Check yourself", heads[gate], "Not for", "What it costs"].filter((t) => t && at(t) >= 0);
+  if (want.some((t, i) => i > 0 && at(t) < at(want[i - 1]))) order.push(location.hash + ": sections out of lesson order: " + want.join(" < "));
+  const folds = [...reader.querySelectorAll(".unit:not([hidden]) details.fold")];
+  const lastHead = [...reader.querySelectorAll(".unit:not([hidden]) h4")].pop();
+  if (folds.some((d) => lastHead && (lastHead.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_PRECEDING))) order.push(location.hash + ": a folded reference section comes before a lesson section");
   const cut = [...reader.querySelectorAll(".unit:not([hidden]) pre.flow")].filter((p) => p.scrollWidth > p.clientWidth + 1)
     .map((p) => location.hash + ": a flow or prompt block runs off the edge (" + p.scrollWidth + " px in " + p.clientWidth + ")");
   return wide.concat(cut, order);

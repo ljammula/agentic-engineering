@@ -53,17 +53,20 @@ def _has_result(entry):
 
 
 def walkthrough(entry):
-    """The ordered steps, each {"title", "minutes"}; a step for an absent section is left out."""
+    """The ordered steps, each {"title", "minutes"}, in the lesson's order (src/app.js renderUnit); a step for an absent
+    section is left out."""
     titles = ("Read the problem and the summary", "Follow the flow", "Weigh cost, use when, not for and what it is confused with")
-    steps = [(t, w / WPM) for t, w in zip(titles, _group_words(entry))]
-    if entry.get("example"):
-        steps.append(("Walk the key part of the example", EXAMPLE_MINUTES))
-    if _has_result(entry):
-        steps.append(("Read the measured result and the with-and-without comparison", RESULT_MINUTES))
+    problem, flow, weigh = [(t, w / WPM) for t, w in zip(titles, _group_words(entry))]
+    steps = [problem, flow]
     if entry.get("checks"):
         steps.append(("Check yourself", CHECK_MINUTES * len(entry["checks"])))
+    if _has_result(entry):
+        steps.append(("Read the measured result and the with-and-without comparison", RESULT_MINUTES))
+    steps.append(weigh)
     if entry.get("pitch"):
         steps.append(("Explain it in 60 seconds", PITCH_MINUTES))
+    if entry.get("example"):
+        steps.append(("Walk the key part of the example", EXAMPLE_MINUTES))
     return [{"title": t, "minutes": max(0.5, _half_minutes(m))} for t, m in steps]
 
 

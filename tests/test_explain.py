@@ -59,15 +59,17 @@ class WalkthroughTest(unittest.TestCase):
         entry = make_entry(summary=words(40), problem=words(40), checks=[{}])  # 80 words = 0.62 min -> 0.5
         steps = explain.walkthrough(entry)
         self.assertEqual(steps[0]["minutes"], 0.5)
-        self.assertEqual(steps[-2], {"title": "Check yourself", "minutes": 1.0})  # 0.75 -> 1.0
+        self.assertIn({"title": "Check yourself", "minutes": 1.0}, steps)  # 0.75 -> 1.0
         self.assertEqual(explain.explain_minutes(entry), sum(s["minutes"] for s in steps))
         self.assertEqual(explain.explain_minutes(entry), 0.5 + 0.5 + 1.0 + 1.0 + 1.0)
 
-    def test_steps_come_in_the_brief_order(self):
+    def test_steps_come_in_the_lesson_order(self):
         entry = make_entry(example={"file": "x"}, comparison={"results": [{}]})
-        self.assertEqual([s["title"] for s in explain.walkthrough(entry)][3:], [
-            "Walk the key part of the example", "Read the measured result and the with-and-without comparison",
-            "Check yourself", "Explain it in 60 seconds"])
+        self.assertEqual([s["title"] for s in explain.walkthrough(entry)], [
+            "Read the problem and the summary", "Follow the flow", "Check yourself",
+            "Read the measured result and the with-and-without comparison",
+            "Weigh cost, use when, not for and what it is confused with", "Explain it in 60 seconds",
+            "Walk the key part of the example"])
 
 
 class LearnPromptTest(unittest.TestCase):

@@ -225,11 +225,9 @@
   }
 
   function tracesBlock(traces) {
-    var summary = h("summary", { text: "Show what a run did, without and with the pattern" });
-    var cols = h("div", { class: "trace-cols" },
+    return h("div", { class: "trace-cols" },
       traceColumn("Without the pattern", traces.without),
       traceColumn("With the pattern", traces.with));
-    return h("details", { class: "traces" }, summary, cols);
   }
 
   function renderUnit(u) {
@@ -244,51 +242,59 @@
     if (u.aliases.length) root.appendChild(h("p", { class: "aliases", text: "Also called: " + u.aliases.join(", ") }));
     root.appendChild(h("p", { class: "share-link muted" }, h("a", { href: onPatternPage ? u.id + ".html" : "p/" + u.id + ".html", text: "Share link" })));
     if (u.explain) root.appendChild(section(E.walkthroughTitle(u.explain), E.walkthroughBlock(h, u.explain)));
+    // Lesson order: the problem, how it flows, check yourself, what it measured, when to use it, explain it;
+    // reference material after that, folded (explain.py's walkthrough lists the steps in this order).
     root.appendChild(section("The problem", para(u.problem)));
     var flowPre = h("pre", { class: "flow", tabindex: "0" }, u.flow.join("\n"));
     // The diagram is drawn at build time inside the shell; it leads the section, the text flow stays below it.
     root.appendChild(section("How it flows", h("div", {}, root.querySelector(".dg-wrap"), u.has_trace ? PV.block(h, u) : null, flowPre)));
-    root.appendChild(section("What it costs", para(u.cost)));
-    if (u.use_when) root.appendChild(section("Use it when", para(u.use_when)));
-    root.appendChild(section("Not for", para(u.not_for)));
-    if (ev.out_of_scope) root.appendChild(section("Why it is not built here", para(ev.out_of_scope)));
-    if (ev.scenario) root.appendChild(section("Example (" + ev.scenario.example + ")", para(ev.scenario.text)));
-
-    if (u.requires.length) {
-      var req = h("ul", { class: "linklist" }, u.requires.map(function (id) { return h("li", {}, unitLink(id)); }));
-      root.appendChild(section("Read first", req));
-    }
-    if (u.confused_with.length) {
-      var conf = h("ul", { class: "linklist" }, u.confused_with.map(function (c) {
-        return h("li", {}, unitLink(c.id), " " + c.difference);
-      }));
-      root.appendChild(section("Easily confused with", conf));
-    }
+    if (u.checks.length) root.appendChild(section("Check yourself", inlineQuiz(u)));
     // The two measurements side by side: agent-approval-gate's test, then this site's own cases.
     if (ev.result) root.appendChild(section(resultHeading(ev), resultTable(ev.result)));
     if (u.comparison && u.comparison.results.length) root.appendChild(section("With and without on this site's cases", C.comparisonBlock(h, u.comparison)));
-    if (ev.traces) {
-      var runs = section("Runs and traces", tracesBlock(ev.traces));
-      runs.classList.add("traces-block");
-      root.appendChild(runs);
-    }
+    if (u.use_when) root.appendChild(section("Use it when", para(u.use_when)));
+    root.appendChild(section("Not for", para(u.not_for)));
+    root.appendChild(section("What it costs", para(u.cost)));
+    if (ev.out_of_scope) root.appendChild(section("Why it is not built here", para(ev.out_of_scope)));
+    if (u.requires.length) root.appendChild(section("Read first", unitList(u.requires)));
+    if (u.pitch) root.appendChild(section("Explain it in 60 seconds", pitchBlock(u.pitch)));
+    renderReference(root, u, ev, state);
+    root.dataset.rendered = "1";
+  }
+
+  function inlineQuiz(u) {
+    var quiz = h("div", { class: "inline-quiz" });
+    u.checks.forEach(function (c, i) {
+      quiz.appendChild(renderQuestion(Q.prepareQuestion(c, pageSeed + i + u.id.length), null));
+    });
+    return quiz;
+  }
+
+  function unitList(ids) {
+    return h("ul", { class: "linklist" }, ids.map(function (id) { return h("li", {}, unitLink(id)); }));
+  }
+
+  // A reference section folded behind its title; opened with a tap.
+  function folded(title, body) {
+    return h("details", { class: "block fold" }, h("summary", { text: title }), body);
+  }
+
+  // The reference material under a lesson, each part folded.
+  function renderReference(root, u, ev, state) {
+    if (ev.scenario) root.appendChild(folded("Example (" + ev.scenario.example + ")", para(ev.scenario.text)));
+    if (ev.traces) root.appendChild(folded("Runs and traces: what a run did, without and with the pattern", tracesBlock(ev.traces)));
     if (state !== "concept" && ev.code_label) {
       var codeHref = data.repo + "/blob/" + data.commit + "/" + ev.code_label;
-      root.appendChild(section("Where it lives in the source repo", h("p", {}, h("a", { href: codeHref, rel: "noopener" }, h("code", { text: ev.code_label })))));
+      root.appendChild(folded("Where it lives in the source repo", h("p", {}, h("a", { href: codeHref, rel: "noopener" }, h("code", { text: ev.code_label })))));
     }
-    if (u.example) root.appendChild(section("Copy the example", exampleBlock(u.example)));
-    if (u.references && u.references.length) root.appendChild(section("References", referencesList(u.references)));
-
-    if (u.checks.length) {
-      var quiz = h("div", { class: "inline-quiz" });
-      u.checks.forEach(function (c, i) {
-        quiz.appendChild(renderQuestion(Q.prepareQuestion(c, pageSeed + i + u.id.length), null));
-      });
-      root.appendChild(section("Check yourself", quiz));
+    if (u.example) root.appendChild(folded("Copy the example", exampleBlock(u.example)));
+    if (u.confused_with.length) {
+      root.appendChild(folded("Easily confused with", h("ul", { class: "linklist" }, u.confused_with.map(function (c) {
+        return h("li", {}, unitLink(c.id), " " + c.difference);
+      }))));
     }
-    if (u.pitch) root.appendChild(section("Explain it in 60 seconds", pitchBlock(u.pitch)));
-    if (u.learn_prompt) root.appendChild(section("Learn more with an LLM", E.learnPromptBlock(h, u.learn_prompt, copyButton)));
-    root.dataset.rendered = "1";
+    if (u.references && u.references.length) root.appendChild(folded("References", referencesList(u.references)));
+    if (u.learn_prompt) root.appendChild(folded("Learn more with an LLM", E.learnPromptBlock(h, u.learn_prompt, copyButton)));
   }
 
   // ---- routing: #u-<id> opens a unit ---------------------------------------
