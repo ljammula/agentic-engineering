@@ -411,3 +411,7 @@ select, input[type="search"] { font: inherit; padding: .5rem .6rem; color: var(-
 .pattern-page h1 { margin: .75rem 0 .5rem; }
 .pattern-page h2 { margin-top: 1.75rem; }
 .pattern-page .hub-link { display: inline-block; margin-top: 2rem; font-weight: 600; }
+/* The interactive lesson on a pattern page: one centred column with the pattern page's gutters. */
+.lesson-nav { box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: 1rem 16px 0; }
+.lesson-page { box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: 1rem 16px 4rem; }
+.lesson-page:not([hidden]) { display: block; }

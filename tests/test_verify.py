@@ -404,6 +404,34 @@ class VerifyTest(unittest.TestCase):
         page.write_text(page.read_text().replace("</body>", "<script>1</script></body>"))
         self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]), ["p/one.html has a <script>"])
 
+    def lesson_page(self, script):
+        self.built()
+        page = self.docs / "p" / "one.html"
+        page.write_text(page.read_text().replace("</body>", script + "</body>"))
+
+    def test_lesson_page_may_have_a_local_script(self):
+        self.lesson_page('<script src="../app.js"></script><script type="application/json" id="data">{}</script>')
+        with unittest.mock.patch.object(verify, "LESSON_PAGES", ("one",)):
+            self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]), [])
+
+    def test_lesson_page_with_an_external_script_fails(self):
+        self.lesson_page('<script src="https://example.com/x.js"></script>')
+        with unittest.mock.patch.object(verify, "LESSON_PAGES", ("one",)):
+            self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]),
+                             ["p/one.html: <script> loads https://example.com/x.js"])
+
+    def test_non_lesson_page_with_a_local_script_fails(self):
+        self.lesson_page('<script src="../app.js"></script>')
+        with unittest.mock.patch.object(verify, "LESSON_PAGES", ()):
+            self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]), ["p/one.html has a <script>"])
+
+    def test_pattern_page_without_its_reading_copy_fails(self):
+        self.built()
+        page = self.docs / "p" / "one.html"
+        page.write_text(page.read_text().replace('href="../index.html#u-one"', 'href="#"'))
+        self.assertEqual(verify.check_pattern_pages(self.docs, ["one", "two"]),
+                         ["p/one.html lacks its reading copy (the hub link)"])
+
     def test_pattern_page_with_an_external_stylesheet_fails(self):
         self.built()
         page = self.docs / "p" / "one.html"

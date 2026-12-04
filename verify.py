@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from build import VERDICT_LABEL
+from build import LESSON_PAGES, VERDICT_LABEL
 from catalogue import load_entries, load_paths, load_practice_order
 from compare_check import check_comparisons
 from live import Outcome, examples, judge
@@ -384,7 +384,8 @@ def check_no_external_loads(docs_dir):
 
 
 def check_pattern_pages(docs_dir, unit_ids):
-    """docs/p/<id>.html: one page per pattern and none other, no script, no external load, hub link target in index.html."""
+    """docs/p/<id>.html: one page per pattern and none other, each with its reading copy (the hub link), no external
+    load, hub link target in index.html; a script only on a page in `build.LESSON_PAGES`, and then a local one."""
     folder = Path(docs_dir) / "p"
     found = {p.stem for p in folder.glob("*.html")} if folder.is_dir() else set()
     problems = [f"p/{uid}.html is missing" for uid in sorted(set(unit_ids) - found)]
@@ -392,8 +393,10 @@ def check_pattern_pages(docs_dir, unit_ids):
     index_ids = parse_page(docs_dir).ids
     for uid in sorted(found & set(unit_ids)):
         page = parse_page(docs_dir, f"p/{uid}.html")
-        if page.scripts:
+        if page.scripts and uid not in LESSON_PAGES:
             problems.append(f"p/{uid}.html has a <script>")
+        if f'href="../index.html#u-{uid}"' not in (folder / f"{uid}.html").read_text(encoding="utf-8"):
+            problems.append(f"p/{uid}.html lacks its reading copy (the hub link)")
         problems += [f"p/{uid}.html: <{tag}> loads {url}" for tag, url in page.loads
                      if re.match(r"(https?:)?//", url, flags=re.I)]
         if f"u-{uid}" not in index_ids:
@@ -802,7 +805,7 @@ def run(root=ROOT, deny=None, require_deny=None):
         ("notes valid", lambda: check_notes(root)),
         ("in-page anchors and u-, c-, n-<id> containers", lambda: check_anchors(docs, raw_patterns(root), configs, note_ids(root))),
         ("no external resource loads", lambda: check_no_external_loads(docs)),
-        ("one script-free, self-contained docs/p/<id>.html per pattern", lambda: check_pattern_pages(docs, raw_patterns(root))),
+        ("one self-contained docs/p/<id>.html per pattern, with its reading copy, scripts only on lesson pages", lambda: check_pattern_pages(docs, raw_patterns(root))),
         ("patterns complete", lambda: check_patterns(root)),
         ("comparisons valid", lambda: check_comparisons(root)),
         ("diagrams valid", lambda: check_diagrams(root)),

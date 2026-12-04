@@ -1,4 +1,5 @@
-"""Render one pattern as a small static page (no script), so a single pattern can be shared as a URL."""
+"""Render one pattern as a static page, so a single pattern can be shared as a URL. A lesson page also carries the
+interactive lesson (hidden until its scripts run), with the static copy kept as the no-script fallback."""
 import html
 
 FAVICON_HREF = (
@@ -68,12 +69,31 @@ def _references(entry):
     return [_section("References", '<ul class="linklist">' + "".join(_reference(r) for r in refs) + "</ul>")]
 
 
-def render(entry, site_url):
-    """The complete HTML document for one pattern; `site_url` ends with a slash."""
+LESSON_SCRIPTS = ("quiz", "search", "review", "compare", "diagram", "player", "player_view", "explain", "app")
+
+
+def _lesson_tail(entry, lesson):
+    """The hidden lesson article, its data block and the classic scripts (paths relative to p/)."""
+    scripts = "".join(f'<script src="../{name}.js"></script>\n' for name in LESSON_SCRIPTS)
+    return (
+        f'{lesson["sprite"]}\n'
+        f'<article class="unit lesson-page" id="u-{esc(entry["id"])}" data-unit="{esc(entry["id"])}" hidden>'
+        f'{lesson["diagram"]}</article>\n'
+        f'<script type="application/json" id="data">{lesson["data"]}</script>\n{scripts}'
+    )
+
+
+def render(entry, site_url, lesson=None):
+    """The complete HTML document for one pattern; `site_url` ends with a slash. With `lesson` (`data`: the page's
+    script-safe JSON, `diagram`, `sprite`: HTML) the page is the interactive lesson."""
+    back = '<p><a href="../index.html#map">All patterns</a></p>\n'
+    if lesson:  # the way back stays outside the reading copy, which the lesson hides
+        body = f'<body data-page="pattern" data-base="../">\n<nav class="pattern-page lesson-nav" aria-label="Site">{back}</nav>\n<div id="reading-copy">\n<main class="pattern-page">\n'
+    else:
+        body = '<body>\n<main class="pattern-page">\n' + back
     parts = [
         _head(entry, site_url),
-        '<body>\n<main class="pattern-page">\n',
-        '<p><a href="../index.html#map">All patterns</a></p>\n',
+        body,
         f'<h1>{esc(entry["title"])}</h1>\n',
     ]
     if entry.get("summary"):
@@ -81,5 +101,8 @@ def render(entry, site_url):
     parts += _text_sections(entry)
     parts += _references(entry)
     parts.append(f'<p><a class="hub-link" href="../index.html#u-{esc(entry["id"])}">{esc(HUB_LINK_TEXT)}</a></p>\n')
-    parts.append("</main>\n</body>\n</html>\n")
+    parts.append("</main>\n")
+    if lesson:
+        parts.append("</div>\n" + _lesson_tail(entry, lesson))
+    parts.append("</body>\n</html>\n")
     return "".join(parts)

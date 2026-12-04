@@ -16,7 +16,7 @@
       if (script.parentNode) script.parentNode.removeChild(script);
       finished(ok);
     }
-    script.src = "traces/" + id + ".js";
+    script.src = (document.body.dataset.base || "") + "traces/" + id + ".js";
     script.onload = function () { end(true); };
     script.onerror = function () { end(false); };
     document.head.appendChild(script);

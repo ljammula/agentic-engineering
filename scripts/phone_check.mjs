@@ -3,18 +3,26 @@
 // pinned top bar, a hidden section link, a ledger name over its bars, a Measured table missing or wider than the
 // screen, a lesson that does not open, or a lesson with no table (every pattern with a comparison or a measured
 // result), a table wider than the sheet, or a flow or prompt block running off the edge (every lesson), or a step
-// player line that does not name the lit stage as the diagram does (every lesson with a recorded run). Needs Chrome
-// (CHROME overrides the path); not part of `make verify`.
+// player line that does not name the lit stage as the diagram does (every lesson with a recorded run). It then opens
+// every docs/p/<id>.html that is a lesson page (data-page="pattern") and fails on a script or console error, a
+// visible reading copy or a hidden lesson, a lesson without "Check yourself" or the step player's button, a step line
+// that does not name the lit stage, an element past the right edge outside a scroll container, or, with scripts
+// disabled, a reading copy that is hidden or lacks the problem text. Needs Chrome (CHROME overrides the path); not
+// part of `make verify`.
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PAGE = pathToFileURL(resolve(process.argv[2] || "docs/index.html")).href;
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const TIMEOUT_MS = 120000;
+const DOCS = dirname(resolve(process.argv[2] || "docs/index.html"));
+// The built p/<id>.html pages that are the full lesson.
+const lessonPages = () => readdirSync(join(DOCS, "p")).filter((f) => f.endsWith(".html"))
+  .filter((f) => readFileSync(join(DOCS, "p", f), "utf8").includes('data-page="pattern"')).map((f) => f.slice(0, -5)).sort();
 
 async function pageSocket(port) {
   for (let i = 0; i < 150; i++) {
@@ -95,7 +103,7 @@ const LESSONS = `JSON.parse(document.getElementById("data").textContent).units
 // Runs in the page: steps the open lesson's player to the end; each step line must name the lit stage as the diagram's
 // <title> does ("2 validate each argument (model)" -> "stage 2: validate each argument").
 const PLAYER = `(async (staged) => {
-  const unit = document.querySelector("#reader .unit:not([hidden])");
+  const unit = document.querySelector("#reader .unit:not([hidden]), .lesson-page:not([hidden])");
   const start = [...unit.querySelectorAll("button")].find((b) => b.textContent.startsWith("Step through the run"));
   if (!start) return [location.hash + ": no Step through button"];
   start.click();
@@ -139,6 +147,26 @@ const LESSON = `((tableExpected) => {
   return wide.concat(cut, order);
 })(TABLE_EXPECTED)`;
 
+// Runs in the page: what a lesson page (p/<id>.html) breaks at phone width, before the player runs.
+const PATTERN_PAGE = `(() => {
+  const problems = [];
+  const copy = document.getElementById("reading-copy");
+  const lesson = document.querySelector(".lesson-page");
+  if (!copy || !lesson) return [location.pathname + ": no reading copy or lesson article"];
+  if (!copy.hidden) problems.push("the reading copy is still visible");
+  if (lesson.hidden) problems.push("the lesson is hidden");
+  const back = [...document.querySelectorAll('a[href="../index.html#map"]')].find((a) => a.getClientRects().length > 0);
+  if (!back) problems.push("no visible All patterns link back to the hub");
+  if (!/Check yourself/.test([...lesson.querySelectorAll("h4")].map((x) => x.textContent).join("|"))) problems.push("no Check yourself heading");
+  if (![...lesson.querySelectorAll("button")].some((b) => b.textContent.startsWith("Step through the run"))) problems.push("no Step through the run button");
+  const width = document.documentElement.clientWidth;
+  const scrolls = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const o = getComputedStyle(n).overflowX; if ((o === "auto" || o === "scroll") && n.scrollWidth > n.clientWidth) return true; } return false; };
+  const past = [...lesson.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().right > width + 1 && !scrolls(el) && !el.closest("svg") && getComputedStyle(el).overflowX === "visible");
+  past.slice(0, 5).forEach((el) => problems.push("runs past the right edge: <" + el.tagName.toLowerCase() + "> " + (el.className || el.textContent.slice(0, 30))));
+  if (document.documentElement.scrollWidth > width) problems.push("page is " + document.documentElement.scrollWidth + " px wide on a " + width + " px screen");
+  return problems;
+})()`;
+
 // Polls `expression` in the page until it is true; false after 10 s.
 async function until(evaluate, expression) {
   for (let i = 0; i < 100; i++) {
@@ -169,7 +197,29 @@ async function check(evaluate, send) {
     problems.push(...(await evaluate(LESSON.replace("TABLE_EXPECTED", String(table)))));
     if (trace) problems.push(...(await evaluate(PLAYER.replace("STAGED", String(staged)))));
   }
-  return { problems, lessons: lessons.length, tables: lessons.filter((l) => l.table).length };
+  const pages = lessonPages();
+  if (pages.length === 0) problems.push("no lesson page under p/");
+  for (const id of pages) problems.push(...(await checkPatternPage(evaluate, send, id)));
+  return { problems, lessons: lessons.length, tables: lessons.filter((l) => l.table).length, pages: pages.length };
+}
+
+async function checkPatternPage(evaluate, send, id) {
+  const url = pathToFileURL(join(DOCS, "p", id + ".html")).href;
+  const at = "p/" + id + ".html: ";
+  await send("Emulation.setScriptExecutionDisabled", { value: false });
+  await send("Page.navigate", { url });
+  if (!(await until(evaluate, `document.readyState === "complete" && !!document.querySelector(".lesson-page:not([hidden])")`))) {
+    return [at + "the lesson did not render in 10 s"];
+  }
+  const problems = (await evaluate(PATTERN_PAGE)).map((p) => at + p);
+  const unit = JSON.parse(await evaluate(`JSON.stringify(JSON.parse(document.getElementById("data").textContent).units[0])`));
+  if (unit.has_trace) problems.push(...(await evaluate(PLAYER.replace("STAGED", String(Object.keys(unit.step_stages || {}).length > 0)))).map((p) => at + p));
+  await send("Emulation.setScriptExecutionDisabled", { value: true });
+  await send("Page.navigate", { url });
+  const copy = `(() => { const c = document.getElementById("reading-copy"); return !!c && c.getBoundingClientRect().height > 0 && c.textContent.includes(${JSON.stringify(unit.problem)}); })()`;
+  if (!(await until(evaluate, copy))) problems.push(at + "without scripts the reading copy is not visible with the problem text");
+  await send("Emulation.setScriptExecutionDisabled", { value: false });
+  return problems;
 }
 
 const port = 9300 + Math.floor(Math.random() * 600);
@@ -186,10 +236,10 @@ try {
   const { ws, send, evaluate } = await connect(await pageSocket(port), errors);
   await send("Runtime.enable");
   await send("Page.enable");
-  const { problems, lessons, tables } = await check(evaluate, send);
+  const { problems, lessons, tables, pages } = await check(evaluate, send);
   const all = [...errors, ...problems];
   all.forEach((p) => console.log("FAIL " + p));
-  if (all.length === 0) console.log(`PASS phone layout at 390x844: home and ${lessons} lessons (${tables} with tables)`);
+  if (all.length === 0) console.log(`PASS phone layout at 390x844: home, ${lessons} lessons (${tables} with tables) and ${pages} lesson page(s) under p/`);
   code = all.length === 0 ? 0 : 1;
   ws.close();
 } catch (err) {
