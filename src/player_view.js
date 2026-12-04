@@ -68,11 +68,16 @@
     scroller.scrollLeft = Math.max(0, scroller.scrollLeft + (at.left - box.left) - (box.width - at.width) / 2);
   }
 
+  // Lights the stage on the diagram and returns its verb ("" when there is no diagram or no such stage).
   function markDiagram(root, stage) {
     var svg = root.closest(".unit") && root.closest(".unit").querySelector(".dg-svg");
-    if (!svg) return;
+    if (!svg) return "";
     D.highlight(svg, stage);
-    if (stage !== null) revealStage(svg);
+    if (stage === null) return "";
+    revealStage(svg);
+    // A long verb is drawn as one <tspan> per line with nothing between them; join the lines with a space.
+    var lines = svg.querySelectorAll('[data-stage="' + stage + '"] .dg-verb tspan');
+    return Array.prototype.map.call(lines, function (t) { return t.textContent; }).join(" ");
   }
 
   function setDisabled(btn, off) {
@@ -114,12 +119,13 @@
     root.appendChild(live);
 
     function show(announce) {
-      count.textContent = P.label(state);
+      var stage = P.stageOf(run.step_stages, state);
+      var verb = markDiagram(root, stage);
+      count.textContent = P.stageLabel(state, stage, verb);
       setDisabled(prevBtn, P.atStart(state));
       setDisabled(nextBtn, P.atEnd(state));
       cardHost.textContent = "";
       cardHost.appendChild(stepCard(h, run, state));
-      markDiagram(root, P.stageOf(run.step_stages, state));
       if (announce) live.textContent = P.announcement(state);
     }
     function choose(i) {
