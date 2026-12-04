@@ -1,0 +1,18 @@
+[
+ {
+  "question": "Codex failed a task in 4 of 5 runs without a guide. What did the failed runs skip?",
+  "options": [
+   {"text": "The repo's check and contract commands", "correct": true, "why": "No failed run ran make verify or make contract; with either guide every run passed."},
+   {"text": "Reading the task description", "correct": false, "why": "What the run logs show the failed runs had in common is that no check command ran."},
+   {"text": "Installing dependencies", "correct": false, "why": "Nothing in the runs points to that; the missing step was running the checks."}
+  ]
+ },
+ {
+  "question": "Both a guide that names the checks and a guide that adds \"prove it before done\" passed 5 of 5. What does that suggest on this task?",
+  "options": [
+   {"text": "Knowing which checks exist did most of the work; the rule added time, not passes", "correct": true, "why": "The guide without the rule also passed every run, and the rule's runs took about 2.5 times the agent time."},
+   {"text": "The prove-it rule is useless everywhere", "correct": false, "why": "This is one task picked after a screen, 5 runs per arm; it cannot speak for other tasks or agents."},
+   {"text": "The guides made the task easier", "correct": false, "why": "The task and its hidden checks were the same in every arm; only the files given to the agent changed."}
+  ]
+ }
+]

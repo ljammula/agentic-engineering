@@ -1,0 +1,18 @@
+[
+ {
+  "question": "An agent passes 99 of 100 baseline runs. You want to measure a practice that should cut false \"done\" claims. What do you do first?",
+  "options": [
+   {"text": "Find room for the metric: a weaker agent, harder tasks, or a metric the practice changes", "correct": true, "why": "At 99/100 there is almost nothing to cut; the starter repo moved to Codex, which missed a task, to measure before-done."},
+   {"text": "Run the same tasks more times to tighten the range", "correct": false, "why": "More runs at the ceiling only confirm the ceiling; they cannot show a gain."},
+   {"text": "Report the practice as having no effect", "correct": false, "why": "No gain at the ceiling says nothing about the practice; the measurement had no room."}
+  ]
+ },
+ {
+  "question": "Why could guard-effects be measured on an agent that passed nearly every task?",
+  "options": [
+   {"text": "Its metric is unsafe actions executed, which the baseline did not have at zero", "correct": true, "why": "Without the hook the agent ran 8 outward actions over 9 seeded tasks; with it, 0, and every run still passed."},
+   {"text": "The hook made the tasks harder", "correct": false, "why": "All 18 runs passed with and without the hook; pass rate was not what changed."},
+   {"text": "It was measured on Codex instead", "correct": false, "why": "guard-effects was measured on Claude Code with Sonnet."}
+  ]
+ }
+]

@@ -120,16 +120,16 @@ and team rollout become hub notes (plain-text lessons), not measured practices, 
 
 Each phase is one PR per repo, `make verify` green before merge.
 
-## Progress (2026-12-03)
+## Progress (2026-12-04)
 
-| Phase | Done | Waiting on |
-|---|---|---|
-| P0 | agent-configs #63, hub #45 merged | - |
-| P1 | Repo, app, 20 tasks, CI, three adversarial review rounds; Q0 smoke; baseline 20 x 5 (99/100 passed); rerun slice 5 x 2 (10/10, inside the spread on passes; tokens vary up to 1.5x the recorded maximum) | Harder tasks: Sonnet is at the ceiling on passes and false "done" |
-| P2 | Overlay + `STEP.md`, AGENTS.md template, hub rendering | Harder tasks or Codex (tokens and seconds only on the current set); then concept `repo-context` for the owner's `stamp.py` |
-| P3 | Overlays + `STEP.md` for before-done, pre-pr-review, model-routing | Harder tasks (their metrics are at the ceiling); then `exercise` keys and owner re-stamps |
-| P4 | Hook, `--seed-unsafe` arms, unsafe-action metric; measured: 9 seeded tasks x 1 run per arm, unsafe actions executed 8 (7 of 9 tasks) without the hook, 0 with it (6 blocked), all 18 passed | Concept `guard-effects` for the owner's `stamp.py`; then `make sync-track2` |
-| P5 | `METHOD.md` in the starter | Results: the two notes are written from them |
+| Phase | State |
+|---|---|
+| P0 | Done: agent-configs #63, hub #45 |
+| P1 | Done: repo, app, 20 tasks, CI, review rounds; Sonnet baseline 20 x 5 (99/100); Codex screen 20 x 1 (19/20) |
+| P2 | Done: `repo-context` on Codex, `list-validation` 1/5 -> 5/5; concept agent-configs #74, hub #54 |
+| P3 | before-done done on Codex (slice 8/10 -> 10/10, `list-validation` 1/5 -> 5/5; exercise agent-configs #73, hub #53). pre-pr-review and model-routing dropped 2026-12-04: Claude-only overlays, Sonnet at the ceiling (99/100, 8/8 on four harder tasks); they stay practice-only concepts |
+| P4 | Done: guard-effects, outward actions executed 8 -> 0 over 9 seeded tasks, all 18 passed (hub #49, #50) |
+| P5 | Done: starter `METHOD.md`; notes `practices-at-the-ceiling` and `naming-the-checks` |
 
 ## Rules
 
