@@ -58,10 +58,14 @@ def read_order(task_id):
 
 
 def parse_finding(reply):
-    """Return {"cause", "next_step"} from the model's reply, or raise ReplyError."""
+    """Return {"cause", "next_step"} from the top-level JSON object in the model's reply, or raise ReplyError.
+
+    An array reply is bad JSON, even when it holds a valid finding."""
     start, end = reply.find("{"), reply.rfind("}")
     if start < 0 or end < start:
         raise ReplyError(f"no JSON object in {reply[:60]!r}")
+    if "[" in reply[:start]:  # a top-level array (even one holding the object) is not the finding
+        raise ReplyError(f"not a top-level object: {reply[:60]!r}")
     try:
         finding = json.loads(reply[start:end + 1])
     except json.JSONDecodeError as err:

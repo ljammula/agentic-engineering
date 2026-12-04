@@ -48,6 +48,13 @@ class ExceptionHandlingTest(unittest.TestCase):
         self.assertEqual(self.board.escalations, [{"task": "T", "fault": "timeout", "detail": "slow"}])
         self.assertEqual(self.board.claimed, set())
 
+    def test_an_array_reply_is_bad_json_even_when_it_holds_a_finding(self):
+        with self.assertRaises(example.ReplyError):
+            example.parse_finding("[" + GOOD + "]")
+        self.assertEqual(self.run_task(FakeComplete(["[" + GOOD + "]"])), "escalated bad JSON")
+        self.assertEqual(self.board.findings, {})
+        self.assertEqual(example.parse_finding("Here: " + GOOD), {"cause": "no courier", "next_step": "assign one"})
+
     def test_bad_json_replies_escalate_as_bad_json(self):
         for reply in ["no json", "{not json}", '{"cause": "x"}', '{"cause": "", "next_step": "y"}', "{}", '{"cause": 1, "next_step": "y"}']:
             board = example.Board()

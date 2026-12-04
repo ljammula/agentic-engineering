@@ -2,7 +2,7 @@
  "schema": 1,
  "source": "live",
  "model": "claude-cli:haiku",
- "example_sha256": "a94b62a689b6f75d7606f06a844ee80e5136ac1b8b7976f47d0727de7a6f812c",
+ "example_sha256": "8b3eed8cb7d18c2df5fa10c3c2d32cf6334a07f98863581e4e1d90d239aacc70",
  "stdout": "task T1: done\ntask T2: escalated timeout\nclaimed after: none\n",
  "outcome": "task T1: done / task T2: escalated timeout / claimed after: none",
  "steps": [
@@ -12,18 +12,18 @@
    "name": "run_task",
    "system": "You write the finding for a stuck order from its record. Reply with JSON only: {\"cause\": <one sentence>, \"next_step\": <one sentence>}.",
    "input": "{\"order_id\": \"1042\", \"status\": \"paid\", \"courier\": null, \"days_since_payment\": 6}",
-   "output": "{\"cause\": \"Order 1042 has been in 'paid' status for 6 days with no courier assigned, so it appears the order was never handed off to a shipping carrier after payment.\", \"next_step\": \"Check the fulfillment queue for order 1042 to see whether a courier assignment or pickup request was ever created, and if not, manually assign a courier and trigger the shipment.\"}",
+   "output": "{\"cause\": \"Order 1042 has been in 'paid' status for 6 days with no courier assigned, which suggests it was never handed off to a shipping carrier, likely due to a failed or skipped fulfillment/dispatch step after payment.\", \"next_step\": \"Check the fulfillment queue and courier-assignment logs for order 1042 to find where the handoff failed, then manually assign a courier or re-trigger dispatch.\"}",
    "tokens": {
     "input": 2,
-    "output": 123
+    "output": 143
    }
   },
   {
    "n": 2,
    "actor": "code",
    "name": "parse_finding",
-   "input": "reply='{\"cause\": \"Order 1042 has been in \\'paid\\' status for 6 days with no courier assigned, so it appears the order was never handed off to a shipping carrier after payment.\", \"next_step\": \"Check the fulfillment queue for order 1042 to see whether a courier assignment or pickup request was ever created, and if not, manually assign a courier and trigger the shipment.\"}'",
-   "output": "{'cause': \"Order 1042 has been in 'paid' status for 6 days with no courier assigned, so it appears the order was never handed off to a shipping carrier after payment.\", 'next_step': 'Check the fulfillment queue for order 1042 to see whether a courier assignment or pickup request was ever created, and if not, manually assign a courier and trigger the shipment.'}"
+   "input": "reply='{\"cause\": \"Order 1042 has been in \\'paid\\' status for 6 days with no courier assigned, which suggests it was never handed off to a shipping carrier, likely due to a failed or skipped fulfillment/dispatch step after payment.\", \"next_step\": \"Check the fulfillment queue and courier-assignment logs for order 1042 to find where the handoff failed, then manually assign a courier or re-trigger dispatch.\"}'",
+   "output": "{'cause': \"Order 1042 has been in 'paid' status for 6 days with no courier assigned, which suggests it was never handed off to a shipping carrier, likely due to a failed or skipped fulfillment/dispatch step after payment.\", 'next_step': 'Check the fulfillment queue and courier-assignment logs for order 1042 to find where the handoff failed, then manually assign a courier or re-trigger dispatch.'}"
   },
   {
    "n": 3,
