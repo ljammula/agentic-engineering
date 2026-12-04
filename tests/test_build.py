@@ -4,6 +4,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -78,6 +79,16 @@ class BuildTest(unittest.TestCase):
         self.assertIn("2 stages: 1 ask by the model, 2 check by code", shell)
         self.assertIn("window.Diagram", (self.root / "docs" / "diagram.js").read_text())
         self.assertIn('<script src="diagram.js"></script>', page)
+
+    def test_lesson_page_holds_exactly_its_own_unit(self):
+        with mock.patch.object(build, "LESSON_PAGES", ("one",)):
+            build.write(self.root)
+        page = (self.root / "docs" / "p" / "one.html").read_text()
+        data = json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>', page, re.S).group(1))
+        self.assertEqual([u["id"] for u in data["units"]], ["one"])
+        self.assertIn("2 stages: 1 ask by the model, 2 check by code", page.split('id="u-one"')[1])
+        self.assertIn('<body data-page="pattern" data-base="../">', page)
+        self.assertNotIn("<script", (self.root / "docs" / "p" / "two.html").read_text())
 
     def test_every_unit_has_a_container_and_card(self):
         page = (self.root / "docs" / "index.html").read_text()
@@ -565,7 +576,7 @@ class TraceFilesTest(unittest.TestCase):
         index = (self.root / "docs" / "index.html").read_text()
         self.assertIn('<link rel="icon" href="data:image/svg+xml,', index)
         app = (self.root / "docs" / "app.js").read_text()
-        self.assertIn('href: "p/" + u.id + ".html", text: "Share link"', app)
+        self.assertIn('href: onPatternPage ? u.id + ".html" : "p/" + u.id + ".html", text: "Share link"', app)
 
     def test_check_names_a_stale_missing_or_orphan_pattern_page(self):
         build.write(self.root)

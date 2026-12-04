@@ -16,6 +16,8 @@
   (data.notes || []).forEach(function (n) { notesById[n.id] = n; });
   var pathTitle = {};
   data.paths.forEach(function (p) { pathTitle[p.id] = p.title; });
+  // A pattern page (p/<id>.html) holds one lesson and no reader, map, search, review or quiz.
+  var onPatternPage = document.body.dataset.page === "pattern";
   var pageSeed = (Date.now() % 2147483647) + 1;
 
   var STATE_LABEL = { concept: "concept", implemented: "built", measured: "measured" };
@@ -38,14 +40,17 @@
     return el;
   }
 
+  // Where a pattern's lesson lives: a sheet on the index, its own page next to this one on a pattern page.
+  function unitHref(id) { return onPatternPage ? id + ".html" : "#u-" + id; }
+
   function unitLink(id) {
     var u = unitsById[id];
-    return h("a", { href: "#u-" + id, text: u ? u.title : id });
+    return h("a", { href: unitHref(id), text: u ? u.title : id });
   }
 
   // Where a deck card comes from: a pattern, a practice, or the choosing scenarios.
   function cardOrigin(q) {
-    if (q.unit) return { href: "#u-" + q.unit, title: unitsById[q.unit].title };
+    if (q.unit) return { href: unitHref(q.unit), title: unitsById[q.unit].title };
     if (q.kind === "practice") return { href: "#c-" + q.concept, title: conceptsById[q.concept].title };
     if (q.kind === "note") return { href: "#n-" + q.note, title: notesById[q.note].title };
     return { href: "#choosing", title: null };
@@ -237,7 +242,7 @@
     if (u.summary) root.appendChild(h("p", { class: "unit-summary", text: u.summary }));
     root.appendChild(badges);
     if (u.aliases.length) root.appendChild(h("p", { class: "aliases", text: "Also called: " + u.aliases.join(", ") }));
-    root.appendChild(h("p", { class: "share-link muted" }, h("a", { href: "p/" + u.id + ".html", text: "Share link" })));
+    root.appendChild(h("p", { class: "share-link muted" }, h("a", { href: onPatternPage ? u.id + ".html" : "p/" + u.id + ".html", text: "Share link" })));
     if (u.explain) root.appendChild(section(E.walkthroughTitle(u.explain), E.walkthroughBlock(h, u.explain)));
     root.appendChild(section("The problem", para(u.problem)));
     var flowPre = h("pre", { class: "flow", tabindex: "0" }, u.flow.join("\n"));
@@ -291,6 +296,7 @@
   var empty = document.getElementById("reader-empty");
 
   function showFromHash() {
+    if (!reader || !empty) return;
     var id = location.hash.indexOf("#u-") === 0 ? location.hash.slice(3) : null;
     var unit = id && unitsById[id];
     document.querySelectorAll(".unit").forEach(function (el) { el.hidden = true; });
@@ -309,12 +315,13 @@
     if (window.matchMedia("(min-width: 960px)").matches) return;
     window.scrollTo(0, 0);
   }
-  window.addEventListener("hashchange", showFromHash);
+  if (reader) window.addEventListener("hashchange", showFromHash);
 
   // ---- pattern search: hides non-matching cards; ranking picks the Enter target ----
   (function () {
     var input = document.getElementById("pattern-search");
     var status = document.getElementById("search-status");
+    if (!input || !status) return;
     var ranked = [];
     function applySearch() {
       ranked = S.rank(input.value, data.units);
@@ -349,11 +356,12 @@
     });
   })();
   // The browser's own fragment scroll can land after we reveal the unit; start the reader at its top.
-  window.addEventListener("load", function () { reader.scrollTop = 0; });
+  if (reader) window.addEventListener("load", function () { reader.scrollTop = 0; });
 
   // ---- choosing -----------------------------------------------------------------
   function renderChoosing() {
     var host = document.getElementById("choosing-list");
+    if (!host) return;
     var deck = Q.filterDeck(Q.buildDeck(data), "choosing");
     deck.forEach(function (q, i) {
       var card = h("article", { class: "scenario" }, renderQuestion(Q.prepareQuestion(q, pageSeed + 100 + i), null));
@@ -532,6 +540,7 @@
   }
 
   function initReview() {
+    if (!reviewHost || !reviewStatsHost || !reviewNotice || !document.getElementById("review-start")) return;
     var loaded = store.load();
     reviewState = loaded.state;
     canSave = loaded.persistent;
@@ -610,9 +619,19 @@
     quizHost.replaceChildren.apply(quizHost, out);
   }
 
-  document.getElementById("quiz-start").addEventListener("click", startQuiz);
+  var quizStart = document.getElementById("quiz-start");
+  if (quizStart && quizHost && filter) quizStart.addEventListener("click", startQuiz);
   renderChoosing();
   renderConceptChecks();
   initReview();
   showFromHash();
+  if (onPatternPage) {
+    // The one lesson of this page replaces the reading copy; without this script the copy stays.
+    var lesson = document.querySelector(".lesson-page");
+    if (lesson && unitsById[lesson.dataset.unit]) {
+      renderUnit(unitsById[lesson.dataset.unit]);
+      lesson.hidden = false;
+      document.getElementById("reading-copy").hidden = true;
+    }
+  }
 })();

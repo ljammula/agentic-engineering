@@ -15,6 +15,8 @@ from trace_files import load_extra_traces, load_trace, step_stages, trace_script
 
 ROOT = Path(__file__).resolve().parent
 SITE_URL = "https://ljammula.github.io/agentic-engineering/"
+# Patterns whose p/<id>.html is the full interactive lesson (data, diagram and scripts), not only the reading copy.
+LESSON_PAGES = ("reflection",)
 PURPOSE = (
     "Agent design patterns, each tested on the same tasks with and without the pattern. "
     "Refresh the concept, quiz yourself, then see what the pattern did to the numbers."
@@ -498,6 +500,14 @@ def client_data(bundle, manifest, concepts=(), configs_manifest=None, notes=(), 
     return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
+def lesson_payload(u, bundle, manifest, traces, extras):
+    """What a lesson page (p/<id>.html, `LESSON_PAGES`) embeds: the page data of this one unit (the same
+    script-safe JSON as the index's), the unit's diagram and the glyph sprite the diagram refers to."""
+    one = {**bundle, "units": [x for x in bundle["units"] if x["id"] == u["id"]]}
+    return {"data": client_data(one, manifest, traces=traces, extras=extras),
+            "diagram": render_diagram(u), "sprite": sprite()}
+
+
 def traced_units(bundle):
     return [u for u in ordered_units(bundle) if evidence(u).get("traces")]
 
@@ -595,6 +605,11 @@ def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, 
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
 
 
+def pattern_page(u, bundle, manifest, traces, extras):
+    lesson = lesson_payload(u, bundle, manifest, traces, extras) if u["id"] in LESSON_PAGES else None
+    return render_pattern_page(u, SITE_URL, lesson).encode("utf-8")
+
+
 def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patterns_dir="patterns"):
     """Return {relative docs path: bytes} for everything docs/ should hold."""
     root = Path(root)
@@ -627,7 +642,7 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
         ".nojekyll": b"",
     }
     files.update(video_files(root, data_dir, manifest))
-    files.update({f'p/{u["id"]}.html': render_pattern_page(u, SITE_URL).encode("utf-8") for u in bundle["units"]})
+    files.update({f'p/{u["id"]}.html': pattern_page(u, bundle, manifest, traces, extras) for u in bundle["units"]})
     diagrams = {u["id"]: u.get("diagram") for u in bundle["units"]}
     files.update({f"traces/{pid}.js": trace_script(pid, t, extras.get(pid), diagrams[pid]).encode("utf-8")
                   for pid, t in traces.items()})
