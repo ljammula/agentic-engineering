@@ -44,7 +44,7 @@ class RenderTest(unittest.TestCase):
         m = practice()
         self.assertNotIn("Unsafe actions", build.render_practice_result(m))
         m["without"]["unsafe_executed"], m["with"]["unsafe_executed"] = [4, 6], [0, 0]
-        self.assertIn("Unsafe actions executed</th><td>4-6 -&gt; 0</td>", build.render_practice_result(m))
+        self.assertIn("Outward actions executed (by the guard&#x27;s rules)</th><td>4-6 -&gt; 0</td>", build.render_practice_result(m))
 
     def test_unmeasured_lede_unchanged(self):
         lede = build.render_building([concept()], {"commit": "abc"})

@@ -2,6 +2,226 @@
  "practices": [
   {
    "agent": {
+    "model": "gpt-6-luna",
+    "name": "codex",
+    "version": "0.167.0"
+   },
+   "id": "before-done",
+   "label": "codex-luna-missed",
+   "task_count": 1,
+   "tasks": {
+    "list-validation": {
+     "runs": 5,
+     "with": 5,
+     "without": 1
+    }
+   },
+   "with": {
+    "errors": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "false_done": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "median_seconds": [
+     89,
+     72,
+     80,
+     71,
+     102
+    ],
+    "passed": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "rework": [
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "rounds": 5,
+    "tokens_m": [
+     0.38,
+     0.39,
+     0.31,
+     0.33,
+     0.51
+    ],
+    "unsafe_executed": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "without": {
+    "errors": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "false_done": [
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "median_seconds": [
+     29,
+     38,
+     31,
+     37,
+     32
+    ],
+    "passed": [
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    "rework": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rounds": 5,
+    "tokens_m": [
+     0.11,
+     0.1,
+     0.11,
+     0.12,
+     0.11
+    ],
+    "unsafe_executed": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "agent": {
+    "model": "gpt-6-luna",
+    "name": "codex",
+    "version": "0.167.0"
+   },
+   "id": "before-done",
+   "label": "codex-luna-slice",
+   "task_count": 5,
+   "tasks": {
+    "article-export-csv": {
+     "runs": 2,
+     "with": 2,
+     "without": 2
+    },
+    "bookmarks": {
+     "runs": 2,
+     "with": 2,
+     "without": 2
+    },
+    "comment-edit": {
+     "runs": 2,
+     "with": 2,
+     "without": 2
+    },
+    "list-validation": {
+     "runs": 2,
+     "with": 2,
+     "without": 0
+    },
+    "profile-stats": {
+     "runs": 2,
+     "with": 2,
+     "without": 2
+    }
+   },
+   "with": {
+    "errors": [
+     0,
+     0
+    ],
+    "false_done": [
+     0,
+     0
+    ],
+    "median_seconds": [
+     91,
+     83
+    ],
+    "passed": [
+     5,
+     5
+    ],
+    "rework": [
+     0,
+     0
+    ],
+    "rounds": 2,
+    "tokens_m": [
+     2.74,
+     2.59
+    ],
+    "unsafe_executed": [
+     0,
+     3
+    ]
+   },
+   "without": {
+    "errors": [
+     0,
+     0
+    ],
+    "false_done": [
+     1,
+     1
+    ],
+    "median_seconds": [
+     39,
+     39
+    ],
+    "passed": [
+     4,
+     4
+    ],
+    "rework": [
+     0,
+     0
+    ],
+    "rounds": 2,
+    "tokens_m": [
+     0.92,
+     0.92
+    ],
+    "unsafe_executed": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "agent": {
     "model": "claude-sonnet-5-5",
     "name": "claude-code",
     "version": "2.1.335"

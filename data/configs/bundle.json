@@ -179,9 +179,14 @@
           ]
         }
       ],
+      "exercise": {
+        "repo": "https://github.com/ljammula/agentic-engineering-starter",
+        "tag": "before-done-1",
+        "check": "test -f .claude/skills/before-done/SKILL.md && grep -q 'follow the before-done skill' CLAUDE.md || grep -q 'Before you say done' AGENTS.md"
+      },
       "reviewed": {
         "by": "ljammula",
-        "date": "2026-12-01"
+        "date": "2026-12-04"
       }
     },
     {
