@@ -2,9 +2,9 @@
  "schema": 1,
  "source": "live",
  "model": "claude-cli:haiku",
- "example_sha256": "465bba67af61c3ece5d03b1addfd8e06b63b7ba5c9b023ea922d254f74edc881",
- "stdout": "label t1: 1\nlabel t2: 3\nlabel t3: 1\nlabel t4: 3\nclaim 1: t1 (priority)\nclaim 2: t3 (priority)\nclaim 3: t4 (aged)\nclaim 4: t2 (aged)\nclaim 5: urgent-1.1 (aged)\nclaim 6: urgent-2.1 (aged)\nlowest priority t4 claimed at claim 3 of 3\n",
- "outcome": "label t1: 1 / label t2: 3 / label t3: 1 / label t4: 3 / claim 1: t1 (priority) / claim 2: t3 (priority) / claim 3: t4 (aged) / claim 4: t2 (aged) / claim 5: urgent-1.1 (aged) / … [truncated 71 chars]",
+ "example_sha256": "90783da7f96b4965b5843f47e55bf5483272214d2a350bdefe888681bd3e39a6",
+ "stdout": "label t1: 1\nlabel t2: 3\nlabel t3: 2\nlabel t4: 3\nclaim 1: t1 (priority)\nclaim 2: urgent-1.1 (priority)\nclaim 3: t4 (aged)\nclaim 4: t2 (aged)\nclaim 5: t3 (aged)\nclaim 6: urgent-2.1 (aged)\nlowest priority t4 claimed at claim 3 of 3\n",
+ "outcome": "label t1: 1 / label t2: 3 / label t3: 2 / label t4: 3 / claim 1: t1 (priority) / claim 2: urgent-1.1 (priority) / claim 3: t4 (aged) / claim 4: t2 (aged) / claim 5: t3 (aged) / … [truncated 71 chars]",
  "steps": [
   {
    "n": 1,
@@ -12,7 +12,7 @@
    "name": "run",
    "system": "You label the priority of support tasks: 1 = urgent, 2 = normal, 3 = low. Reply with a JSON object only, mapping each task id to its priority number, e.g. {\"t1\": 2}.",
    "input": "t1: Customer says the payment page is down for everyone\nt2: Update the footer year on the help site\nt3: Refund for a duplicate charge, customer waiting\nt4: Archive last year's closed tickets",
-   "output": "{\"t1\": 1, \"t2\": 3, \"t3\": 1, \"t4\": 3}",
+   "output": "{\"t1\": 1, \"t2\": 3, \"t3\": 2, \"t4\": 3}",
    "tokens": {
     "input": 2,
     "output": 31
@@ -22,15 +22,15 @@
    "n": 2,
    "actor": "code",
    "name": "parse_labels",
-   "input": "reply='{\"t1\": 1, \"t2\": 3, \"t3\": 1, \"t4\": 3}', ids=['t1', 't2', 't3', 't4']",
-   "output": "({'t1': 1, 't2': 3, 't3': 1, 't4': 3}, [])"
+   "input": "reply='{\"t1\": 1, \"t2\": 3, \"t3\": 2, \"t4\": 3}', ids=['t1', 't2', 't3', 't4']",
+   "output": "({'t1': 1, 't2': 3, 't3': 2, 't4': 3}, [])"
   },
   {
    "n": 3,
    "actor": "code",
    "name": "run",
    "input": "tasks={'t1': 'Customer says the payment page is down for everyone', 't2': 'Update the footer year on the help site', 't3': 'Refund for a duplicate charge, customer waiting', 't4': \"Archive last year's closed tickets\"}, claims=6, urgent_per_claim=1, max_claims=3",
-   "output": "{'labels': {'t1': 1, 't2': 3, 't3': 1, 't4': 3}, 'rejected': [], 'claimed': [('t1', 'priority'), ('t3', 'priority'), ('t4', 'aged'), ('t2', 'aged'), ('urgent-1.1', 'aged'), ('urgent-2.1', 'aged')], 'last_ranked': 't4', 'last_ranked_claim': 3}"
+   "output": "{'labels': {'t1': 1, 't2': 3, 't3': 2, 't4': 3}, 'rejected': [], 'claimed': [('t1', 'priority'), ('urgent-1.1', 'priority'), ('t4', 'aged'), ('t2', 'aged'), ('t3', 'aged'), ('urgent-2.1', 'aged')], 'last_ranked': 't4', 'last_ranked_claim': 3}"
   }
  ]
 }

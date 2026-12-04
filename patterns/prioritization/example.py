@@ -1,7 +1,8 @@
 """Prioritization: code orders the queue and claims the next task; an aging rule stops starvation.
 
     1. label   the model labels each task's priority (1 urgent, 2 normal, 3 low); code validates every
-               label, and a missing or invalid one becomes 3 and is recorded
+               label, and a missing or invalid one becomes 3 and is recorded; a reply that is not a JSON
+               object labels every task 3 and records every task as rejected (fail closed, no exception)
     2. order   code orders by (priority, arrival) and claims the first task
     3. age     a task passed over N-1 times is overdue and is claimed next, so the task ranked last
                is claimed within N claims however many urgent tasks keep arriving
@@ -26,21 +27,23 @@ TASKS = {
 }
 
 
-class LabelError(ValueError):
-    """The model's reply is not a JSON object."""
+def _label_object(reply):
+    """The JSON object in the reply, or {} when there is none (not JSON, or not an object)."""
+    start, end = reply.find("{"), reply.rfind("}")
+    if start < 0 or end < start:
+        return {}
+    try:
+        raw = json.loads(reply[start:end + 1])
+    except json.JSONDecodeError:
+        return {}
+    return raw if isinstance(raw, dict) else {}
 
 
 def parse_labels(reply, ids):
-    """Return ({id: priority}, [ids whose label was missing or invalid]); an invalid label becomes LOWEST."""
-    start, end = reply.find("{"), reply.rfind("}")
-    if start < 0 or end < start:
-        raise LabelError(f"no JSON object in {reply[:60]!r}")
-    try:
-        raw = json.loads(reply[start:end + 1])
-    except json.JSONDecodeError as err:
-        raise LabelError(str(err)) from err
-    if not isinstance(raw, dict):
-        raise LabelError("not a JSON object")
+    """Return ({id: priority}, [ids whose label was missing or invalid]); an invalid label becomes LOWEST.
+
+    A reply that is not a JSON object has no labels at all: every id becomes LOWEST and is rejected."""
+    raw = _label_object(reply if isinstance(reply, str) else "")
     labels, rejected = {}, []
     for task_id in ids:
         value = raw.get(task_id)

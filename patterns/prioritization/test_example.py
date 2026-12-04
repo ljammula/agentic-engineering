@@ -73,10 +73,15 @@ class PrioritizationTest(unittest.TestCase):
         result = example.run(fake, TASKS, claims=1, max_claims=5)
         self.assertEqual(result["claimed"], [("b", "priority")])
 
-    def test_unparseable_reply_raises(self):
-        for reply in ["no json", "{not json}", "[1, 2]"]:
-            with self.assertRaises(example.LabelError, msg=reply):
-                example.parse_labels(reply, ["a"])
+    def test_a_reply_that_is_not_an_object_labels_every_task_lowest_and_rejects_all(self):
+        for reply in ["no json", "{not json}", "[1, 2]", "", None]:
+            labels, rejected = example.parse_labels(reply, ["a", "b"])
+            self.assertEqual((labels, rejected), ({"a": 3, "b": 3}, ["a", "b"]), reply)
+
+    def test_run_survives_an_array_reply(self):
+        result = example.run(FakeComplete(["[1, 2, 3, 4]"]), TASKS, claims=4, max_claims=3)
+        self.assertEqual(result["labels"], {k: 3 for k in TASKS})
+        self.assertEqual(result["rejected"], list(TASKS))
 
     def test_tasks_reach_the_model(self):
         fake = FakeComplete([json.dumps({k: 2 for k in TASKS})])
