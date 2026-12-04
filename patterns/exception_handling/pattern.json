@@ -18,6 +18,11 @@
  ],
  "requires_tools": false,
  "path": "control",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/exception_handling/example.py",
+  "expect": "(?ms)^task T2: escalated timeout$.*^claimed after: none$"
+ },
  "references": [
   {
    "title": "Agentic Design Patterns, ch. 12: Exception Handling and Recovery",
