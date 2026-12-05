@@ -1,4 +1,7 @@
-PYTHON ?= python3
+# python3.12 when installed (system python3 may be 3.9), else python3.
+ifeq ($(origin PYTHON),undefined)
+PYTHON := $(shell command -v python3.12 >/dev/null 2>&1 && echo python3.12 || echo python3)
+endif
 AAG ?= ../agent-approval-gate
 CONFIGS ?= ../agent-configs
 STARTER ?= ../agentic-engineering-starter

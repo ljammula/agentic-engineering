@@ -4,8 +4,8 @@ How this repo is built, checked and extended. The README covers running examples
 
 | Rule | Detail |
 |------|--------|
-| Python | system `python3` may be 3.9; run targets with `PYTHON=python3.12` (3.10+) |
-| Done | `make verify PYTHON=python3.12` passes; `docs/` is generated and committed, so rebuild after any content change |
+| Python | 3.10+; targets use `python3.12` when it is installed, else `python3` (override with `PYTHON=`) |
+| Done | `make verify` passes; `docs/` is generated and committed, so rebuild after any content change |
 | Public repo | nothing private (hosts, base URLs, keys, email); the leak check scans the whole tree |
 
 This repo owns every pattern (concept, paths, references, questions); agent-approval-gate supplies only the evidence
@@ -19,7 +19,7 @@ make sync   # patterns: `make -C $(AAG) learn-export OUT=data/aag VIDEO=$(VIDEO)
             # concepts: `$(CONFIGS)/learn/export.py --out data/configs --deny $(DENY) --commit <HEAD>`; then build
 make sync-track2  # measured practices: `$(STARTER)/scripts/export_hub.py --out data/track2`; then build
 make build  # rebuild docs/ from patterns/, paths.json, data/aag (evidence), data/configs and src/
-make verify PYTHON=python3.12   # every target takes PYTHON (default python3)
+make verify                     # every target takes PYTHON (default python3.12 if installed, else python3)
 make new P=<id>                 # start patterns/<id>/ from templates/pattern/ and mark it written in catalogue.json
 make live [P=<id>]              # run each example on the model in AE_MODEL and check stdout against `example.expect`
 make phone-check                # docs/index.html at 390x844 in headless Chrome (needs Chrome): no script or console error, search box and quiz option borders at 3:1 or more in light and dark, page no wider than the screen, no pinned top bar or hidden section link, no ledger name over its bars, the Measured table and every lesson's tables present and within the screen, no flow or prompt block running off the edge, every step player line names the lit stage as the diagram's `<title>` does, and in a lesson agent-approval-gate's result, named by its example, comes directly before this site's own with/without, and lesson sections come in the lesson order with the folded reference sections last (folds are opened before measuring); then every lesson page `p/<id>.html` (`build.LESSON_PAGES`): no script or console error, reading copy hidden and the lesson shown with its Check yourself and step player, the player's lines naming the lit stage, nothing past the right edge, and with scripts disabled the reading copy visible with the problem text
@@ -173,5 +173,5 @@ The leak check reads the deny list named by `DENY` (default
 except `.git/`, caches and `.mp4` video, since all of it is public; a `.png` is checked for text metadata chunks only. Without a deny list it prints `SKIPPED`; with `REQUIRE_DENY=1` a missing or empty list fails.
 The CI workflow (`.github/workflows/verify.yml`: the same `make verify` with the list from the `LEAK_WORDS` secret and
 `REQUIRE_DENY=1`) is disabled in the repository settings to save Actions minutes, so run
-`make verify PYTHON=python3.12` locally before every merge; `gh workflow enable verify` turns it back on.
+`make verify` locally before every merge; `gh workflow enable verify` turns it back on.
 
