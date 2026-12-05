@@ -425,12 +425,13 @@ def render_measured_row(unit, result):
     correct = " -&gt; ".join(f'{arm_range(result, arm, "correct")}/{cases}' for arm in ("without", "with"))
     calls = " -&gt; ".join(arm_range(result, arm, "calls") for arm in ("without", "with"))
     cost = " -&gt; ".join(cost_per_correct_range(result, arm) for arm in ("without", "with"))
-    # data-label names each cell's column for the phone layout, where rows stack (style.css).
+    # data-label names each cell's column for the phone layout, where rows stack (style.css);
+    # explicit roles keep the table for Safari/VoiceOver once those rows are display: block.
     return (
-        f'<tr><th scope="row"><a href="#u-{esc(unit["id"])}">{esc(unit["title"])}</a></th>'
-        f'<td data-label="Model">{esc(result["model"])}</td><td data-label="Runs">{len(result["runs"])}</td>'
-        f'<td data-label="Correct">{correct}</td><td data-label="Model calls">{calls}</td>'
-        f'<td data-label="USD per 1,000 correct">{cost}</td></tr>'
+        f'<tr role="row"><th role="rowheader" scope="row"><a href="#u-{esc(unit["id"])}">{esc(unit["title"])}</a></th>'
+        f'<td role="cell" data-label="Model">{esc(result["model"])}</td><td role="cell" data-label="Runs">{len(result["runs"])}</td>'
+        f'<td role="cell" data-label="Correct">{correct}</td><td role="cell" data-label="Model calls">{calls}</td>'
+        f'<td role="cell" data-label="USD per 1,000 correct">{cost}</td></tr>'
     )
 
 
@@ -448,11 +449,13 @@ def render_measured(units):
             "Open a pattern for tokens and seconds."
         ) + "</p>"
         '<div class="table-scroll" role="region" tabindex="0" aria-label="Measured results">'
-        '<table class="result measured-table"><thead><tr>'
-        '<th scope="col">Pattern</th><th scope="col">Model</th><th scope="col">Runs</th>'
-        '<th scope="col">Correct, without -&gt; with</th><th scope="col">Model calls, without -&gt; with</th>'
-        '<th scope="col">USD per 1,000 correct, without -&gt; with</th>'
-        "</tr></thead><tbody>" + body + "</tbody></table></div>"
+        '<table class="result measured-table" role="table"><thead role="rowgroup"><tr role="row">'
+        '<th role="columnheader" scope="col">Pattern</th><th role="columnheader" scope="col">Model</th>'
+        '<th role="columnheader" scope="col">Runs</th>'
+        '<th role="columnheader" scope="col">Correct, without -&gt; with</th>'
+        '<th role="columnheader" scope="col">Model calls, without -&gt; with</th>'
+        '<th role="columnheader" scope="col">USD per 1,000 correct, without -&gt; with</th>'
+        '</tr></thead><tbody role="rowgroup">' + body + "</tbody></table></div>"
         '<p class="muted measured-note">' + esc(band_note(len(r["runs"]) for _, r in rows)) + "</p></section>"
     )
 

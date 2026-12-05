@@ -165,13 +165,13 @@ class BuildTest(unittest.TestCase):
         self.assertIn('<a href="#measured">Measured</a>', page)
         band = page.split('id="measured"')[1].split("</section>")[0]
         self.assertIn(
-            '<tr><th scope="row"><a href="#u-one">Native one</a></th><td data-label="Model">claude-cli:fixture</td>'
-            '<td data-label="Runs">1</td><td data-label="Correct">1/2 -&gt; 2/2</td>'
-            '<td data-label="Model calls">2 -&gt; 5</td><td data-label="USD per 1,000 correct">0.42 -&gt; 0.52</td></tr>',
+            '<tr role="row"><th role="rowheader" scope="row"><a href="#u-one">Native one</a></th><td role="cell" data-label="Model">claude-cli:fixture</td>'
+            '<td role="cell" data-label="Runs">1</td><td role="cell" data-label="Correct">1/2 -&gt; 2/2</td>'
+            '<td role="cell" data-label="Model calls">2 -&gt; 5</td><td role="cell" data-label="USD per 1,000 correct">0.42 -&gt; 0.52</td></tr>',
             band,
         )
-        self.assertIn('<th scope="col">USD per 1,000 correct, without -&gt; with</th>', band)
-        self.assertEqual(band.count('<th scope="row">'), 1)
+        self.assertIn('<th role="columnheader" scope="col">USD per 1,000 correct, without -&gt; with</th>', band)
+        self.assertEqual(band.count('<th role="rowheader" scope="row">'), 1)
         self.assertIn(
             '<p class="muted measured-note">One run of each arm; a difference of one or two cases is within run-to-run noise.</p>',
             band,
@@ -216,8 +216,8 @@ class BuildTest(unittest.TestCase):
         result = {"model": "m", "cases": 20, "runs": [run(15, 20, 2), run(17, 20, 3), run(16, 20, 2)]}
         row = build.render_measured_row({"id": "u", "title": "U"}, result)
         self.assertIn(
-            '<td data-label="Model">m</td><td data-label="Runs">3</td><td data-label="Correct">15-17/20 -&gt; 20/20</td>'
-            '<td data-label="Model calls">2-3 -&gt; 9</td>',
+            '<td role="cell" data-label="Model">m</td><td role="cell" data-label="Runs">3</td><td role="cell" data-label="Correct">15-17/20 -&gt; 20/20</td>'
+            '<td role="cell" data-label="Model calls">2-3 -&gt; 9</td>',
             row,
         )
 
@@ -639,7 +639,23 @@ class HeroRunTest(unittest.TestCase):
         self.assertIn("Output", only_output)
 
     def test_measured_table_scrolls_in_its_own_region(self):
-        self.assertRegex(self.page, r'<div class="table-scroll" role="region" tabindex="0"[^>]*><table class="result measured-table">')
+        self.assertRegex(self.page, r'<div class="table-scroll" role="region" tabindex="0"[^>]*><table class="result measured-table"')
+
+    def test_measured_table_keeps_table_roles_when_phone_css_stacks_rows(self):
+        # Safari drops table semantics on rows styled display: block, so every part names its role.
+        table = re.search(r'<table class="result measured-table"[^>]*>.*?</table>', self.page, flags=re.S).group(0)
+        self.assertRegex(table, r'^<table class="result measured-table" role="table">')
+        self.assertEqual(table.count('role="rowgroup"'), 2)
+        self.assertEqual(table.count("<tr"), table.count('<tr role="row">'))
+        self.assertEqual(table.count("<td"), table.count('<td role="cell"'))
+        self.assertEqual(table.count('scope="col"'), table.count('role="columnheader" scope="col"'))
+        self.assertEqual(table.count('scope="row"'), table.count('role="rowheader" scope="row"'))
+        self.assertGreater(table.count('role="rowheader"'), 0)
+
+    def test_phone_cell_label_is_hidden_from_screen_readers(self):
+        # The stacked label is drawn with alt text "", so a cell is read as its value, not "Model <value>".
+        css = (Path(__file__).resolve().parent.parent / "src" / "style.css").read_text()
+        self.assertIn('content: attr(data-label) / "";', css)
 
     def test_step_stage_map_matches_the_pattern_diagram(self):
         stages = json.loads(re.search(r'data-step-stages="([^"]*)"', self.figure).group(1).replace("&quot;", '"'))
