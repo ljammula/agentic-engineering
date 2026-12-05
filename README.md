@@ -81,7 +81,7 @@ model and arm: correct, errors, model calls, retries, input tokens (full price),
 pattern, a row in the Measured band). The table also shows cost and cost per 1,000 correct answers at the API list prices in `prices.json`.
 
 ```text
-make compare P=<pattern id> LABEL=<label> [JOBS=4] [CASES=<n>] PYTHON=python3.12
+make compare P=<pattern id> LABEL=<label> [JOBS=4] [CASES=<n>]
 AE_MODEL=claude-cli:haiku make compare P=reflection LABEL=claude-haiku
 ```
 
@@ -93,7 +93,7 @@ as its exception class. A call that raises `ModelError` is retried once (the ret
 ### Browse a comparison in promptfoo
 
 ```text
-AE_MODEL=claude-cli:haiku make promptfoo P=<pattern id> [CASES=<n>] [JOBS=4] [REPEATS=3] PYTHON=python3.12
+AE_MODEL=claude-cli:haiku make promptfoo P=<pattern id> [CASES=<n>] [JOBS=4] [REPEATS=3]
 PROMPTFOO_CONFIG_DIR=$PWD/.promptfoo/home npx promptfoo@0.126.0 view
 ```
 
