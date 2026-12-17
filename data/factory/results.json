@@ -1,0 +1,47 @@
+{
+  "source": "buildgate experiments, open-source repos pinned to a commit, sealed hidden checks; see notes/factory-layers-vs-bare.md",
+  "results": [
+    {
+      "id": "factory-vs-bare",
+      "title": "Ticket-to-PR factory against a bare agent",
+      "note": "factory-layers-vs-bare",
+      "setting": "codex on gpt-6-luna, 22 tasks x 1 run; without = bare agent, with = factory with a challenger",
+      "metric": "tasks passing hidden checks",
+      "n": 22,
+      "without": [
+        22
+      ],
+      "with": [
+        21
+      ],
+      "median_minutes": {
+        "without": 7,
+        "with": 56
+      },
+      "flags": [
+        "the one loss: a prose ticket refused at intake"
+      ]
+    },
+    {
+      "id": "review-on-challenger",
+      "title": "Code review added on top of the factory's challenger",
+      "note": "factory-layers-vs-bare",
+      "setting": "codex on gpt-6-luna, 22 tasks x 1 run; without = challenger only, with = challenger and code review",
+      "metric": "tasks passing hidden checks",
+      "n": 22,
+      "without": [
+        21
+      ],
+      "with": [
+        21
+      ],
+      "median_minutes": {
+        "without": 56,
+        "with": 69
+      },
+      "flags": [
+        "an 18-task run with review and challenger both off also stayed within one probe"
+      ]
+    }
+  ]
+}

@@ -149,6 +149,23 @@ def practice_rows(results, titles):
     return rows
 
 
+def load_factory_results(root=ROOT):
+    """The factory experiments in data/factory/results.json; empty when the file is absent."""
+    path = Path(root) / "data" / "factory" / "results.json"
+    return json.loads(path.read_text(encoding="utf-8"))["results"] if path.exists() else []
+
+
+def factory_rows(results):
+    """One row per factory experiment: tasks passing sealed hidden checks, and the median time as its only cost
+    (tokens were not recorded)."""
+    return [make_row(
+        kind="factory", id=r["id"], title=r["title"], href="#n-" + r["note"], source="factory eval",
+        setting=r["setting"], metric=r["metric"], better="higher", n=r["n"], without=r["without"], with_=r["with"],
+        cost_x=None, time_x=ratio(r["median_minutes"]["with"], r["median_minutes"]["without"]),
+        cost_basis="median minutes", ceiling=max(r["without"]) == r["n"], flags=r.get("flags", ()),
+    ) for r in results]
+
+
 def sort_key(row):
     cost = row["cost_x"] if row["cost_x"] is not None else float("inf")
     if row["tier"] == "none":
@@ -161,16 +178,18 @@ def ranked(rows):
     return [{**row, "rank": i} for i, row in enumerate(sorted(rows, key=sort_key), 1)]
 
 
-def rank_all(entries, concepts=(), practice_results=()):
-    """The ranked rows of every measured result: pattern Entries (comparisons and evidence) and practice results."""
+def rank_all(entries, concepts=(), practice_results=(), factory_results=()):
+    """The ranked rows of every measured result: pattern Entries (comparisons and evidence), practice results and
+    factory experiments."""
     titles = {c["id"]: c["title"] for c in concepts}
-    return ranked(comparison_rows(entries) + evidence_rows(entries) + practice_rows(practice_results, titles))
+    return ranked(comparison_rows(entries) + evidence_rows(entries) + practice_rows(practice_results, titles)
+                  + factory_rows(factory_results))
 
 
 def load_rows(root=ROOT):
     root = Path(root)
     concepts, _ = load_practices(root)
-    return rank_all(load_entries(root), concepts, load_track2_results(root))
+    return rank_all(load_entries(root), concepts, load_track2_results(root), load_factory_results(root))
 
 
 def format_scores(values):
