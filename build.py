@@ -6,11 +6,12 @@ import re
 import sys
 from pathlib import Path
 
-from catalogue import load_catalogue, load_entries, load_paths, load_practices, load_track2
+from catalogue import load_catalogue, load_entries, load_paths, load_practices, load_track2, load_track2_results
 from cost import cost_per_correct, format_usd
 from diagram import glyph, render_diagram, render_legend, render_strip, sprite
 from notes import load_notes
 from pattern_pages import FAVICON_HREF, render as render_pattern_page
+from rank import TIER_LABEL, TIER_NOTE, TIERS, format_lift, format_multiple, format_scores, rank_all
 from trace_files import load_extra_traces, load_trace, step_stages, trace_script
 
 ROOT = Path(__file__).resolve().parent
@@ -460,6 +461,65 @@ def render_measured(units):
     )
 
 
+RANKED_LEDE = (
+    "Every measured result on this page in one order: each pattern or practice in each setting it was run in. "
+    "Rows are ranked first by how sure the gain is, then by its size. A gain is clear only with 3 or more runs per arm "
+    "and the worst run with it above the best run without it; with fewer runs, a gap of two cases or fewer is noise. "
+    "The lift is that worst case, in points of the case count. Cost and time sit beside it, never folded in: "
+    "a lift per token would reward a cheap pattern that changed nothing."
+)
+RANKED_NOTE = (
+    "Cost and time are the with arm divided by the without arm: 2x doubles it, 0.4x saves 60%. Basis: USD at list "
+    "price and seconds for this repo's runs; USD per run and p95 latency for agent-approval-gate; tokens and median "
+    "seconds per task for the starter repo. A row is one setting; the same pattern can rank high on one model and "
+    "low on another."
+)
+
+
+def render_ranked_row(r):
+    notes = (["without it already at the top"] if r["ceiling"] else []) + r["flags"]
+    scores = f'{format_scores(r["without"])} -&gt; {format_scores(r["with"])} of {r["n"]} {esc(r["metric"])}'
+    return (
+        f'<tr role="row"><td role="cell" data-label="Rank">{r["rank"]}</td>'
+        f'<th role="rowheader" scope="row"><a href="{esc(r["href"])}">{esc(r["title"])}</a>'
+        f' <span class="muted">{esc(r["source"])}</span></th>'
+        f'<td role="cell" data-label="Setting">{esc(r["setting"])}</td>'
+        f'<td role="cell" data-label="Without -&gt; with">{scores}</td>'
+        f'<td role="cell" data-label="Worst-case lift">{esc(format_lift(r["lift_points"]))}</td>'
+        f'<td role="cell" data-label="Cost">{esc(format_multiple(r["cost_x"]))}</td>'
+        f'<td role="cell" data-label="Time">{esc(format_multiple(r["time_x"]))}</td>'
+        f'<td role="cell" data-label="Notes">{esc("; ".join(notes))}</td></tr>'
+    )
+
+
+def render_ranked(rows):
+    """The Ranked band, after Measured: every measured result (rank.py), one table per tier; empty with none."""
+    if not rows:
+        return ""
+    head = "".join(
+        f'<th role="columnheader" scope="col">{label}</th>'
+        for label in ("#", "Pattern or practice", "Setting", "Without -&gt; with", "Worst-case lift", "Cost", "Time",
+                      "Notes")
+    )
+    groups = []
+    for tier in TIERS:
+        body = "".join(render_ranked_row(r) for r in rows if r["tier"] == tier)
+        if not body:
+            continue
+        groups.append(
+            f'<h3 class="ledger-group">{esc(TIER_LABEL[tier])}</h3><p class="muted">{esc(TIER_NOTE[tier])}</p>'
+            f'<div class="table-scroll" role="region" tabindex="0" aria-label="{esc(TIER_LABEL[tier])}, ranked">'
+            f'<table class="result measured-table ranked-table" role="table"><thead role="rowgroup"><tr role="row">'
+            f'{head}</tr></thead><tbody role="rowgroup">{body}</tbody></table></div>'
+        )
+    return (
+        '\n\n<section class="band" id="ranked" aria-labelledby="ranked-h">'
+        '<h2 id="ranked-h">Ranked</h2>'
+        '<p class="lede">' + esc(RANKED_LEDE) + "</p>" + "".join(groups)
+        + '<p class="muted measured-note">' + esc(RANKED_NOTE) + "</p></section>"
+    )
+
+
 def render_filters(bundle, concepts=(), notes=()):
     opts = ['<option value="all">All paths</option>']
     for p in content_paths(bundle):
@@ -574,7 +634,8 @@ def classic_script(source, global_name):
     )
 
 
-def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, notes=(), catalogue=(), traces=None, extras=None):
+def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, notes=(), catalogue=(), traces=None,
+                extras=None, ranked=()):
     choosing = next((p for p in bundle["paths"] if p.get("scenarios")), None) or {
         "title": "Choosing",
         "summary": "",
@@ -592,6 +653,8 @@ def render_page(template, bundle, manifest, concepts=(), configs_manifest=None, 
         "COVERAGE": render_coverage(catalogue) if catalogue else "",
         "NAV_MEASURED": '\n    <a href="#measured">Measured</a>' if comparison_rows(bundle["units"]) else "",
         "MEASURED": render_measured(bundle["units"]),
+        "NAV_RANKED": '\n    <a href="#ranked">Ranked</a>' if ranked else "",
+        "RANKED": render_ranked(ranked),
         "HERO_RUN": render_hero_run(bundle["units"], traces),
         "HERO_TRACE": render_hero_trace(traces),
         "LEDGER": render_ledger(bundle),
@@ -620,6 +683,7 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
     bundle["units"] = load_entries(root, data_dir, patterns_dir)
     concepts, configs_manifest = load_practices(root, configs_dir)
     track2 = load_track2(root)
+    ranked = rank_all(bundle["units"], concepts, load_track2_results(root))
     concepts = [{**c, "measured": track2[c["id"]]} if c["id"] in track2 else c for c in concepts]
     notes = load_notes(root)
     catalogue = load_catalogue(root)
@@ -628,7 +692,8 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
     src = root / "src"
     template = (src / "page.html").read_text(encoding="utf-8")
     files = {
-        "index.html": render_page(template, bundle, manifest, concepts, configs_manifest, notes, catalogue, traces, extras).encode("utf-8"),
+        "index.html": render_page(template, bundle, manifest, concepts, configs_manifest, notes, catalogue, traces, extras,
+                                  ranked).encode("utf-8"),
         "app.js": (src / "app.js").read_bytes(),
         "quiz.js": classic_script((src / "quiz.js").read_text(encoding="utf-8"), "Quiz").encode("utf-8"),
         "search.js": classic_script((src / "search.js").read_text(encoding="utf-8"), "Search").encode("utf-8"),

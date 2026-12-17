@@ -17,6 +17,9 @@ What it shows:
   near-identical documents.
 - Most others score within one case of each other either way; each result shows both arms' calls, tokens and seconds,
   so the price is visible.
+- The Ranked band puts all of it in one order, patterns and practices together: first by how sure the gain is
+  (3+ runs with no overlap, or a gap over two cases in fewer runs), then by the worst-case lift, with cost and time
+  beside it. `make rank` prints the same table.
 
 Measured evidence comes from [agent-approval-gate](https://github.com/ljammula/agent-approval-gate); agent-building
 practices from [agent-configs](https://github.com/ljammula/agent-configs). Open `docs/index.html` directly (works from

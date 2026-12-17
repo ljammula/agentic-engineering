@@ -12,7 +12,7 @@ VIDEO ?= $(AAG)-notes/release/aag-v2.mp4
 DENY ?= $(HOME)/.config/agentic-engineering/leak-words.txt
 export DENY
 
-.PHONY: verify build sync sync-track2 new live trace compare promptfoo phone-check
+.PHONY: verify build sync sync-track2 new live trace compare promptfoo phone-check rank
 
 verify:
 	$(PYTHON) build.py --check && $(PYTHON) verify.py && $(PYTHON) -m unittest discover -s tests && $(PYTHON) -m unittest discover -s patterns -t . && node --test src/*.test.js
@@ -34,6 +34,10 @@ sync-track2:
 
 new:
 	$(PYTHON) new_pattern.py $(P)
+
+# Every measured result in one ranked Markdown table (the site's Ranked band); RANK_FLAGS=--json for the rows.
+rank:
+	$(PYTHON) rank.py $(RANK_FLAGS)
 
 live:
 	$(PYTHON) live.py $(P)
