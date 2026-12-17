@@ -1,0 +1,18 @@
+[
+ {
+  "question": "A factory adds code review and a challenger on top of an agent. Over 18 tasks, both-on and both-off land within one probe of each other, and two identical both-off runs also differ by one. What can you conclude?",
+  "options": [
+   {"text": "No effect is visible at this size, and turning the layers off cut the median time from 58 to 17 minutes", "correct": true, "why": "The gap is inside the run-to-run noise, so the layers showed nothing that paid for their time."},
+   {"text": "The layers make the agent worse", "correct": false, "why": "A one-probe difference is the same size as the noise between identical runs."},
+   {"text": "The layers work, because both-on had the most PRs", "correct": false, "why": "Every PR in every arm passed the hidden checks; the missing PRs came from a repo policy the agent obeyed, not from code quality."}
+  ]
+ },
+ {
+  "question": "The factory scored 21 of 22 against bare Codex's 22. What was the one loss?",
+  "options": [
+   {"text": "It refused a valid prose bug report at intake because it had no acceptance-criteria list", "correct": true, "why": "Both bare agents solved that task; a stricter front door created the only miss."},
+   {"text": "Its PR failed the hidden checks", "correct": false, "why": "Every PR the factory opened passed its hidden checks and probes."},
+   {"text": "It ran out of time", "correct": false, "why": "Runs that lost time to quota waits were voided and rerun, and all of the reruns passed."}
+  ]
+ }
+]
