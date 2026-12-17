@@ -1,0 +1,18 @@
+[
+ {
+  "question": "You measure a practice on Codex. Its overlay adds CLAUDE.md and a .claude/ subagent only. What will the with/without comparison show?",
+  "options": [
+   {"text": "Nothing about the practice: Codex reads AGENTS.md, so both arms run the same files", "correct": true, "why": "The with arm never loads the practice, so any gap is noise; the starter's Codex script now refuses such an overlay."},
+   {"text": "The practice's real effect on Codex", "correct": false, "why": "An effect needs the agent to see the practice; Codex does not read CLAUDE.md or .claude/."},
+   {"text": "A smaller effect than on Claude Code", "correct": false, "why": "There is no partial load: the files are ignored, so the arms are identical."}
+  ]
+ },
+ {
+  "question": "Before spending runs on pre-pr-review, which check matters most besides the agent loading it?",
+  "options": [
+   {"text": "The baseline ships broken code on some tasks the reviewer could catch", "correct": true, "why": "With Sonnet at 99/100 and Codex missing one task that before-done already fixes, there is nothing left for a reviewer to catch."},
+   {"text": "Doubling the runs per arm", "correct": false, "why": "More runs where the baseline already passes only confirm the ceiling."},
+   {"text": "Using a bigger reviewer model", "correct": false, "why": "A stronger reviewer cannot show a gain on tasks that already pass."}
+  ]
+ }
+]
