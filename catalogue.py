@@ -130,6 +130,15 @@ def load_track2(root, data_dir="data/track2"):
     return {p["id"]: p for p in _read_json(base / "bundle.json")["practices"]}
 
 
+def load_track2_results(root, data_dir="data/track2"):
+    """Every measured practice in the starter repo's export, in export order (a practice may be measured more than
+    once, under different labels); [] when the folder is absent."""
+    base = Path(root) / data_dir
+    if not (base / "bundle.json").is_file():
+        return []
+    return list(_read_json(base / "bundle.json")["practices"])
+
+
 def load_catalogue(root):
     """The catalogue.json pattern list (written and planned); empty when the file is absent."""
     path = Path(root) / "catalogue.json"

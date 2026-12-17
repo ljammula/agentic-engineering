@@ -1,0 +1,26 @@
+[
+ {
+  "question": "Pattern A went from 0 to 10 of 10 in one run. Pattern B went from 16-17 to 18-20 of 20 over 3 runs each. Which ranks higher, and why?",
+  "options": [
+   {"text": "B: 3 runs with no overlap show the gain is not luck; A's single run has not been repeated", "correct": true, "why": "The ranking sorts by how sure the gain is before how big it is. A big jump seen once can still be one lucky run."},
+   {"text": "A: a 100-point lift beats a 5-point lift", "correct": false, "why": "Size only decides the order within a tier. A one-run result sits in a lower tier until it is repeated."},
+   {"text": "They tie, since both improved", "correct": false, "why": "They differ in how sure the gain is, which is the first sort key."}
+  ]
+ },
+ {
+  "question": "Why does the table show cost beside the lift instead of ranking by lift per extra token?",
+  "options": [
+   {"text": "Lift per token breaks when lift is near zero or when the pattern saves tokens", "correct": true, "why": "A no-op at no cost divides zero by almost zero, and retrieval on Codex cut cost to 0.39x, which would make the denominator negative."},
+   {"text": "Token counts are not recorded", "correct": false, "why": "Every result records tokens; the band shows them as cost multiples."},
+   {"text": "Cost never matters once a pattern helps", "correct": false, "why": "It matters, which is why it sits next to the lift: an agent loop's gain costs about 7x."}
+  ]
+ },
+ {
+  "question": "A row reads 19-20 -> 19-20 of 20, worst-case lift -5 pts, without it already at the top. What does it tell you?",
+  "options": [
+   {"text": "The case set had no room: the model already scored full marks without the pattern", "correct": true, "why": "At the ceiling a pattern cannot show a gain. The negative worst case is just the two arms' ranges overlapping."},
+   {"text": "The pattern makes answers worse", "correct": false, "why": "A worse result needs the best run with it below the worst run without it; here the ranges are the same."},
+   {"text": "The pattern should never be used", "correct": false, "why": "No gain at the ceiling says nothing about harder cases or a weaker model."}
+  ]
+ }
+]
