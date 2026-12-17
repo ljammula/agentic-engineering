@@ -123,11 +123,13 @@ def load_practices(root, data_dir="data/configs"):
 
 
 def load_track2(root, data_dir="data/track2"):
-    """{concept id: measured practice} from the starter repo's export; {} when the folder is absent."""
-    base = Path(root) / data_dir
-    if not (base / "bundle.json").is_file():
-        return {}
-    return {p["id"]: p for p in _read_json(base / "bundle.json")["practices"]}
+    """{concept id: [measured practice, ...]} from the starter repo's export; a practice can be measured more than once,
+    under different labels, and its measurements come widest first (most tasks; ties in export order); {} when the
+    folder is absent."""
+    out = {}
+    for p in load_track2_results(root, data_dir):
+        out.setdefault(p["id"], []).append(p)
+    return {pid: sorted(ms, key=lambda m: -m["task_count"]) for pid, ms in out.items()}
 
 
 def load_track2_results(root, data_dir="data/track2"):

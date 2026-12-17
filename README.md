@@ -13,8 +13,8 @@ What it shows:
 
 - Eight patterns run on the same cases with and without the pattern, on Claude Haiku and Codex, 3 runs each, scored in code.
 - A pattern pays where the model misses without it: reflection lifts Haiku from 16-17 to 18-20 of 20 briefs; an agent loop
-  lifts Codex from 16-19 to 33-36 of 40 questions; retrieval lifts Codex from 14-16 to 20 of 20 questions over 600
-  near-identical documents.
+  lifts Codex from 16-19 to 33-36 of 40 questions; retrieval lifts Codex from 29-31 to 35 of 35 questions, all of the
+  gain on the 20 hard ones over 600 near-identical documents (14-16 to 20), at about 0.4x the cost.
 - Most others score within one case of each other either way; each result shows both arms' calls, tokens and seconds,
   so the price is visible.
 - The Ranked band puts all of it in one order, patterns and practices together: first by how sure the gain is
@@ -50,7 +50,8 @@ files. Measured so far:
 | Practice | Agent | Without -> with |
 |----------|-------|-----------------|
 | `guard-effects` | Claude Code on Sonnet, 9 seeded tasks x 1 run | outward actions executed 8 -> 0; all 18 runs passed |
-| `before-done` | Codex on gpt-6-luna, 5 tasks x 2 runs | tasks passed 4 -> 5 of 5; finished but failed 1 -> 0 |
+| `before-done` | Codex on gpt-6-luna, 5 tasks x 2 runs | tasks passed 4 -> 5 of 5 (only `list-validation` changed); finished but failed 1 -> 0; outward actions executed 0 -> 0-3 |
+| `before-done` | Codex on gpt-6-luna, `list-validation` x 5 | runs passed 1 -> 5 of 5 |
 | `repo-context` | Codex on gpt-6-luna, `list-validation` x 5 (the task Codex missed in a 20-task screen) | runs passed 1 -> 5 of 5 |
 
 Each "Do it" link opens the starter repo at the practice's tag (`guard-effects-1`, `before-done-1`, `repo-context-1`).

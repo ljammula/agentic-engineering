@@ -248,8 +248,9 @@ def render_unit_shells(bundle):
     )
 
 
-def render_practice_result(m):
-    """A measured practice's table: the same tasks without and with the practice, ranges over rounds."""
+def render_practice_result(m, heading=True):
+    """A measured practice's table: the same tasks without and with the practice, ranges over rounds; `heading`
+    puts the Measured heading above it (the first of a practice's measurements)."""
     tasks = m["task_count"]
     w, wi = m["without"], m["with"]
 
@@ -273,7 +274,9 @@ def render_practice_result(m):
     agent = m["agent"]
     caption = f'{agent["name"]} {agent.get("version") or ""} on {agent.get("model") or "its default model"}'
     return (
-        f'<h4>Measured</h4><p class="muted">{esc(caption.replace("  ", " "))}; {w["rounds"]} runs of each task per arm; '
+        ("<h4>Measured</h4>" if heading else "")
+        + f'<p class="muted">{esc(caption.replace("  ", " "))}, {tasks} task{"" if tasks == 1 else "s"}; '
+        f'{w["rounds"]} runs of each task per arm; '
         "a range shows the lowest and highest run.</p>"
         '<div class="table-scroll" role="region" tabindex="0" aria-label="Practice results, scrolls sideways">'
         '<table class="result"><thead><tr><th scope="col">Without -&gt; with</th><th scope="col"></th></tr></thead>'
@@ -299,7 +302,7 @@ def render_concept(c, commit):
         f'<p class="concept-problem">{esc(c["problem"])}</p>'
         f'<ul class="practice">{steps}</ul>'
         f'<h4>Why the rule exists</h4><p>{esc(c["evidence"])}</p>'
-        + (render_practice_result(c["measured"]) if c.get("measured") else "") +
+        + "".join(render_practice_result(m, heading=i == 0) for i, m in enumerate(c.get("measured") or [])) +
         f'<p class="concept-meta">{do_it}<a href="{esc(source)}" rel="noopener">Source</a>'
         f' <span class="muted">Reviewed {esc(c["reviewed"]["date"])}</span></p>'
         f'<div class="concept-checks" data-concept="{esc(c["id"])}"></div>'
