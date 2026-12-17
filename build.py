@@ -11,7 +11,7 @@ from cost import cost_per_correct, format_usd
 from diagram import glyph, render_diagram, render_legend, render_strip, sprite
 from notes import load_notes
 from pattern_pages import FAVICON_HREF, render as render_pattern_page
-from rank import TIER_LABEL, TIER_NOTE, TIERS, format_lift, format_multiple, format_scores, rank_all
+from rank import TIER_LABEL, TIER_NOTE, TIERS, format_lift, format_multiple, format_scores, load_factory_results, rank_all
 from trace_files import load_extra_traces, load_trace, step_stages, trace_script
 
 ROOT = Path(__file__).resolve().parent
@@ -686,7 +686,7 @@ def build_files(root=ROOT, data_dir="data/aag", configs_dir="data/configs", patt
     bundle["units"] = load_entries(root, data_dir, patterns_dir)
     concepts, configs_manifest = load_practices(root, configs_dir)
     track2 = load_track2(root)
-    ranked = rank_all(bundle["units"], concepts, load_track2_results(root))
+    ranked = rank_all(bundle["units"], concepts, load_track2_results(root), load_factory_results(root))
     concepts = [{**c, "measured": track2[c["id"]]} if c["id"] in track2 else c for c in concepts]
     notes = load_notes(root)
     catalogue = load_catalogue(root)

@@ -99,9 +99,19 @@ class RepoTest(unittest.TestCase):
         entries = load_entries(REPO)
         expected = (sum(len((e.get("comparison") or {}).get("results", [])) for e in entries)
                     + sum(1 for e in entries if (e.get("evidence") or {}).get("result"))
-                    + len(load_track2_results(REPO)))
+                    + len(load_track2_results(REPO)) + len(rank.load_factory_results(REPO)))
         self.assertEqual(len(self.rows), expected)
         self.assertEqual([r["rank"] for r in self.rows], list(range(1, expected + 1)))
+
+    def test_factory_experiments_rank_with_no_gain_and_link_their_note(self):
+        rows = {r["id"]: r for r in self.rows if r["kind"] == "factory"}
+        self.assertEqual(set(rows), {"factory-vs-bare", "review-on-challenger"})
+        self.assertEqual(rows["factory-vs-bare"]["tier"], "none")  # 22 -> 21 is inside the two-case noise band
+        self.assertEqual(rows["review-on-challenger"]["tier"], "none")  # 21 -> 21
+        self.assertEqual(rows["factory-vs-bare"]["time_x"], 8)
+        self.assertIsNone(rows["factory-vs-bare"]["cost_x"])
+        for r in rows.values():
+            self.assertTrue((REPO / "notes" / (r["href"][len("#n-"):] + ".md")).exists())
 
     def test_tiers_appear_in_order(self):
         order = [rank.TIERS.index(r["tier"]) for r in self.rows]
