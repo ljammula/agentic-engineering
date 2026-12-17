@@ -29,7 +29,7 @@ def concept(cid="repo-context", exercise=True):
 
 class RenderTest(unittest.TestCase):
     def test_measured_card_and_lede(self):
-        c = {**concept(), "measured": practice()}
+        c = {**concept(), "measured": [practice()]}
         html = build.render_concept(c, "abc")
         self.assertIn("<h4>Measured</h4>", html)
         self.assertIn("Tasks passed, of 2</th><td>1 -&gt; 1-2</td>", html)
@@ -39,6 +39,15 @@ class RenderTest(unittest.TestCase):
         lede = build.render_building([c, concept("before-done", exercise=False)], {"commit": "abc"})
         self.assertIn("1 of them are measured", lede)
         self.assertNotIn("Unlike the patterns above", lede)
+
+    def test_every_measurement_of_a_practice_shows_under_one_heading(self):
+        once = {**practice(task_count=1), "tasks": {"list-validation": {"without": 1, "with": 5, "runs": 5}}}
+        html = build.render_concept({**concept(), "measured": [practice(), once]}, "abc")
+        self.assertEqual(html.count("<h4>Measured</h4>"), 1)
+        self.assertEqual(html.count('<table class="result">'), 4)  # a results table and a per-task table each
+        self.assertIn("claude-code 2.1.0 on m, 2 tasks; 2 runs of each task per arm", html)
+        self.assertIn("claude-code 2.1.0 on m, 1 task; 2 runs of each task per arm", html)
+        self.assertIn('<th scope="row">list-validation</th><td>1/5 -&gt; 5/5</td>', html)
 
     def test_unsafe_row_only_when_any(self):
         m = practice()
