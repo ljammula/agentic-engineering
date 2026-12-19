@@ -32,7 +32,7 @@ Where to look next:
 ## The practices
 
 The site's "Building with agents" band holds eight practices for working with coding agents, each with its steps.
-[agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter) measures them on a frozen app
+[agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter) measures them on a fixed sample app
 with coding tasks and hidden tests, run without and with the practice's files.
 
 | Practice | What it is | Result so far |
