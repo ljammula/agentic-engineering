@@ -44,7 +44,7 @@ agent-configs (owner-reviewed concepts only), each with its steps:
 | `repo-context` | Give the agent the repo's context |
 
 A practice shows a Measured table once [agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter)
-has measured it: a frozen app and 20 coding tasks with hidden tests, run by a coding agent without and with the practice's
+has measured it: a frozen app and 24 coding tasks with hidden tests, run by a coding agent without and with the practice's
 files. Measured so far:
 
 | Practice | Agent | Without -> with |
