@@ -1,0 +1,28 @@
+{
+  "source": "agentic-engineering-starter, results/pre-pr-review/reviewer-direct.json; see notes/reviewer-catches-what-tests-miss.md",
+  "results": [
+    {
+      "id": "pre-pr-review-reviewer",
+      "kind": "practice",
+      "source": "starter repo",
+      "title": "Pre-PR review, the reviewer tested on its own",
+      "note": "reviewer-catches-what-tests-miss",
+      "setting": "Opus 5.5 reviewer, 6 fixes that miss one of two broken places with the tests green, 1 run each; without = the fix handed over as is",
+      "metric": "missed places reaching the hand-over",
+      "better": "lower",
+      "n": 6,
+      "without": [
+        6
+      ],
+      "with": [
+        0
+      ],
+      "cost_basis": "about 156k tokens and 36 s per review",
+      "flags": [
+        "no false alarms on 4 correct fixes",
+        "about 156k tokens and 36 s per review",
+        "misses the app's tests catch: 4 of 4, but make verify finds those for free"
+      ]
+    }
+  ]
+}

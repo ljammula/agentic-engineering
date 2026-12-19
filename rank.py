@@ -149,20 +149,31 @@ def practice_rows(results, titles):
     return rows
 
 
+EXPERIMENT_FILES = ("data/factory/results.json", "data/reviewer/results.json")
+
+
 def load_factory_results(root=ROOT):
-    """The factory experiments in data/factory/results.json; empty when the file is absent."""
-    path = Path(root) / "data" / "factory" / "results.json"
-    return json.loads(path.read_text(encoding="utf-8"))["results"] if path.exists() else []
+    """Experiments run outside the starter's with/without arms: the factory experiments (data/factory) and the
+    reviewer tested on its own (data/reviewer). Empty for a file that is absent."""
+    results = []
+    for rel in EXPERIMENT_FILES:
+        path = Path(root) / rel
+        if path.exists():
+            results += json.loads(path.read_text(encoding="utf-8"))["results"]
+    return results
 
 
 def factory_rows(results):
-    """One row per factory experiment: tasks passing sealed hidden checks, and the median time as its only cost
-    (tokens were not recorded)."""
+    """One row per experiment. Factory experiments recorded median time as their only cost (tokens were not
+    recorded); an experiment can name its own kind, source, direction and cost basis."""
     return [make_row(
-        kind="factory", id=r["id"], title=r["title"], href="#n-" + r["note"], source="factory eval",
-        setting=r["setting"], metric=r["metric"], better="higher", n=r["n"], without=r["without"], with_=r["with"],
-        cost_x=None, time_x=ratio(r["median_minutes"]["with"], r["median_minutes"]["without"]),
-        cost_basis="median minutes", ceiling=max(r["without"]) == r["n"], flags=r.get("flags", ()),
+        kind=r.get("kind", "factory"), id=r["id"], title=r["title"], href="#n-" + r["note"],
+        source=r.get("source", "factory eval"), setting=r["setting"], metric=r["metric"],
+        better=r.get("better", "higher"), n=r["n"], without=r["without"], with_=r["with"], cost_x=None,
+        time_x=ratio(r["median_minutes"]["with"], r["median_minutes"]["without"]) if "median_minutes" in r else None,
+        cost_basis=r.get("cost_basis", "median minutes"),
+        ceiling=(max(r["without"]) == r["n"]) if r.get("better", "higher") == "higher" else min(r["without"]) == 0,
+        flags=r.get("flags", ()),
     ) for r in results]
 
 
