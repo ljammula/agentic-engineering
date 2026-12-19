@@ -12,7 +12,7 @@
  ],
  "use_when": "A model calls tools whose arguments can be constrained and whose errors can guide a safe retry.",
  "not_for": "actions that must never be retried automatically or inputs with no stable validation rule",
- "cost": "Detailed schemas and validation take implementation effort, and each correction round costs another model call.",
+ "cost": "Detailed schemas and validation take implementation effort, and each correction round costs another model call. Example calls in a tool definition helped Claude with nested and optional arguments (72% to 90% correct in Anthropic's tests) but add tokens to every request; past about 10 tools, load definitions on demand.",
  "confused_with": [
   {"id": "tool_use", "difference": "tool use connects a model to functions; interface design makes each function clear and hard to call incorrectly"}
  ],
@@ -21,7 +21,8 @@
  "path": "foundations",
  "references": [
   {"title": "Writing effective tools for AI agents", "url": "https://www.anthropic.com/research/writing-tools-for-agents", "kind": "vendor", "year": 2025},
-  {"title": "Building effective AI agents", "url": "https://www.anthropic.com/research/building-effective-agents", "kind": "vendor", "year": 2024}
+  {"title": "Building effective AI agents", "url": "https://www.anthropic.com/research/building-effective-agents", "kind": "vendor", "year": 2024},
+  {"title": "Introducing advanced tool use on the Claude Developer Platform", "url": "https://www.anthropic.com/research/advanced-tool-use", "kind": "vendor", "year": 2025}
  ],
  "checks": [
   {"question": "What should a tool error say when a date is malformed?", "options": [

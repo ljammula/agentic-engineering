@@ -2,7 +2,8 @@
  "id": "orchestrator_workers",
  "title": "Orchestrator-workers",
  "aliases": [
-  "multi-agent collaboration"
+  "multi-agent collaboration",
+  "coordinator, hierarchical task decomposition (Google Cloud)"
  ],
  "canonical": "Orchestrator-workers",
  "summary": "A central model breaks a task into subtasks that are not known beforehand, delegates them to worker agents and combines their results.",
@@ -51,6 +52,12 @@
    "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
    "kind": "vendor",
    "year": 2025
+  },
+  {
+   "title": "Choose a design pattern for your agentic AI system",
+   "url": "https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system",
+   "kind": "vendor",
+   "year": 2026
   }
  ],
  "checks": [

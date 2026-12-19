@@ -16,7 +16,7 @@
  ],
  "use_when": "A change splits by area (frontend, backend, docs), the parts share a contract you can write down first, and no part waits on another.",
  "not_for": "tightly coupled changes where one part's decisions shape the next, or small tasks one agent finishes faster",
- "cost": "One agent and one context per lane: Anthropic's multi-agent research system used about 15 times the tokens of a chat. A contract that misses a shared decision still gives parts that do not fit.",
+ "cost": "One agent and one context per lane: Anthropic's multi-agent research system used about 15 times the tokens of a chat. A contract that misses a shared decision still gives parts that do not fit. Lanes only help while the work stays split: Anthropic's 16 parallel agents on a C compiler all stalled on one shared bug until a reference compiler let each take a different file.",
  "confused_with": [
   {
    "id": "orchestrator_workers",
@@ -54,6 +54,12 @@
   {
    "title": "Designing Better Loops: How to Build Reliable Guardrails for Multi-Agent Coding",
    "url": "https://cloud.google.com/blog/topics/developers-practitioners/designing-better-loops-how-to-build-reliable-guardrails-for-multi-agent-coding",
+   "kind": "vendor",
+   "year": 2026
+  },
+  {
+   "title": "Building a C compiler with a team of parallel Claudes",
+   "url": "https://www.anthropic.com/research/building-c-compiler",
    "kind": "vendor",
    "year": 2026
   }

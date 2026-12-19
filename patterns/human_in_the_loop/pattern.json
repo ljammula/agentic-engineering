@@ -10,8 +10,8 @@
   "gate --> [2 person approves] --> [3 re-check] --> executor"
  ],
  "use_when": "An action is costly, irreversible or uncertain enough that a person should confirm it.",
- "not_for": "actions that are harmless and reversible, where a log is enough",
- "cost": "A person's time on every action, and a delay between proposal and effect.",
+ "not_for": "actions that are harmless and reversible, where a log is enough, or routine actions a person approves almost every time (a rule or classifier can pass those, keeping the person for what it refuses)",
+ "cost": "A person's time on every action, and a delay between proposal and effect. Asked about everything, people stop reading: Claude Code users accepted 93% of permission prompts, so Anthropic now lets a classifier pass routine actions and hands the run to a person after repeated refusals.",
  "confused_with": [
   {
    "id": "guardrails",
@@ -46,6 +46,12 @@
    "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
    "kind": "vendor",
    "year": 2025
+  },
+  {
+   "title": "How we built Claude Code auto mode: a safer way to skip permissions",
+   "url": "https://www.anthropic.com/research/claude-code-auto-mode",
+   "kind": "vendor",
+   "year": 2026
   }
  ],
  "checks": [

@@ -11,7 +11,7 @@
  ],
  "use_when": "The task or the user relationship outlasts the context window.",
  "not_for": "tasks where past results do not matter",
- "cost": "More prompt text, and a stale memory can mislead.",
+ "cost": "More prompt text, and a stale or wrong note misleads every later run: Anthropic saw one wrong note cause repeated failures. Keep the part loaded every time to a short index, re-check facts that change, and give each note one writer.",
  "confused_with": [],
  "requires": [
   "tool_use"
@@ -36,6 +36,12 @@
    "url": "https://arxiv.org/abs/2310.08560",
    "kind": "paper",
    "year": 2023
+  },
+  {
+   "title": "The components of agent memory",
+   "url": "https://www.anthropic.com/research/components-of-agent-memory",
+   "kind": "vendor",
+   "year": 2026
   }
  ],
  "checks": [
