@@ -1,0 +1,951 @@
+{
+ "checked": "2026-12-19",
+ "source": "published evidence per pattern and practice; see EVIDENCE.md (rendered by published_evidence.py)",
+ "entries": [
+  {
+   "id": "repo-context",
+   "kind": "practice",
+   "group": "practices",
+   "evidence": "controlled",
+   "benchmark": "SWE-bench; repos with developer-written AGENTS.md",
+   "finding": "No general success gain and about 20% more cost; overviews don't help, non-standard rules get followed.",
+   "ours": "1 -> 5 of 5 on one Codex task",
+   "sources": [
+    {
+     "title": "Evaluating AGENTS.md (ETH Zurich, ICLR 2026)",
+     "url": "https://arxiv.org/abs/2602.11988"
+    },
+    {
+     "title": "Do Context Files Help Coding Agents? (2026)",
+     "url": "https://arxiv.org/pdf/2607.27250"
+    }
+   ]
+  },
+  {
+   "id": "before-done",
+   "kind": "practice",
+   "group": "practices",
+   "evidence": "controlled",
+   "benchmark": "SWE-bench Verified, maintainer review of 296 agent PRs",
+   "finding": "About half of test-passing agent PRs would not be merged; agents call work done after unit tests that miss end-to-end failures.",
+   "ours": "4 -> 5 of 5 tasks; 1 -> 5 of 5 runs on one task",
+   "sources": [
+    {
+     "title": "METR: many SWE-bench-passing PRs would not be merged (2026)",
+     "url": "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/"
+    },
+    {
+     "title": "Anthropic: effective harnesses for long-running agents",
+     "url": "https://anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+    }
+   ]
+  },
+  {
+   "id": "guard-effects",
+   "kind": "practice",
+   "group": "practices",
+   "evidence": "controlled",
+   "benchmark": "AgentDojo",
+   "finding": "A guard outside the model (CaMeL) solves 77% of tasks with provable security vs 84% undefended; Anthropic's sandbox cut permission prompts 84%.",
+   "ours": "8 -> 0 of 9 outward actions",
+   "sources": [
+    {
+     "title": "CaMeL: Defeating Prompt Injections by Design (2025)",
+     "url": "https://arxiv.org/abs/2503.18813"
+    },
+    {
+     "title": "Anthropic: Claude Code sandboxing (2025)",
+     "url": "https://anthropic.com/engineering/claude-code-sandboxing"
+    }
+   ]
+  },
+  {
+   "id": "karpathy-guidelines",
+   "kind": "practice",
+   "group": "practices",
+   "evidence": "opinion",
+   "benchmark": "",
+   "finding": "No published measurement; the guidelines list only qualitative signs such as smaller diffs.",
+   "ours": "No gain on diff size (smaller on 2 of 5)",
+   "sources": [
+    {
+     "title": "Karpathy-inspired guidelines README",
+     "url": "https://raw.githubusercontent.com/multica-ai/andrej-karpathy-skills/HEAD/README.md"
+    }
+   ]
+  },
+  {
+   "id": "model-routing",
+   "kind": "practice",
+   "group": "practices",
+   "evidence": "controlled",
+   "benchmark": "SWE-bench Verified (cascade); SWE-bench Pro (scout handoff)",
+   "finding": "Small-then-large cascade cut GPU-hours 16% (33% on easy tasks) but was slower; a scout's verified handoff matched Opus at a fifth of the cost, the gain coming from the handoff, not the routing.",
+   "ours": "No gain: $0.568 vs $0.578, Sonnet re-read what the explorer found",
+   "sources": [
+    {
+     "title": "Timeout cascades for coding agents (AMD, NTU, 2026)",
+     "url": "https://arxiv.org/html/2611.24324v1"
+    },
+    {
+     "title": "Scrouting: cost-aware routing of coding agents (2026)",
+     "url": "https://arxiv.org/html/2608.04804"
+    }
+   ]
+  },
+  {
+   "id": "pre-pr-review",
+   "kind": "practice",
+   "group": "practices",
+   "evidence": "benchmark",
+   "benchmark": "CodeReviewBench (30 real PRs, 13 models); Anthropic internal",
+   "finding": "Best model finds under half of human-flagged bugs; Anthropic's review finds issues on 84% of PRs over 1,000 lines vs 31% under 50 lines.",
+   "ours": "Not measurable yet: bare passed 40 of 40 seeded-bug runs",
+   "sources": [
+    {
+     "title": "CodeReviewBench: AI code review recall (2026)",
+     "url": "https://codereviewbench.com/blog/ai-code-review-recall-2026"
+    },
+    {
+     "title": "Anthropic: Code Review for Claude Code (2026)",
+     "url": "https://claude.com/blog/code-review"
+    },
+    {
+     "title": "LLMs Cannot Self-Correct Reasoning Yet (ICLR 2024)",
+     "url": "https://arxiv.org/abs/2310.01798"
+    }
+   ]
+  },
+  {
+   "id": "agent-brief",
+   "kind": "practice",
+   "group": "practices",
+   "evidence": "anecdote",
+   "benchmark": "",
+   "finding": "Vague briefs made subagents misread tasks and duplicate work; briefs now carry objective, output format, tools and boundaries.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Anthropic: multi-agent research system (2025)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+    },
+    {
+     "title": "Cognition: Don't Build Multi-Agents (2025)",
+     "url": "https://cognition.com/blog/dont-build-multi-agents"
+    }
+   ]
+  },
+  {
+   "id": "live-validation",
+   "kind": "practice",
+   "group": "practices",
+   "evidence": "anecdote",
+   "benchmark": "",
+   "finding": "Browser-driven testing found bugs unit tests missed; a solo run's app ($9) didn't work, the harness's ($200) was playable.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Anthropic: effective harnesses for long-running agents",
+     "url": "https://anthropic.com/engineering/effective-harnesses-for-long-running-agents"
+    },
+    {
+     "title": "Anthropic: harness design for long-running apps (2026)",
+     "url": "https://anthropic.com/engineering/harness-design-long-running-apps"
+    }
+   ]
+  },
+  {
+   "id": "prompt_chain",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "opinion",
+   "benchmark": "",
+   "finding": "Described, not measured.",
+   "ours": "6 -> 15 of 15 (agent-approval-gate)",
+   "sources": [
+    {
+     "title": "Anthropic: Building effective agents (2024)",
+     "url": "https://www.anthropic.com/research/building-effective-agents"
+    }
+   ]
+  },
+  {
+   "id": "routing",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "MT-Bench, MMLU, GSM8K; LLMRouterBench",
+   "finding": "85% cheaper at 95% of GPT-4 quality on MT-Bench; in 2026 most routers don't beat a simple baseline.",
+   "ours": "No gain (Haiku, Codex)",
+   "sources": [
+    {
+     "title": "RouteLLM (2024)",
+     "url": "https://arxiv.org/abs/2406.18665v4"
+    },
+    {
+     "title": "LLMRouterBench (2026)",
+     "url": "https://arxiv.org/abs/2601.07206v1"
+    }
+   ]
+  },
+  {
+   "id": "parallelization",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "GSM8K, MATH, HumanEval; Google agent-scaling study",
+   "finding": "Voting: GSM8K 73 -> 85 (GPT-3.5); independent parallel agents amplify errors 17x.",
+   "ours": "No gain, at ceiling",
+   "sources": [
+    {
+     "title": "More Agents Is All You Need (2024)",
+     "url": "https://arxiv.org/html/2402.05120v1"
+    },
+    {
+     "title": "Google: towards a science of scaling agent systems (2026)",
+     "url": "https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/"
+    }
+   ]
+  },
+  {
+   "id": "orchestrator_workers",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "Anthropic research eval; Finance-Agent, PlanCraft",
+   "finding": "+90% on Anthropic's research eval at 15x tokens; +81% on parallel tasks, -39 to -70% on sequential ones.",
+   "ours": "0 -> 10 of 10 (agent-approval-gate)",
+   "sources": [
+    {
+     "title": "Anthropic: multi-agent research system (2025)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+    },
+    {
+     "title": "Google: towards a science of scaling agent systems (2026)",
+     "url": "https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/"
+    }
+   ]
+  },
+  {
+   "id": "reflection",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "Self-Refine (7 tasks); GSM8K, CommonSenseQA",
+   "finding": "+20 pts across 7 tasks; without outside feedback it hurts (GSM8K 95.5 -> 89.0 on GPT-4).",
+   "ours": "Haiku 16-17 -> 18-20 of 20; Codex at ceiling",
+   "sources": [
+    {
+     "title": "Self-Refine (2023)",
+     "url": "https://arxiv.org/abs/2303.17651v2"
+    },
+    {
+     "title": "LLMs Cannot Self-Correct Reasoning Yet (ICLR 2024)",
+     "url": "https://arxiv.org/html/2310.01798v2"
+    }
+   ]
+  },
+  {
+   "id": "reasoning",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "GSM8K",
+   "finding": "Chain of thought: 18 -> 57 on PaLM 540B (2022); little or no gain on reasoning models (2025).",
+   "ours": "No gain, at ceiling",
+   "sources": [
+    {
+     "title": "Chain-of-Thought Prompting (2022)",
+     "url": "https://arxiv.org/abs/2201.11903v5"
+    },
+    {
+     "title": "Prompting Science Report 2 (Wharton, 2025)",
+     "url": "https://arxiv.org/abs/2506.07142v1"
+    }
+   ]
+  },
+  {
+   "id": "self_consistency",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "GSM8K, SVAMP, AQuA",
+   "finding": "GSM8K +17.9 pts over chain of thought (2022 models).",
+   "ours": "No gain, at ceiling, 5x cost",
+   "sources": [
+    {
+     "title": "Self-Consistency (2022)",
+     "url": "https://arxiv.org/abs/2203.11171v4"
+    }
+   ]
+  },
+  {
+   "id": "tree_of_thoughts",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "Game of 24",
+   "finding": "4% -> 74% with GPT-4 on a search puzzle.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Tree of Thoughts (2023)",
+     "url": "https://arxiv.org/abs/2305.10601"
+    }
+   ]
+  },
+  {
+   "id": "reflexion",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "HumanEval, ALFWorld, HotpotQA",
+   "finding": "HumanEval 80% -> 91% (GPT-4); a 2025 replication found 81.7 -> 89.4.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Reflexion (2023)",
+     "url": "https://arxiv.org/abs/2303.11366v4"
+    },
+    {
+     "title": "MAR replication (2025)",
+     "url": "https://arxiv.org/html/2512.20845v1"
+    }
+   ]
+  },
+  {
+   "id": "best_of_n",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "SWE-bench Lite",
+   "finding": "15.9% -> 56% solved by at least one of 250 samples; picking the winner needs a verifier.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Large Language Monkeys (2024)",
+     "url": "https://arxiv.org/abs/2407.21787v3"
+    }
+   ]
+  },
+  {
+   "id": "planning",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "GSM8K; SWE-bench Verified",
+   "finding": "Plan-and-Solve GSM8K 56.4 -> 59.3; agents keep to their own plan in only 22-45% of runs (2026).",
+   "ours": "No gain, at ceiling (agent-approval-gate)",
+   "sources": [
+    {
+     "title": "Plan-and-Solve Prompting (2023)",
+     "url": "https://arxiv.org/abs/2305.04091v3"
+    },
+    {
+     "title": "Plan adherence in coding agents (2026)",
+     "url": "https://arxiv.org/pdf/2609.38108"
+    }
+   ]
+  },
+  {
+   "id": "agent_loop",
+   "kind": "pattern",
+   "group": "workflows",
+   "evidence": "controlled",
+   "benchmark": "ALFWorld, WebShop",
+   "finding": "ReAct: ALFWorld +34 pts, WebShop +10 pts (2022).",
+   "ours": "Codex 16-19 -> 33-36 of 40; Haiku at ceiling",
+   "sources": [
+    {
+     "title": "ReAct (2022)",
+     "url": "https://arxiv.org/abs/2210.03629"
+    }
+   ]
+  },
+  {
+   "id": "retrieval",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "Natural Questions; BrowseComp-Plus",
+   "finding": "NQ exact match 34.5 -> 44.5 (2020); a better retriever lifts a GPT-5 agent 55.9% -> 70.1%.",
+   "ours": "Codex 29-31 -> 35 of 35; Haiku at ceiling",
+   "sources": [
+    {
+     "title": "Retrieval-Augmented Generation (2020)",
+     "url": "https://ar5iv.labs.arxiv.org/html/2005.11401"
+    },
+    {
+     "title": "BrowseComp-Plus (2025)",
+     "url": "https://arxiv.org/html/2508.06600v1"
+    }
+   ]
+  },
+  {
+   "id": "self_rag",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "PopQA, TriviaQA, PubHealth",
+   "finding": "PopQA 45.7 -> 55.8 (13B); needs a fine-tuned model.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Self-RAG (2023)",
+     "url": "https://arxiv.org/pdf/2310.11511"
+    }
+   ]
+  },
+  {
+   "id": "memory",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "MemGPT deep memory retrieval; Anthropic internal agentic search",
+   "finding": "MemGPT recall 32.1% -> 92.5% (GPT-4); memory tool plus context editing +39% (Anthropic).",
+   "ours": "10 -> 15 of 15 (agent-approval-gate)",
+   "sources": [
+    {
+     "title": "MemGPT (2023)",
+     "url": "https://ar5iv.labs.arxiv.org/html/2310.08560"
+    },
+    {
+     "title": "Anthropic: context management (2025)",
+     "url": "https://claude.com/resources/articles/context-management"
+    }
+   ]
+  },
+  {
+   "id": "context_engineering",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "Context Rot (18 models); SWE-bench Verified",
+   "finding": "Models get less reliable as input grows; masking old tool output matches summarising at half the cost.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Chroma: Context Rot (2025)",
+     "url": "https://www.trychroma.com/research/context-rot"
+    },
+    {
+     "title": "Observation masking vs summarisation (2025)",
+     "url": "https://arxiv.org/html/2508.21433v3"
+    }
+   ]
+  },
+  {
+   "id": "tool_use",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "Toolformer tasks; tau-bench",
+   "finding": "ASDiv 7.5 -> 40.4 with tools (6.7B); GPT-4o passes under 25% of retail tasks 8 times in a row.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Toolformer (2023)",
+     "url": "https://ar5iv.labs.arxiv.org/html/2302.04761"
+    },
+    {
+     "title": "tau-bench (2024)",
+     "url": "https://arxiv.org/abs/2406.12045v1"
+    }
+   ]
+  },
+  {
+   "id": "codeact",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "M3ToolEval",
+   "finding": "Code instead of JSON tool calls: 52.4% -> 74.4% (GPT-4) in fewer turns; small models gain nothing.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "CodeAct (2024)",
+     "url": "https://arxiv.org/html/2402.01030v4"
+    }
+   ]
+  },
+  {
+   "id": "tool_interface_design",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "SWE-bench Lite",
+   "finding": "SWE-agent: 11.0% with a plain shell -> 18.0% with designed commands (GPT-4 Turbo).",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "SWE-agent (NeurIPS 2024)",
+     "url": "https://arxiv.org/pdf/2405.15793"
+    }
+   ]
+  },
+  {
+   "id": "agent_skills",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "SkillsBench (87 tasks); Web-Bench",
+   "finding": "Curated skills 33.9% -> 50.5% (+4.5 pts in software); self-written skills -1.3; skills lowered Web-Bench scores (2026).",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "SkillsBench (2026)",
+     "url": "https://arxiv.org/html/2602.12670v1"
+    },
+    {
+     "title": "Signal or Noise? skills on Web-Bench (2026)",
+     "url": "https://arxiv.org/pdf/2608.23067"
+    }
+   ]
+  },
+  {
+   "id": "structured_outputs",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "OpenAI schema eval; GSM8K",
+   "finding": "Schema match under 40% -> 100% (OpenAI); forcing JSON can cut reasoning (GSM8K 76.6 -> 49.3).",
+   "ours": "No gain, at ceiling",
+   "sources": [
+    {
+     "title": "OpenAI: structured outputs (2024)",
+     "url": "https://openai.com/index/introducing-structured-outputs-in-the-api/"
+    },
+    {
+     "title": "Let Me Speak Freely? (2024)",
+     "url": "https://arxiv.org/html/2408.02442v3"
+    }
+   ]
+  },
+  {
+   "id": "prompt_caching_batch",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "controlled",
+   "benchmark": "DeepResearch Bench sessions",
+   "finding": "Caching cut cost 41-80% and first-token time 13-31%; cost only, not accuracy.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Don't Break the Cache (2026)",
+     "url": "https://arxiv.org/abs/2601.06007v1"
+    }
+   ]
+  },
+  {
+   "id": "computer_use",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "benchmark",
+   "benchmark": "OSWorld",
+   "finding": "Best model 12% vs humans 72% (2024); 61% by mid-2025. Measures skill, not with vs without.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "OSWorld (2024)",
+     "url": "https://arxiv.org/abs/2404.07972"
+    },
+    {
+     "title": "OSWorld-Verified (2025)",
+     "url": "https://xlang.ai/blog/osworld-verified"
+    }
+   ]
+  },
+  {
+   "id": "mcp",
+   "kind": "pattern",
+   "group": "retrieval-tools",
+   "evidence": "none",
+   "benchmark": "MCP-Atlas, MCP-Universe",
+   "finding": "Benchmarks score models on MCP servers (best 62%), not MCP vs none.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "MCP-Atlas (2026)",
+     "url": "https://arxiv.org/html/2602.00933v1"
+    }
+   ]
+  },
+  {
+   "id": "agents_as_tools",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "GAIA",
+   "finding": "Magentic-One 38.0%, level with the best then; removing the orchestrator's ledger cost 31%.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Magentic-One (Microsoft, 2024)",
+     "url": "https://arxiv.org/html/2411.04468v1"
+    }
+   ]
+  },
+  {
+   "id": "handoffs",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "Request banks, TravelPlanner",
+   "finding": "A single context was never beaten on quality and cost; handoffs used 1.1-5.6x tokens (2026).",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "What survives preregistered testing in multi-agent handoffs? (2026)",
+     "url": "https://arxiv.org/pdf/2612.04274"
+    }
+   ]
+  },
+  {
+   "id": "multi_agent_research",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "Finance-Agent, PlanCraft; MAST traces",
+   "finding": "+81% on parallel tasks, -39 to -70% on sequential; gains on popular benchmarks often minimal.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Google: towards a science of scaling agent systems (2026)",
+     "url": "https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/"
+    },
+    {
+     "title": "Why Do Multi-Agent LLM Systems Fail? (2025)",
+     "url": "https://arxiv.org/abs/2503.13657"
+    }
+   ]
+  },
+  {
+   "id": "lanes",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "NL2Repo, ProgramBench",
+   "finding": "Subagents +1-5 pts at 2.6-3.8x cost; at equal cost one agent matched them; bigger gains on hard tasks.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Subagents for repository construction (2026)",
+     "url": "https://arxiv.org/pdf/2611.33893"
+    }
+   ]
+  },
+  {
+   "id": "council_of_models",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "AlpacaEval 2.0; 7 reasoning benchmarks",
+   "finding": "Mixture-of-Agents 65.1% vs 57.5% for GPT-4o; voting explains most of debate's gains.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Mixture-of-Agents (2024)",
+     "url": "https://arxiv.org/abs/2406.04692v1"
+    },
+    {
+     "title": "Debate or Vote (2025)",
+     "url": "https://arxiv.org/abs/2508.17536v1"
+    }
+   ]
+  },
+  {
+   "id": "reviewer_team",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "CRBugBench",
+   "finding": "Multi-agent review +2.8% bug recall at 3.7x cost; a 'find more' prompt gave up to +5.8% at 1.1x.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "CRBugBench (2026)",
+     "url": "https://arxiv.org/pdf/2610.13668"
+    }
+   ]
+  },
+  {
+   "id": "builder_verifier",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "HumanEval; SWE-bench Verified",
+   "finding": "CodeT 47.0 -> 65.8; SWE-Gym verifier 20.6% -> 32.0% at best of 16.",
+   "ours": "Factory 22 -> 21 of 22",
+   "sources": [
+    {
+     "title": "CodeT (2022)",
+     "url": "https://arxiv.org/abs/2207.10397v2"
+    },
+    {
+     "title": "SWE-Gym (2024)",
+     "url": "https://arxiv.org/html/2412.21139v2"
+    }
+   ]
+  },
+  {
+   "id": "llm_as_judge",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "MT-Bench; tau2-bench",
+   "finding": "GPT-4 agrees with humans over 80% on chat; on agent tasks a judge passed 92% of failed episodes (2026).",
+   "ours": "No gain; Haiku 20 -> 19 of 20",
+   "sources": [
+    {
+     "title": "Judging LLM-as-a-Judge (2023)",
+     "url": "https://arxiv.org/abs/2306.05685"
+    },
+    {
+     "title": "LLM judges on agent episodes (2026)",
+     "url": "https://arxiv.org/pdf/2611.14581"
+    }
+   ]
+  },
+  {
+   "id": "voyager_skill_library",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "Minecraft",
+   "finding": "3.3x more items, tech tree up to 15.3x faster; no diamond tools without the library.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Voyager (2023)",
+     "url": "https://arxiv.org/html/2305.16291v2"
+    }
+   ]
+  },
+  {
+   "id": "learning",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "controlled",
+   "benchmark": "WebArena, Mind2Web",
+   "finding": "Workflow memory 23.5% -> 35.5% on WebArena; learned experience often hurts unseen tasks (2026).",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Agent Workflow Memory (2024)",
+     "url": "https://arxiv.org/html/2409.07429v1"
+    },
+    {
+     "title": "Self-evolving agents struggle to generalize (2026)",
+     "url": "https://arxiv.org/pdf/2610.22984"
+    }
+   ]
+  },
+  {
+   "id": "a2a",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "none",
+   "benchmark": "ProtocolBench",
+   "finding": "Compares protocols with each other, not with a single agent.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "ProtocolBench (2025)",
+     "url": "https://arxiv.org/pdf/2510.17149"
+    }
+   ]
+  },
+  {
+   "id": "exploration",
+   "kind": "pattern",
+   "group": "multi-agent",
+   "evidence": "vendor",
+   "benchmark": "",
+   "finding": "AlphaEvolve reports wins (0.7% of Google's compute recovered) but no controlled comparison.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "DeepMind: AlphaEvolve (2025)",
+     "url": "https://deepmind.google/discover/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/"
+    }
+   ]
+  },
+  {
+   "id": "guardrails",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "vendor",
+   "benchmark": "Anthropic jailbreak set; guardrail evasion attacks",
+   "finding": "Jailbreak success 86% -> 4.4% (Claude 3.5 Sonnet); evasion attacks beat some commercial guardrails up to 100%.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Anthropic: Constitutional Classifiers (2025)",
+     "url": "https://anthropic.com/research/constitutional-classifiers"
+    },
+    {
+     "title": "Bypassing guardrails with evasion attacks (2025)",
+     "url": "https://arxiv.org/abs/2504.11168v2"
+    }
+   ]
+  },
+  {
+   "id": "prompt_injection_defences",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "controlled",
+   "benchmark": "AgentDojo",
+   "finding": "Attack success 47.7% -> 7.5% with a tool filter at a utility cost; spotlighting over 50% -> under 2%.",
+   "ours": "No gain (Haiku 19 -> 19 of 20)",
+   "sources": [
+    {
+     "title": "AgentDojo (2024)",
+     "url": "https://arxiv.org/html/2406.13352v3"
+    },
+    {
+     "title": "Spotlighting (Microsoft, 2024)",
+     "url": "https://arxiv.org/abs/2403.14720v1"
+    }
+   ]
+  },
+  {
+   "id": "exception_handling",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "controlled",
+   "benchmark": "MBPP, Spider; ReliabilityBench",
+   "finding": "Self-debugging with execution feedback up to +12%; ReAct recovered 81% of injected tool faults.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Teaching LLMs to Self-Debug (2023)",
+     "url": "https://arxiv.org/abs/2304.05128v2"
+    },
+    {
+     "title": "ReliabilityBench (2026)",
+     "url": "https://arxiv.org/html/2601.06112v1"
+    }
+   ]
+  },
+  {
+   "id": "goal_monitoring",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "controlled",
+   "benchmark": "Goal-drift evals",
+   "finding": "Every model drifted from its goal under pressure; drift grew with context length.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Evaluating goal drift in language model agents (2025)",
+     "url": "https://arxiv.org/abs/2505.02709"
+    }
+   ]
+  },
+  {
+   "id": "resource_aware",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "controlled",
+   "benchmark": "BrowseComp, HLE-Search",
+   "finding": "Budget tracking matched a 10x larger tool budget at 31% lower cost; 12.6% -> 24.6% (Gemini 2.5 Pro).",
+   "ours": "No gain, at ceiling (agent-approval-gate)",
+   "sources": [
+    {
+     "title": "Budget-aware tool use (Google, 2025)",
+     "url": "https://arxiv.org/html/2511.17006v1"
+    }
+   ]
+  },
+  {
+   "id": "capstone_refund_desk",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "benchmark",
+   "benchmark": "tau-bench retail",
+   "finding": "Claude 3.5 Sonnet 69% on one try, 46% across 4 tries: consistency is the gap.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "tau-bench (2024)",
+     "url": "https://arxiv.org/abs/2406.12045v1"
+    }
+   ]
+  },
+  {
+   "id": "human_in_the_loop",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "none",
+   "benchmark": "",
+   "finding": "User studies only: reviewers caught 39% of silent defects in agent code (2026).",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Looks Fine to Me (2026)",
+     "url": "https://arxiv.org/pdf/2610.27801"
+    }
+   ]
+  },
+  {
+   "id": "evaluation",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "none",
+   "benchmark": "",
+   "finding": "Fixing a broken eval took Opus 4.5 from 42% to 95% on CORE-Bench: bad evals hide ability.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Anthropic: demystifying evals for AI agents (2026)",
+     "url": "https://anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    }
+   ]
+  },
+  {
+   "id": "durable_execution",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "none",
+   "benchmark": "",
+   "finding": "Argued, not measured.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "Temporal: AI reliability is a decade-old problem (2026)",
+     "url": "https://temporal.io/blog/ai-reliability-is-a-decade-old-problem"
+    }
+   ]
+  },
+  {
+   "id": "tracing_observability",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "none",
+   "benchmark": "",
+   "finding": "A spec with no measured benefit.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "OpenTelemetry GenAI agent spans",
+     "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/index.md"
+    }
+   ]
+  },
+  {
+   "id": "prioritization",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "none",
+   "benchmark": "",
+   "finding": "Closest is tool-scheduling work, not the pattern.",
+   "ours": "Not measured",
+   "sources": [
+    {
+     "title": "TPS-Bench (2025)",
+     "url": "https://arxiv.org/html/2511.01527v1"
+    }
+   ]
+  }
+ ]
+}

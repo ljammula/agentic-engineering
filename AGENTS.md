@@ -21,6 +21,7 @@ make sync-track2  # measured practices: `$(STARTER)/scripts/export_hub.py --out 
 make build  # rebuild docs/ from patterns/, paths.json, data/aag (evidence), data/configs and src/
 make verify                     # every target takes PYTHON (default python3.12 if installed, else python3)
 make rank [RANK_FLAGS=--json]   # every measured result ranked (rank.py), as the site's Ranked band shows it
+make evidence                   # EVIDENCE.md from data/published/evidence.json (published_evidence.py); verify checks it is current
 make new P=<id>                 # start patterns/<id>/ from templates/pattern/ and mark it written in catalogue.json
 make live [P=<id>]              # run each example on the model in AE_MODEL and check stdout against `example.expect`
 make phone-check                # docs/index.html at 390x844 in headless Chrome (needs Chrome): no script or console error, search box and quiz option borders at 3:1 or more in light and dark, page no wider than the screen, no pinned top bar or hidden section link, no ledger name over its bars, the Measured table and every lesson's tables present and within the screen, no flow or prompt block running off the edge, every step player line names the lit stage as the diagram's `<title>` does, and in a lesson agent-approval-gate's result, named by its example, comes directly before this site's own with/without, and lesson sections come in the lesson order with the folded reference sections last (folds are opened before measuring); then every lesson page `p/<id>.html` (`build.LESSON_PAGES`): no script or console error, reading copy hidden and the lesson shown with its Check yourself and step player, the player's lines naming the lit stage, nothing past the right edge, and with scripts disabled the reading copy visible with the problem text
@@ -96,6 +97,8 @@ shows a Notes band, newest date first, only when notes exist.
 | `prices.json` | API list price per million tokens (input, cached input, output) per result label, with model, source URL and date checked; the compare tables and Measured band price the recorded tokens with it |
 | `cost.py` | `load_prices`, `arm_cost`, `priced` (result plus `price` and each arm's `cost_usd`), `cost_per_correct`, `format_usd` (two significant figures) |
 | `data/factory/` | `results.json`, written by hand: the factory experiments (buildgate, sealed hidden checks on pinned open-source repos), one entry per with/without comparison with per-run task counts and median minutes; each links its note in `notes/` |
+| `data/published/evidence.json` | written by hand: published evidence for every pattern and practice (`id`, `kind`, `group`, `evidence`: controlled, benchmark, vendor, anecdote, opinion or none, `benchmark`, `finding`, `ours`, `sources` with https urls); every catalogue pattern and `paths.json` practice needs exactly one entry |
+| `published_evidence.py` | `make evidence`: validates `data/published/evidence.json` and renders `EVIDENCE.md`, one table per group; `--check` (in `make verify`) fails on bad data or a stale page |
 | `rank.py` | `make rank`: every measured result in one order (this repo's `results/`, agent-approval-gate's measured units, every starter-repo measurement in `data/track2/`, both of a practice measured twice, and the factory experiments in `data/factory/`); a row is one pattern or practice in one setting. Tier first (`clear`: `MIN_RUNS` = 3+ runs per arm and the lowest with-run above the highest without-run; `likely`: fewer runs, or one task pooled into one sample, and a gap over `NOISE_CASES` = 2; `none`; `lower`), then the worst-case lift in points of the case count, then the cost multiple; cost and time are with / without, never folded into the lift; guard-effects is scored on outward actions (`PRACTICE_METRIC`); build renders the rows as the Ranked band after Measured, one table per tier |
 | `compare_load.py`, `compare_check.py` | load `patterns/<id>/compare.py` from any repo root; the "comparisons valid" check |
 | `live.py` | `make live`: runs each `example.py` and matches stdout to `example.expect`; the subprocess call sits behind a runner interface |
@@ -139,6 +142,7 @@ no checks.
 
 ```text
 build.py --check   docs/ matches a fresh build
+published_evidence.py --check   evidence data valid, EVIDENCE.md current
 verify.py          1 manifest sha256, unit count, video and captions sha256 and bytes
                    (data/configs, when present: sha256 and concept count; ids unique, no unknown keys, text fields
                    and practice non-empty, `reviewed` has by and date: an unreviewed concept fails; `exercise`
