@@ -11,7 +11,7 @@
  ],
  "use_when": "You change prompts, models or tools and need to know whether the agent got better or worse.",
  "not_for": "agents so small a few unit tests cover them",
- "cost": "Cases to write and keep, and a live run costs real model calls.",
+ "cost": "Cases to write and keep, and a live run costs real model calls. The machine is part of the result: on Terminal-Bench the most and least resourced setups differed by 6 points, so fix and report resources and repeat runs before trusting a gap of a few points.",
  "confused_with": [
   {
    "id": "reflection",
@@ -41,6 +41,12 @@
    "url": "https://arxiv.org/abs/2306.05685",
    "kind": "paper",
    "year": 2023
+  },
+  {
+   "title": "Quantifying infrastructure noise in agentic coding evals",
+   "url": "https://www.anthropic.com/research/infrastructure-noise",
+   "kind": "vendor",
+   "year": 2026
   }
  ],
  "checks": [

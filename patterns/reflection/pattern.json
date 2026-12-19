@@ -2,7 +2,8 @@
  "id": "reflection",
  "title": "Reflection",
  "aliases": [
-  "evaluator-optimizer (Anthropic)"
+  "evaluator-optimizer (Anthropic)",
+  "review and critique, iterative refinement (Google Cloud)"
  ],
  "canonical": "Reflection (evaluator-optimizer)",
  "summary": "One model call produces a draft and another critiques it against criteria, and the draft is revised until the critique passes or a limit is reached.",

@@ -2,7 +2,8 @@
  "id": "prompt_chain",
  "title": "Prompt chaining",
  "aliases": [
-  "prompt chaining (Anthropic)"
+  "prompt chaining (Anthropic)",
+  "sequential pattern (Google Cloud)"
  ],
  "canonical": "Prompt chaining",
  "summary": "Split a task into fixed steps, each a separate model call, with ordinary code checking the output of one step before the next step sees it.",
