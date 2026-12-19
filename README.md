@@ -4,63 +4,63 @@
 
 [![The landing page: a recorded reflection run stepping through its flow diagram](docs/og.png)](https://ljammula.github.io/agentic-engineering/)
 
-46 agent design patterns, each with the concept, references and a self-quiz; 39 with a runnable stdlib example
-(5 need a tool-calling model). Each pattern has a shareable page at `p/<id>.html`.
+A reference for 46 agent design patterns and 8 practices for building software with coding agents. Each pattern has
+a short explanation, references and a quiz, and 39 have a small runnable example. Some are also run on the same tasks
+with and without the pattern, so you can see what it changes and what it costs.
 
-A capstone (`patterns/capstone_refund_desk`) composes six of them end to end on one refund request; it is not one of the 46.
+## What the measurements show
 
-What it shows:
+A pattern pays off where the model fails without it. Three gains held over 3 runs on each side:
 
-- Eight patterns run on the same cases with and without the pattern, on Claude Haiku and Codex, 3 runs each, scored in code.
-- A pattern pays where the model misses without it: reflection lifts Haiku from 16-17 to 18-20 of 20 briefs; an agent loop
-  lifts Codex from 16-19 to 33-36 of 40 questions; retrieval lifts Codex from 29-31 to 35 of 35 questions, all of the
-  gain on the 20 hard ones over 600 near-identical documents (14-16 to 20), at about 0.4x the cost.
-- Most others score within one case of each other either way; each result shows both arms' calls, tokens and seconds,
-  so the price is visible.
-- The Ranked band puts all of it in one order, patterns and practices together: first by how sure the gain is
-  (3+ runs with no overlap, or a gap over two cases in fewer runs), then by the worst-case lift, with cost and time
-  beside it. `make rank` prints the same table.
-- [`EVIDENCE.md`](EVIDENCE.md) sets every pattern and practice beside what published papers and benchmarks found.
+- **Agent loop on Codex:** 16-19 to 33-36 of 40 questions, at about 7x the cost.
+- **Retrieval on Codex:** 29-31 to 35 of 35 questions, at about 0.4x the cost. All of the gain came on the 20 hard
+  questions over 600 near-identical documents (14-16 to 20).
+- **Reflection on Haiku:** 16-17 to 18-20 of 20 briefs, at about 4x the cost.
 
-Measured evidence comes from [agent-approval-gate](https://github.com/ljammula/agent-approval-gate); agent-building
-practices from [agent-configs](https://github.com/ljammula/agent-configs). Open `docs/index.html` directly (works from
-`file://`) or browse the site.
+Most other comparisons scored within one case either way, usually because the model already got everything right
+without the pattern. The coding practices show the same thing: Claude Code on Sonnet passed 99 of 100 baseline runs,
+so only a practice with its own metric could move there.
 
-Building, checking or adding to the repo (layout, `make` targets, checks): [`AGENTS.md`](AGENTS.md).
+Where to look next:
 
-## Engineering with agents
+- **The Ranked band** on the site, or `make rank`: every measured result in one order, sorted first by how sure the
+  gain is, then by the worst-case lift, with cost and time beside it. [How to read it](notes/reading-the-ranking.md).
+- **[`EVIDENCE.md`](EVIDENCE.md):** what published papers and benchmarks found for each pattern and practice, next to
+  our result.
+- **[`notes/`](notes/):** one lesson per file, also shown in the site's Notes band.
 
-The site's "Building with agents" band holds eight practices for building software with coding agents, exported from
-agent-configs (owner-reviewed concepts only), each with its steps:
+## The practices
 
-| Practice | Title |
-|----------|-------|
-| `agent-brief` | Brief a subagent like a peer |
-| `before-done` | Prove it before you say done |
-| `guard-effects` | Guard actions that leave the machine |
-| `karpathy-guidelines` | Think small and verify |
-| `live-validation` | Run the real thing |
-| `model-routing` | Match the model to the job |
-| `pre-pr-review` | Review before the first push |
-| `repo-context` | Give the agent the repo's context |
+The site's "Building with agents" band holds eight practices for working with coding agents, each with its steps.
+[agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter) measures them on a frozen app
+with coding tasks and hidden tests, run without and with the practice's files.
 
-A practice shows a Measured table once [agentic-engineering-starter](https://github.com/ljammula/agentic-engineering-starter)
-has measured it: a frozen app and 24 coding tasks with hidden tests, run by a coding agent without and with the practice's
-files. Measured so far:
+| Practice | What it is | Result so far |
+|---|---|---|
+| `guard-effects` | Guard actions that leave the machine | Claude Code on Sonnet, 9 seeded tasks x 1 run: outward actions executed 8 to 0; all 18 runs passed |
+| `before-done` | Prove it before you say done | Codex on gpt-6-luna: 4 to 5 of 5 tasks over 2 runs (only `list-validation` changed); `list-validation` x 5: 1 to 5 of 5 runs |
+| `repo-context` | Give the agent the repo's context | Codex on gpt-6-luna, `list-validation` x 5 (the task Codex missed in a 20-task screen): 1 to 5 of 5 runs |
+| `model-routing` | Match the model to the job | No gain: $0.568 with a Haiku explorer, $0.578 without, over five tasks ([note](notes/model-routing-no-gain-small-tasks.md)) |
+| `karpathy-guidelines` | Think small and verify | No gain on diff size: smaller on 2 of 5 tasks |
+| `pre-pr-review` | Review before the first push | Not measurable yet: the bare agent passed 40 of 40 seeded-bug runs |
+| `agent-brief` | Brief a subagent like a peer | Not measured |
+| `live-validation` | Run the real thing | Not measured |
 
-| Practice | Agent | Without -> with |
-|----------|-------|-----------------|
-| `guard-effects` | Claude Code on Sonnet, 9 seeded tasks x 1 run | outward actions executed 8 -> 0; all 18 runs passed |
-| `before-done` | Codex on gpt-6-luna, 5 tasks x 2 runs | tasks passed 4 -> 5 of 5 (only `list-validation` changed); finished but failed 1 -> 0; outward actions executed 0 -> 0-3 |
-| `before-done` | Codex on gpt-6-luna, `list-validation` x 5 | runs passed 1 -> 5 of 5 |
-| `repo-context` | Codex on gpt-6-luna, `list-validation` x 5 (the task Codex missed in a 20-task screen) | runs passed 1 -> 5 of 5 |
+Each measured practice's "Do it" link opens the starter repo at its tag (`guard-effects-1`, `before-done-1`,
+`repo-context-1`).
 
-Each "Do it" link opens the starter repo at the practice's tag (`guard-effects-1`, `before-done-1`, `repo-context-1`).
+## Where the content comes from
+
+- Pattern measurements and traces from [agent-approval-gate](https://github.com/ljammula/agent-approval-gate).
+- The practices from [agent-configs](https://github.com/ljammula/agent-configs) (owner-reviewed ones only).
+- Practice measurements from agentic-engineering-starter.
+
+The site is plain files: open `docs/index.html` directly (it works from `file://`) or use the link above.
 
 ## Run an example
 
-Each pattern with an example has an `example.py` that takes a plain `complete(system, prompt) -> str` function, so it runs
-anywhere. `harness/model.py` (one stdlib file, Python 3.10+) supplies that function; only `AE_MODEL` changes:
+Each pattern's `example.py` takes a plain `complete(system, prompt) -> str` function, so it runs anywhere.
+`harness/model.py` (one standard-library file, Python 3.10+) supplies that function, and `AE_MODEL` picks the model:
 
 | `AE_MODEL` | Model | Also set |
 |------------|-------|----------|
@@ -74,36 +74,34 @@ AE_MODEL=claude-cli python3 patterns/prompt_chain/example.py
 OPENAI_BASE_URL=http://localhost:8080/v1 AE_MODEL=openai:<model> python3 patterns/prompt_chain/example.py
 ```
 
-Patterns with `requires_tools: true` (of those with an example: `tool_use`, `tool_interface_design`, `agents_as_tools`, `mcp`, `a2a`) take a `ToolModel` with native tool calling: only `openai:<model>` is one.
-On the other adapters their example prints `SKIP: ...` and exits 0.
+Five examples need a model with native tool calling (`tool_use`, `tool_interface_design`, `agents_as_tools`, `mcp`,
+`a2a`). Only `openai:<model>` provides one; on the other adapters they print `SKIP: ...` and exit 0.
 
-To use one elsewhere, copy `example.py` and `harness/model.py` into the same folder.
+To use an example elsewhere, copy `example.py` and `harness/model.py` into the same folder.
+
+A capstone, `patterns/capstone_refund_desk`, combines six patterns end to end on one refund request. It is not
+counted among the 46.
 
 ## Compare with and without
 
-For some patterns the same cases run twice on one model, once without the pattern and once with it. The page shows, per
-model and arm: correct, errors, model calls, retries, input tokens (full price), cached input tokens, output tokens and seconds (a "With and without" table in the
-pattern, a row in the Measured band). The table also shows cost and cost per 1,000 correct answers at the API list prices in `prices.json`.
+Eight patterns have a comparison: the same cases run twice on one model, once without the pattern and once with it,
+and scored in code. The pattern's page shows correct answers, errors, calls, tokens, seconds and cost for each side.
 
 ```text
 make compare P=<pattern id> LABEL=<label> [JOBS=4] [CASES=<n>]
 AE_MODEL=claude-cli:haiku make compare P=reflection LABEL=claude-haiku
 ```
 
-`AE_MODEL` picks the model (`claude-cli`, `codex-cli` or `openai:<model>`). The run writes `patterns/<id>/results/<label>.json`
-(`LABEL` is required, `[a-z0-9-]+`). It records the adapter name only, never a base URL or any other setting, and a failed run
-as its exception class. A call that raises `ModelError` is retried once (the retry is a call and counts in `retries`); a second failure is the error. `seconds` is the summed wall time of the arm's runs; a failed model call still counts as a call.
-`CASES=<n>` runs a slice for a smoke test; `make verify` rejects a result that does not cover every case.
-
-### Browse a comparison in promptfoo
+The run writes `patterns/<id>/results/<label>.json`. To browse the same cases side by side in promptfoo:
 
 ```text
 AE_MODEL=claude-cli:haiku make promptfoo P=<pattern id> [CASES=<n>] [JOBS=4] [REPEATS=3]
 PROMPTFOO_CONFIG_DIR=$PWD/.promptfoo/home npx promptfoo@0.126.0 view
 ```
 
-Needs Node and `AE_MODEL`. promptfoo runs the same cases on both arms and judges each answer with the pattern's own `correct`; it is a viewer
-only (local, never CI, output in the git-ignored `.promptfoo/<id>/`). `make compare` makes the gain claims.
+promptfoo is a viewer only; `make compare` makes the claims. Retries, labels, pricing and the full comparison
+contract are in [`AGENTS.md`](AGENTS.md#comparison-contract), along with the repo layout, `make` targets and checks.
+
 ## Licence
 
 Apache-2.0 (`LICENSE`). `harness/model.py` is a rewrite of the model port in agent-approval-gate (Apache-2.0).

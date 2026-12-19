@@ -1,6 +1,6 @@
 # AGENTS.md
 
-How this repo is built, checked and extended. The README covers running examples and comparisons.
+How this repo is built, checked and extended. The README covers what the repo is and how to run an example.
 
 | Rule | Detail |
 |------|--------|
@@ -24,9 +24,21 @@ make rank [RANK_FLAGS=--json]   # every measured result ranked (rank.py), as the
 make evidence                   # EVIDENCE.md from data/published/evidence.json (published_evidence.py); verify checks it is current
 make new P=<id>                 # start patterns/<id>/ from templates/pattern/ and mark it written in catalogue.json
 make live [P=<id>]              # run each example on the model in AE_MODEL and check stdout against `example.expect`
-make phone-check                # docs/index.html at 390x844 in headless Chrome (needs Chrome): no script or console error, search box and quiz option borders at 3:1 or more in light and dark, page no wider than the screen, no pinned top bar or hidden section link, no ledger name over its bars, the Measured table and every lesson's tables present and within the screen, no flow or prompt block running off the edge, every step player line names the lit stage as the diagram's `<title>` does, and in a lesson agent-approval-gate's result, named by its example, comes directly before this site's own with/without, and lesson sections come in the lesson order with the folded reference sections last (folds are opened before measuring); then every lesson page `p/<id>.html` (`build.LESSON_PAGES`): no script or console error, reading copy hidden and the lesson shown with its Check yourself and step player, the player's lines naming the lit stage, nothing past the right edge, and with scripts disabled the reading copy visible with the problem text
+make phone-check                # the phone layout (390x844) in headless Chrome; needs Chrome; checks listed below
 make trace P=<id> [LABEL=<label>] # run one example on the model in AE_MODEL and write patterns/<id>/trace.json, or with LABEL an extra run trace-<label>.json (TRACE_FLAGS=--scripted-tools: canned tool-calling model from `patterns/<id>/scripted_tools.json`)
 ```
+
+`make phone-check` checks `docs/index.html`, then every lesson page `p/<id>.html` (`build.LESSON_PAGES`), at 390x844:
+
+- index: no script or console error; search box and quiz option borders at 3:1 contrast or more in light and dark;
+  page no wider than the screen; no pinned top bar or hidden section link; no ledger name over its bars; the Measured
+  table and every lesson's tables present and within the screen; no flow or prompt block running off the edge; every
+  step player line names the lit stage as the diagram's `<title>` does; in a lesson, agent-approval-gate's result,
+  named by its example, comes directly before this site's own with/without; lesson sections come in lesson order with
+  the folded reference sections last (folds are opened before measuring).
+- lesson pages: no script or console error; reading copy hidden and the lesson shown with its Check yourself and step
+  player; the player's lines name the lit stage; nothing past the right edge; with scripts disabled, the reading copy
+  is visible with the problem text.
 
 `make live` is an integration target, outside `make verify`: one `PASS|FAIL|SKIP <id> (<s>s)` line per example (600 s
 timeout each, the first 400 characters of output on FAIL, exit 1 on any FAIL; a `requires_tools` pattern that prints `SKIP:`
@@ -45,7 +57,6 @@ is skipped). `LIVE_LOG=<path>` also writes each run's output to that file. `make
 
 ## Comparison contract
 
-
 `patterns/<id>/compare.py` (stdlib; imports the example as `from .example import ...`) holds:
 
 | Name | Contract |
@@ -59,6 +70,20 @@ is skipped). `LIVE_LOG=<path>` also writes each run's output to that file. `make
 Patterns with a comparison (cases): `agent_loop` (40: 20 fact + exact-arithmetic, 20 hard tier), `llm_as_judge` (20),
 `prompt_injection_defences` (20), `reflection` (20), `retrieval` (35: 15 over a 40-document corpus, 20 hard tier over 600 documents in `hard_corpus.py`), `routing` (20),
 `self_consistency` (20), `structured_outputs` (20). Each has `claude-haiku` and `codex-gpt-6-luna` results, 3 runs each.
+
+A run of `make compare` (`AE_MODEL` = `claude-cli`, `codex-cli` or `openai:<model>`) writes
+`patterns/<id>/results/<label>.json`; `LABEL` is required, `[a-z0-9-]+`. The file records the adapter name only, never
+a base URL or any other setting, and a failed run as its exception class. A call that raises `ModelError` is retried
+once (the retry is a call and counts in `retries`); a second failure is the error. `seconds` is the summed wall time
+of the arm's runs; a failed model call still counts as a call. `CASES=<n>` runs a slice for a smoke test; `make verify`
+rejects a result that does not cover every case.
+
+The pattern's "With and without" table and its Measured row show, per model and arm: correct, errors, model calls,
+retries, input tokens (full price), cached input tokens, output tokens and seconds, plus cost and cost per 1,000
+correct answers at the API list prices in `prices.json`.
+
+`make promptfoo` needs Node and `AE_MODEL`. promptfoo runs the same cases on both arms and judges each answer with the
+pattern's own `correct`. It is a viewer only (local, never CI, output in the git-ignored `.promptfoo/<id>/`).
 
 
 ## Add a note
