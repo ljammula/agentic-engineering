@@ -16,7 +16,7 @@
  ],
  "use_when": "The result can be checked against the spec by someone who did not write it: tests, a schema, an answer key.",
  "not_for": "quick changes where a second agent costs more than a mistake, or results with no check beyond taste",
- "cost": "A verifier call before the first build and a build per round. A verifier from the builder's model family shares its blind spots (Google Cloud saw same-family second reviewers pass 87-100% of what the first missed), so use another family or an answer key where you can.",
+ "cost": "A verifier call before the first build and a build per round. A verifier from the builder's model family shares its blind spots (Google Cloud saw same-family second reviewers pass 87-100% of what the first missed), so use another family or an answer key where you can. Measured limit (ticket-to-pr's hard set, Dec 19, Opus 5.5): with an answer key written before the build, click passed 3 of 3 (2 of 3 before) and starlette 0 of 3 (2 of 3 before). The key checked a middleware around a bare app; the hidden test drove it through a whole app, where the build failed. A key only checks the entry points it uses.",
  "confused_with": [
   {
    "id": "reflection",
