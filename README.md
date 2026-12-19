@@ -20,6 +20,7 @@ What it shows:
 - The Ranked band puts all of it in one order, patterns and practices together: first by how sure the gain is
   (3+ runs with no overlap, or a gap over two cases in fewer runs), then by the worst-case lift, with cost and time
   beside it. `make rank` prints the same table.
+- [`EVIDENCE.md`](EVIDENCE.md) sets every pattern and practice beside what published papers and benchmarks found.
 
 Measured evidence comes from [agent-approval-gate](https://github.com/ljammula/agent-approval-gate); agent-building
 practices from [agent-configs](https://github.com/ljammula/agent-configs). Open `docs/index.html` directly (works from
