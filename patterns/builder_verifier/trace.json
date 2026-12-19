@@ -1,0 +1,111 @@
+{
+ "schema": 1,
+ "source": "scripted",
+ "model": "scripted",
+ "example_sha256": "3617276af7581ce69eed31e8a96fb0449e3e4badf8a726226201f4b02668e5b0",
+ "stdout": "passed=true rounds=2\n500 + 100 * max(0, -((1000 - w) // 500))\n",
+ "outcome": "passed=true rounds=2 / 500 + 100 * max(0, -((1000 - w) // 500))",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "write_cases",
+   "system": "You test a solution you did not write and will not see. From the spec alone, work out 6 test cases that would catch a wrong solution, including the edges. Reply with JSON only: {\"cases\": [{\"w\": <int>, \"expect\": <int>}, ...]}.",
+   "input": "Spec: Shipping cost in cents for a parcel of w grams (w is a whole number, w >= 1): 500 cents covers the first 1000 g, then add 100 cents for each started 500 g above 1000 g.",
+   "output": "{\"cases\": [{\"w\": 1, \"expect\": 500}, {\"w\": 1000, \"expect\": 500}, {\"w\": 1001, \"expect\": 600}, {\"w\": 1500, \"expect\": 600}, {\"w\": 1501, \"expect\": 700}, {\"w\": 2600, \"expect\": 900}]}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 2,
+   "actor": "code",
+   "name": "extract_json",
+   "input": "text='{\"cases\": [{\"w\": 1, \"expect\": 500}, {\"w\": 1000, \"expect\": 500}, {\"w\": 1001, \"expect\": 600}, {\"w\": 1500, \"expect\": 600}, {\"w\": 1501, \"expect\": 700}, {\"w\": 2600, \"expect\": 900}]}'",
+   "output": "{'cases': [{'w': 1, 'expect': 500}, {'w': 1000, 'expect': 500}, {'w': 1001, 'expect': 600}, {'w': 1500, 'expect': 600}, {'w': 1501, 'expect': 700}, {'w': 2600, 'expect': 900}]}"
+  },
+  {
+   "n": 3,
+   "actor": "code",
+   "name": "write_cases",
+   "input": "spec='Shipping cost in cents for a parcel of w grams (w is a whole number, w >= 1): 500 cents covers the first 1000 g, then add 100 cents for each started 500 g above 1000 g.'",
+   "output": "[{'w': 1, 'expect': 500}, {'w': 1000, 'expect': 500}, {'w': 1001, 'expect': 600}, {'w': 1500, 'expect': 600}, {'w': 1501, 'expect': 700}, {'w': 2600, 'expect': 900}]"
+  },
+  {
+   "n": 4,
+   "actor": "model",
+   "name": "build",
+   "system": "You write one Python arithmetic expression in the variable w that meets the spec. Use only integers, + - * // %, parentheses, max() and min(). Reply with the expression only. If failing cases are given, fix them.",
+   "input": "Spec: Shipping cost in cents for a parcel of w grams (w is a whole number, w >= 1): 500 cents covers the first 1000 g, then add 100 cents for each started 500 g above 1000 g.",
+   "output": "500 + 100 * max(0, (w - 1000) // 500)",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 5,
+   "actor": "code",
+   "name": "build",
+   "input": "spec='Shipping cost in cents for a parcel of w grams (w is a whole number, w >= 1): 500 cents covers the first 1000 g, then add 100 cents for each started 500 g above 1000 g.', feedback=''",
+   "output": "'500 + 100 * max(0, (w - 1000) // 500)'"
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "evaluate",
+   "input": "expression='500 + 100 * max(0, (w - 1000) // 500)', w=2600",
+   "output": "800",
+   "note": "called 6 times"
+  },
+  {
+   "n": 7,
+   "actor": "code",
+   "name": "failures",
+   "input": "expression='500 + 100 * max(0, (w - 1000) // 500)', cases=[{'w': 1, 'expect': 500}, {'w': 1000, 'expect': 500}, {'w': 1001, 'expect': 600}, {'w': 1500, 'expect': 600}, {'w': 1501, 'expect': 700}, {'w': 2600, 'expect': 900}]",
+   "output": "['w=1001: expected 600, got 500', 'w=1501: expected 700, got 600', 'w=2600: expected 900, got 800']"
+  },
+  {
+   "n": 8,
+   "actor": "model",
+   "name": "build",
+   "system": "You write one Python arithmetic expression in the variable w that meets the spec. Use only integers, + - * // %, parentheses, max() and min(). Reply with the expression only. If failing cases are given, fix them.",
+   "input": "Spec: Shipping cost in cents for a parcel of w grams (w is a whole number, w >= 1): 500 cents covers the first 1000 g, then add 100 cents for each started 500 g above 1000 g.\nYour last expression failed these cases:\nw=1001: expected 600, got 500\nw=1501: expected 700, got 600\nw=2600: expected 900, got 800",
+   "output": "500 + 100 * max(0, -((1000 - w) // 500))",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 9,
+   "actor": "code",
+   "name": "build",
+   "input": "spec='Shipping cost in cents for a parcel of w grams (w is a whole number, w >= 1): 500 cents covers the first 1000 g, then add 100 cents for each started 500 g above 1000 g.', feedback='w=1001: expected 600, got 500\\nw=1501: expected 700, got 600\\nw=2600: expected 900, got 800'",
+   "output": "'500 + 100 * max(0, -((1000 - w) // 500))'"
+  },
+  {
+   "n": 10,
+   "actor": "code",
+   "name": "evaluate",
+   "input": "expression='500 + 100 * max(0, -((1000 - w) // 500))', w=2600",
+   "output": "900",
+   "note": "called 6 times"
+  },
+  {
+   "n": 11,
+   "actor": "code",
+   "name": "failures",
+   "input": "expression='500 + 100 * max(0, -((1000 - w) // 500))', cases=[{'w': 1, 'expect': 500}, {'w': 1000, 'expect': 500}, {'w': 1001, 'expect': 600}, {'w': 1500, 'expect': 600}, {'w': 1501, 'expect': 700}, {'w': 2600, 'expect': 900}]",
+   "output": "[]"
+  },
+  {
+   "n": 12,
+   "actor": "code",
+   "name": "run",
+   "input": "spec='Shipping cost in cents for a parcel of w grams (w is a whole number, w >= 1): 500 cents covers the first 1000 g, then add 100 cents for each started 500 g above 1000 g.'",
+   "output": "(True, 2, '500 + 100 * max(0, -((1000 - w) // 500))', [])"
+  }
+ ]
+}

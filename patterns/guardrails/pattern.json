@@ -16,6 +16,10 @@
   {
    "id": "human_in_the_loop",
    "difference": "a guardrail refuses by rule with no person; approval asks a person"
+  },
+  {
+   "id": "reviewer_team",
+   "difference": "a guardrail is one rule-based screen; a team of reviewers is several model reviewers in parallel, each owning one risk such as security"
   }
  ],
  "requires": [

@@ -1,0 +1,165 @@
+{
+ "id": "council_of_models",
+ "title": "Council of models",
+ "aliases": [
+  "LLM council (Karpathy)",
+  "panel of LLM judges (PoLL)",
+  "mixture-of-agents"
+ ],
+ "canonical": "Council of models (blind peer ranking and synthesis)",
+ "summary": "Several models answer on their own, rank each other's answers with names hidden, and a chair merges the top-ranked answer with the best points of the rest.",
+ "problem": "One model's answer to an open question carries that model's blind spots, and a single judge picking between answers favours its own style and its own text.",
+ "flow": [
+  "question --> [1 propose] --> one answer per member, alone and at once",
+  "answers --> [2 hide] --> labels A, B, C in shuffled order, names stripped",
+  "labelled answers --> [3 rank] --> each member ranks those it did not write; partial ballots dropped",
+  "ballots --> [4 count] --> Borda points per answer",
+  "answers in point order --> [5 merge] --> the chair's one answer"
+ ],
+ "use_when": "An open question with no test, where models from different families see different things and the decision is worth several calls.",
+ "not_for": "answers code can check (use best of N), or a council of one model family, which mostly agrees with itself",
+ "cost": "Two calls per member plus one for the chair (7 for three members). Members from one family wave through each other's misses (Google Cloud: 87-100% pass-through), so mix families.",
+ "confused_with": [
+  {
+   "id": "llm_as_judge",
+   "difference": "a judge is one model scoring answers; a council has several proposers, ranks them blind across members and merges"
+  },
+  {
+   "id": "self_consistency",
+   "difference": "self-consistency samples one model and counts matching short answers; a council asks different models and ranks free-text proposals"
+  }
+ ],
+ "requires": [
+  "llm_as_judge",
+  "parallelization"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "references": [
+  {
+   "title": "karpathy/llm-council",
+   "url": "https://github.com/karpathy/llm-council",
+   "kind": "post",
+   "year": 2025
+  },
+  {
+   "title": "Mixture-of-Agents Enhances Large Language Model Capabilities",
+   "url": "https://arxiv.org/abs/2406.04692",
+   "kind": "paper",
+   "year": 2024
+  },
+  {
+   "title": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+   "url": "https://arxiv.org/abs/2404.18796",
+   "kind": "paper",
+   "year": 2024
+  },
+  {
+   "title": "LLM Evaluators Recognize and Favor Their Own Generations",
+   "url": "https://arxiv.org/abs/2404.13076",
+   "kind": "paper",
+   "year": 2024
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why are the answers labelled A, B, C with the names removed?",
+   "options": [
+    {
+     "text": "Judges favour their own text and familiar models when they can tell whose an answer is",
+     "correct": true,
+     "why": "Hiding names is what lets the ranking measure the answer."
+    },
+    {
+     "text": "To make the prompt shorter",
+     "correct": false,
+     "why": "Names are a few tokens; the point is bias."
+    },
+    {
+     "text": "So the chair knows who wrote what",
+     "correct": false,
+     "why": "The chair gets them unnamed too."
+    }
+   ]
+  },
+  {
+   "question": "What does a council of three seats on one model lose?",
+   "options": [
+    {
+     "text": "Diversity: the seats share blind spots and mostly agree",
+     "correct": true,
+     "why": "Same-family reviewers passed most of what the first one missed."
+    },
+    {
+     "text": "Nothing; the shuffle makes them independent",
+     "correct": false,
+     "why": "Shuffling hides names, not a shared training."
+    },
+    {
+     "text": "The chair, who must be a different model",
+     "correct": false,
+     "why": "Any member can chair; diversity is what is lost."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a product lead why one answer from three models can beat one answer from the best model. 60 seconds.",
+  "rubric": [
+   "names blind ranking and why",
+   "says what the chair does",
+   "names the call count and the same-family limit"
+  ]
+ },
+ "reviewed": {
+  "by": "claude",
+  "date": "2026-12-19"
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_COUNCIL=claude-cli:haiku,codex-cli,claude-cli:sonnet python3 patterns/council_of_models/example.py",
+  "expect": "ballots=3 points=",
+  "trace_skip": [
+   "ballot_prompt",
+   "hide_names"
+  ]
+ },
+ "diagram": {
+  "1": {
+   "actor": "model",
+   "steps": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "2": {
+   "actor": "code"
+  },
+  "3": {
+   "actor": "model",
+   "steps": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  "4": {
+   "actor": "code",
+   "steps": [
+    12
+   ]
+  },
+  "5": {
+   "actor": "model",
+   "steps": [
+    13
+   ]
+  }
+ }
+}

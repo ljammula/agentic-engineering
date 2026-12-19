@@ -18,6 +18,10 @@
   {
    "id": "orchestrator_workers",
    "difference": "here code fixes the parallel pieces ahead of time; there a model chooses them per task"
+  },
+  {
+   "id": "lanes",
+   "difference": "parallelization runs independent calls for speed; lanes is its form for parallel writers, each owning its own files under a shared contract"
   }
  ],
  "requires": [

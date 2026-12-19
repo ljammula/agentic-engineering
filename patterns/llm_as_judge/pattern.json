@@ -28,6 +28,10 @@
   {
    "id": "parallelization",
    "difference": "parallelization may run a model several times and merge; a judge runs twice on purpose, in swapped order, to cancel one known bias"
+  },
+  {
+   "id": "council_of_models",
+   "difference": "a judge is one model scoring answers; a council has several models propose, rank each other blind and merge the best"
   }
  ],
  "requires": [

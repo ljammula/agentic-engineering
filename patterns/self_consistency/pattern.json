@@ -28,6 +28,10 @@
   {
    "id": "llm_as_judge",
    "difference": "a judge model picks between answers; self-consistency picks by counting, with no model deciding"
+  },
+  {
+   "id": "best_of_n",
+   "difference": "self-consistency counts matching answers with no check; best of N lets a test suite the model never sees pick the winner, so one right attempt beats three that agree"
   }
  ],
  "requires": [

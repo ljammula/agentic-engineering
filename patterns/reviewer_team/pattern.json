@@ -1,0 +1,147 @@
+{
+ "id": "reviewer_team",
+ "title": "Team of reviewers",
+ "aliases": [
+  "parallel review agents (Claude Code code review)",
+  "sectioning (Anthropic)"
+ ],
+ "canonical": "Team of reviewers (parallel single-focus review)",
+ "summary": "Several read-only reviewers check the same change at once, each for one thing such as security or accessibility, and code merges their confident findings into one verdict.",
+ "problem": "One reviewer asked to check everything finds the obvious bug and misses the SQL injection and the button a keyboard cannot reach.",
+ "flow": [
+  "change --> [1 fan out] --> one read-only reviewer per role, at once",
+  "findings --> [2 filter] --> known severity and confidence of 80 or more only",
+  "kept findings --> [3 verdict] --> block on any high | review if a role went unread | pass"
+ ],
+ "use_when": "A change must be checked for several distinct risks, each of which can be named as one focus.",
+ "not_for": "changes small enough for one careful reviewer, or findings nobody acts on; more reviewers without a filter add noise",
+ "cost": "One call per role on the whole change. False alarms grow with reviewers, hence the confidence bar; Google Cloud found added reviewer agents often lowered reliability (a three-agent judge caught about 5% of bugs).",
+ "confused_with": [
+  {
+   "id": "guardrails",
+   "difference": "a guardrail is one rule-based screen on the way in or out; here several model reviewers each own one risk and are merged"
+  },
+  {
+   "id": "llm_as_judge",
+   "difference": "a judge ranks answers; reviewers report findings on one change and never pick between versions"
+  }
+ ],
+ "requires": [
+  "parallelization",
+  "guardrails"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "references": [
+  {
+   "title": "Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "vendor",
+   "year": 2024
+  },
+  {
+   "title": "Code Review plugin for Claude Code",
+   "url": "https://claude.com/plugins/code-review",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Create custom subagents (Claude Code docs)",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Designing Better Loops: How to Build Reliable Guardrails for Multi-Agent Coding",
+   "url": "https://cloud.google.com/blog/topics/developers-practitioners/designing-better-loops-how-to-build-reliable-guardrails-for-multi-agent-coding",
+   "kind": "vendor",
+   "year": 2026
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why does each reviewer get one role?",
+   "options": [
+    {
+     "text": "One focus is checked more thoroughly than a list",
+     "correct": true,
+     "why": "A reviewer told to check everything spreads thin."
+    },
+    {
+     "text": "So each reviewer can fix its own area",
+     "correct": false,
+     "why": "Reviewers are read-only; they report, others fix."
+    },
+    {
+     "text": "To make one call instead of several",
+     "correct": false,
+     "why": "It makes one call per role."
+    }
+   ]
+  },
+  {
+   "question": "One reviewer's reply cannot be read. What verdict does the change get without a high finding?",
+   "options": [
+    {
+     "text": "review: a person looks, because that risk went unchecked",
+     "correct": true,
+     "why": "Silence from a reviewer is not a pass."
+    },
+    {
+     "text": "pass",
+     "correct": false,
+     "why": "That counts an unchecked risk as checked."
+    },
+    {
+     "text": "block",
+     "correct": false,
+     "why": "Nothing was found; a person decides."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to an engineer why their pull request is read by three agents instead of one. 60 seconds.",
+  "rubric": [
+   "names the single-focus roles",
+   "says why reviewers cannot edit",
+   "names the false-alarm cost and the confidence bar"
+  ]
+ },
+ "reviewed": {
+  "by": "claude",
+  "date": "2026-12-19"
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/reviewer_team/example.py",
+  "expect": "(?s)verdict=block.*high security"
+ },
+ "diagram": {
+  "1": {
+   "actor": "model",
+   "steps": [
+    1,
+    2,
+    3
+   ]
+  },
+  "2": {
+   "actor": "code",
+   "steps": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "3": {
+   "actor": "code",
+   "steps": [
+    10
+   ]
+  }
+ }
+}
