@@ -1,0 +1,146 @@
+{
+ "id": "lanes",
+ "title": "Lanes",
+ "aliases": [
+  "parallel subagents on separate files",
+  "a worktree per agent (Claude Code)"
+ ],
+ "canonical": "Lanes (parallel agents with disjoint file ownership)",
+ "summary": "Parallel agents each own a fixed set of files under a contract agreed first, so they work at once without editing the same file; code drops any edit outside a lane.",
+ "problem": "Two agents working at once on one feature both edit the settings and pick different names for the same setting, and the merge keeps one and quietly breaks the other.",
+ "flow": [
+  "files --> [1 split] --> every file in exactly one lane, or stop before any agent runs",
+  "contract + task + own files --> [2 brief] --> one brief per lane",
+  "briefs --> [3 work] --> the lanes run at once and return new contents",
+  "edits --> [4 merge] --> in-lane edits kept; the rest dropped and reported"
+ ],
+ "use_when": "A change splits by area (frontend, backend, docs), the parts share a contract you can write down first, and no part waits on another.",
+ "not_for": "tightly coupled changes where one part's decisions shape the next, or small tasks one agent finishes faster",
+ "cost": "One agent and one context per lane: Anthropic's multi-agent research system used about 15 times the tokens of a chat. A contract that misses a shared decision still gives parts that do not fit.",
+ "confused_with": [
+  {
+   "id": "orchestrator_workers",
+   "difference": "there a model splits the task per run and a model combines text; here the split is by files, fixed before work starts, and code merges"
+  },
+  {
+   "id": "parallelization",
+   "difference": "parallelization runs independent calls for speed; lanes adds file ownership and an edit check so parallel writers cannot collide"
+  }
+ ],
+ "requires": [
+  "parallelization"
+ ],
+ "requires_tools": false,
+ "path": "autonomy",
+ "references": [
+  {
+   "title": "How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Create custom subagents (Claude Code docs)",
+   "url": "https://code.claude.com/docs/en/sub-agents",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Don't Build Multi-Agents",
+   "url": "https://cognition.com/blog/dont-build-multi-agents",
+   "kind": "post",
+   "year": 2025
+  },
+  {
+   "title": "Designing Better Loops: How to Build Reliable Guardrails for Multi-Agent Coding",
+   "url": "https://cloud.google.com/blog/topics/developers-practitioners/designing-better-loops-how-to-build-reliable-guardrails-for-multi-agent-coding",
+   "kind": "vendor",
+   "year": 2026
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why is the contract written before the lanes start?",
+   "options": [
+    {
+     "text": "Parallel agents otherwise make conflicting decisions, such as different names for one setting",
+     "correct": true,
+     "why": "Each action carries an implicit decision; agents that cannot see each other decide differently."
+    },
+    {
+     "text": "So the lanes can read each other's files",
+     "correct": false,
+     "why": "Each lane sees only its own files; the contract is what they share."
+    },
+    {
+     "text": "So a model can do the merge",
+     "correct": false,
+     "why": "Code merges, by file ownership."
+    }
+   ]
+  },
+  {
+   "question": "What happens to a lane's edit to a file another lane owns?",
+   "options": [
+    {
+     "text": "Code drops it and reports it",
+     "correct": true,
+     "why": "Ownership is enforced, not hoped for, and the drop is visible."
+    },
+    {
+     "text": "It is applied after the owner's edit",
+     "correct": false,
+     "why": "Last write wins hides the conflict."
+    },
+    {
+     "text": "The lane is retried until it stops",
+     "correct": false,
+     "why": "Retrying spends calls and still does not settle who owns the file."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a tech lead why three agents on one feature each get their own files. 60 seconds.",
+  "rubric": [
+   "names the collision it prevents",
+   "says what the contract fixes",
+   "names the token cost"
+  ]
+ },
+ "reviewed": {
+  "by": "claude",
+  "date": "2026-12-19"
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/lanes/example.py",
+  "expect": "(?s)dropped=0.*contract=kept",
+  "trace_skip": [
+   "brief"
+  ]
+ },
+ "diagram": {
+  "1": {
+   "actor": "code"
+  },
+  "2": {
+   "actor": "code"
+  },
+  "3": {
+   "actor": "model",
+   "steps": [
+    1,
+    2,
+    3
+   ]
+  },
+  "4": {
+   "actor": "code",
+   "steps": [
+    4,
+    5
+   ]
+  }
+ }
+}

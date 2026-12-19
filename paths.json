@@ -43,11 +43,15 @@
    "order": 3,
    "units": [
     "reflection",
+    "builder_verifier",
     "retrieval",
     "reasoning",
     "evaluation",
     "self_consistency",
+    "best_of_n",
     "llm_as_judge",
+    "council_of_models",
+    "reviewer_team",
     "reflexion",
     "tree_of_thoughts",
     "self_rag"
@@ -67,6 +71,7 @@
     "agent_loop",
     "memory",
     "orchestrator_workers",
+    "lanes",
     "a2a",
     "learning",
     "exploration",

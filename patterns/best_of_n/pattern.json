@@ -1,0 +1,144 @@
+{
+ "id": "best_of_n",
+ "title": "Best of N",
+ "aliases": [
+  "repeated sampling with a verifier",
+  "best-of-n"
+ ],
+ "canonical": "Best of N (sampling picked by a verifier)",
+ "summary": "Run the same task N times independently and let a test suite or eval the model never sees pick the winner.",
+ "problem": "One attempt at a fiddly rule is often wrong, and asking again gives a second answer with nothing to say which of the two is right.",
+ "flow": [
+  "task --> [1 sample] --> N independent attempts, run at once",
+  "attempts --> [2 test] --> code runs each on a suite the model never sees",
+  "scores --> [3 pick] --> most tests passed, then shortest | best one marked not passing"
+ ],
+ "use_when": "Code can check the result (tests, a schema, an eval) and one attempt sometimes fails the check.",
+ "not_for": "tasks with no automatic check, where picking is a judgement call; there, use a judge or a council",
+ "cost": "N times the calls and tokens of one attempt. Weak or leaked tests pick a wrong winner, and without a verifier the gain from more samples stalls (Large Language Monkeys).",
+ "confused_with": [
+  {
+   "id": "self_consistency",
+   "difference": "self-consistency counts matching answers and needs no check; best of N ignores agreement and lets a test pick, so one right attempt beats three that agree on a wrong one"
+  },
+  {
+   "id": "llm_as_judge",
+   "difference": "a judge model picks by reading; here code picks by running tests"
+  }
+ ],
+ "requires": [
+  "parallelization"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "references": [
+  {
+   "title": "Large Language Monkeys: Scaling Inference Compute with Repeated Sampling",
+   "url": "https://arxiv.org/abs/2407.21787",
+   "kind": "paper",
+   "year": 2024
+  },
+  {
+   "title": "CodeT: Code Generation with Generated Tests",
+   "url": "https://arxiv.org/abs/2207.10397",
+   "kind": "paper",
+   "year": 2022
+  },
+  {
+   "title": "Competition-Level Code Generation with AlphaCode",
+   "url": "https://arxiv.org/abs/2203.07814",
+   "kind": "paper",
+   "year": 2022
+  }
+ ],
+ "checks": [
+  {
+   "question": "Three attempts agree on one answer, and a fourth differs and passes every test. Which wins?",
+   "options": [
+    {
+     "text": "The fourth",
+     "correct": true,
+     "why": "The test decides, not agreement."
+    },
+    {
+     "text": "The three that agree",
+     "correct": false,
+     "why": "That is self-consistency's rule; here agreement counts for nothing."
+    },
+    {
+     "text": "Neither; sample again",
+     "correct": false,
+     "why": "A full pass is the stopping rule."
+    }
+   ]
+  },
+  {
+   "question": "Why does the model never see the tests?",
+   "options": [
+    {
+     "text": "So attempts cannot be fitted to the tests",
+     "correct": true,
+     "why": "A suite the attempts were written to pass says little about the spec."
+    },
+    {
+     "text": "To save tokens",
+     "correct": false,
+     "why": "The saving is small; the reason is independence."
+    },
+    {
+     "text": "Because tests are secret from the user",
+     "correct": false,
+     "why": "The user sees them; only the model does not."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a manager why paying for four attempts can be cheaper than one. 60 seconds.",
+  "rubric": [
+   "names the check that picks the winner",
+   "says what happens when no attempt passes",
+   "names the N-times cost"
+  ]
+ },
+ "reviewed": {
+  "by": "claude",
+  "date": "2026-12-19"
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/best_of_n/example.py",
+  "expect": "passed=true scores=\\["
+ },
+ "diagram": {
+  "1": {
+   "actor": "model",
+   "steps": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "2": {
+   "actor": "code",
+   "steps": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ]
+  },
+  "3": {
+   "actor": "code",
+   "steps": [
+    14
+   ]
+  }
+ }
+}

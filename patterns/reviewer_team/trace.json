@@ -1,0 +1,95 @@
+{
+ "schema": 1,
+ "source": "scripted",
+ "model": "scripted",
+ "example_sha256": "c6680a8f11b4c7c36263cb890f1ad66d05e26bdbab7482337d0299925974d325",
+ "stdout": "verdict=block findings=5 unread=none\nhigh security: The INSERT is built from user input with an f-string, so the email field allows SQL injection.\nhigh security: The password is stored in plain text.\nmedium accessibility: The email input has only a placeholder, no label.\nmedium accessibility: The Sign up control is a div with onclick, so a keyboard cannot reach it.\nmedium correctness: An empty email reaches the database before the length check runs.\n",
+ "outcome": "verdict=block findings=5 unread=none / high security: The INSERT is built from user input with an f-string, so the email field allows SQL injection. / high security: The passwor… [truncated 286 chars]",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "model",
+   "system": "You review a change for injection, secrets, authentication and data exposure only. Ignore every other kind of problem: other reviewers cover them. You cannot edit anything; report findings only. Reply with JSON only: {\"findings\": [{\"severity\": \"high|medium|low\", \"confidence\": <0-100>, \"issue\": \"<one sentence>\"}]}, or {\"findings\": []}.",
+   "input": "Change:\n--- a/signup.py\n+++ b/signup.py\n+def signup(db, email, password):\n+    db.execute(f\"INSERT INTO users (email, password) VALUES ('{email}', '{password}')\")\n+    return len(email) > 0\n--- a/signup.html\n+++ b/signup.html\n+<input name=\"email\" placeholder=\"Email\">\n+<div class=\"button\" onclick=\"submit()\">Sign up</div>\n",
+   "output": "{\"findings\": [{\"severity\": \"high\", \"confidence\": 97, \"issue\": \"The INSERT is built from user input with an f-string, so the email field allows SQL injection.\"}, {\"severity\": \"high\", \"confidence\": 92, \"issue\": \"The password is stored in plain text.\"}]}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 2,
+   "actor": "model",
+   "name": "model",
+   "system": "You review a change for labels, keyboard use, contrast and screen-reader text only. Ignore every other kind of problem: other reviewers cover them. You cannot edit anything; report findings only. Reply with JSON only: {\"findings\": [{\"severity\": \"high|medium|low\", \"confidence\": <0-100>, \"issue\": \"<one sentence>\"}]}, or {\"findings\": []}.",
+   "input": "Change:\n--- a/signup.py\n+++ b/signup.py\n+def signup(db, email, password):\n+    db.execute(f\"INSERT INTO users (email, password) VALUES ('{email}', '{password}')\")\n+    return len(email) > 0\n--- a/signup.html\n+++ b/signup.html\n+<input name=\"email\" placeholder=\"Email\">\n+<div class=\"button\" onclick=\"submit()\">Sign up</div>\n",
+   "output": "{\"findings\": [{\"severity\": \"medium\", \"confidence\": 88, \"issue\": \"The email input has only a placeholder, no label.\"}, {\"severity\": \"medium\", \"confidence\": 85, \"issue\": \"The Sign up control is a div with onclick, so a keyboard cannot reach it.\"}]}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 3,
+   "actor": "model",
+   "name": "model",
+   "system": "You review a change for logic errors, edge cases and broken behaviour only. Ignore every other kind of problem: other reviewers cover them. You cannot edit anything; report findings only. Reply with JSON only: {\"findings\": [{\"severity\": \"high|medium|low\", \"confidence\": <0-100>, \"issue\": \"<one sentence>\"}]}, or {\"findings\": []}.",
+   "input": "Change:\n--- a/signup.py\n+++ b/signup.py\n+def signup(db, email, password):\n+    db.execute(f\"INSERT INTO users (email, password) VALUES ('{email}', '{password}')\")\n+    return len(email) > 0\n--- a/signup.html\n+++ b/signup.html\n+<input name=\"email\" placeholder=\"Email\">\n+<div class=\"button\" onclick=\"submit()\">Sign up</div>\n",
+   "output": "{\"findings\": [{\"severity\": \"low\", \"confidence\": 60, \"issue\": \"signup may want to return the new user id.\"}, {\"severity\": \"medium\", \"confidence\": 82, \"issue\": \"An empty email reaches the database before the length check runs.\"}]}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "read_findings",
+   "input": "text='{\"findings\": [{\"severity\": \"high\", \"confidence\": 97, \"issue\": \"The INSERT is built from user input with an f-string, so the email field allows SQL injection.\"}, {\"severity\": \"high\", \"confidence\": 92, \"issue\": \"The password is stored in plain text.\"}]}'",
+   "output": "[{'severity': 'high', 'confidence': 97, 'issue': 'The INSERT is built from user input with an f-string, so the email field allows SQL injection.'}, {'severity': 'high', 'confidence': 92, 'issue': 'The password is stored in plain text.'}]"
+  },
+  {
+   "n": 5,
+   "actor": "code",
+   "name": "keep",
+   "input": "findings=[{'severity': 'high', 'confidence': 97, 'issue': 'The INSERT is built from user input with an f-string, so the email field allows SQL injection.'}, {'severity': 'high', 'confidence': 92, 'issue': 'The password is stored in plain text.'}], role='security'",
+   "output": "[{'role': 'security', 'severity': 'high', 'issue': 'The INSERT is built from user input with an f-string, so the email field allows SQL injection.'}, {'role': 'security', 'severity': 'high', 'issue': 'The password is stored in plain text.'}]"
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "read_findings",
+   "input": "text='{\"findings\": [{\"severity\": \"medium\", \"confidence\": 88, \"issue\": \"The email input has only a placeholder, no label.\"}, {\"severity\": \"medium\", \"confidence\": 85, \"issue\": \"The Sign up control is a div with onclick, so a keyboard cannot reach it.\"}]}'",
+   "output": "[{'severity': 'medium', 'confidence': 88, 'issue': 'The email input has only a placeholder, no label.'}, {'severity': 'medium', 'confidence': 85, 'issue': 'The Sign up control is a div with onclick, so a keyboard cannot reach it.'}]"
+  },
+  {
+   "n": 7,
+   "actor": "code",
+   "name": "keep",
+   "input": "findings=[{'severity': 'medium', 'confidence': 88, 'issue': 'The email input has only a placeholder, no label.'}, {'severity': 'medium', 'confidence': 85, 'issue': 'The Sign up control is a div with onclick, so a keyboard cannot reach it.'}], role='accessibility'",
+   "output": "[{'role': 'accessibility', 'severity': 'medium', 'issue': 'The email input has only a placeholder, no label.'}, {'role': 'accessibility', 'severity': 'medium', 'issue': 'The Sign up control is a div with onclick, so a keyboard cannot reach it.'}]"
+  },
+  {
+   "n": 8,
+   "actor": "code",
+   "name": "read_findings",
+   "input": "text='{\"findings\": [{\"severity\": \"low\", \"confidence\": 60, \"issue\": \"signup may want to return the new user id.\"}, {\"severity\": \"medium\", \"confidence\": 82, \"issue\": \"An empty email reaches the database before the length check runs.\"}]}'",
+   "output": "[{'severity': 'low', 'confidence': 60, 'issue': 'signup may want to return the new user id.'}, {'severity': 'medium', 'confidence': 82, 'issue': 'An empty email reaches the database before the length check runs.'}]"
+  },
+  {
+   "n": 9,
+   "actor": "code",
+   "name": "keep",
+   "input": "findings=[{'severity': 'low', 'confidence': 60, 'issue': 'signup may want to return the new user id.'}, {'severity': 'medium', 'confidence': 82, 'issue': 'An empty email reaches the database before the length check runs.'}], role='correctness'",
+   "output": "[{'role': 'correctness', 'severity': 'medium', 'issue': 'An empty email reaches the database before the length check runs.'}]"
+  },
+  {
+   "n": 10,
+   "actor": "code",
+   "name": "run",
+   "input": "change='--- a/signup.py\\n+++ b/signup.py\\n+def signup(db, email, password):\\n+    db.execute(f\"INSERT INTO users (email, password) VALUES (\\'{email}\\', \\'{password}\\')\")\\n+    return len(email) > 0\\n--- a/signup.html\\n+++ b/signup.html\\n+<input name=\"email\" placeholder=\"Email\">\\n+<div class=\"button\" onclick=\"submit()\">Sign up</div>\\n', roles={'security': 'injection, secrets, authentication and data exposure', 'accessibility': 'labels, keyboard use, contrast and screen-reader text', 'correctness': 'logic errors, edge cases and broken behaviour'}, workers=1",
+   "output": "('block', [{'role': 'security', 'severity': 'high', 'issue': 'The INSERT is built from user input with an f-string, so the email field allows SQL injection.'}, {'role': 'security', 'severity': 'high', 'issue': 'The password is stored in plain text.'}, {'role': 'accessibility', 'severity': 'medium', 'issue': 'The email input has only a placeholder, no label.'}, {'role': 'accessibility', 'severity': 'medium', 'issue': 'The Sign up control is a div with onclick, so a keyboard cannot reach it.'}, {'role': 'correctness', 'severity': 'medium', 'issue': 'An empty email reaches the database before the length check runs.'}], [])"
+  }
+ ]
+}

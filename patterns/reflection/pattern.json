@@ -19,6 +19,10 @@
   {
    "id": "evaluation",
    "difference": "reflection checks one draft inside the run; evaluation scores the whole agent across cases"
+  },
+  {
+   "id": "builder_verifier",
+   "difference": "reflection critiques a draft in the same setup, often with the same model; builder and verifier hands the verdict to a separate agent that sees only the spec"
   }
  ],
  "requires": [

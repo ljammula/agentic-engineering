@@ -1,0 +1,151 @@
+{
+ "id": "builder_verifier",
+ "title": "Builder and verifier",
+ "aliases": [
+  "writer/reviewer (Claude Code)",
+  "separate builder and verifier"
+ ],
+ "canonical": "Builder and verifier (fresh-context verification)",
+ "summary": "One agent builds the result and a second agent, in a fresh context with only the spec, decides whether it passes, because a model is a poor judge of its own work.",
+ "problem": "A builder that checks its own work reads it through the same assumptions that produced it, so a wrong rounding rule passes the builder's own tests and is reported as done.",
+ "flow": [
+  "spec --> [1 test] --> the verifier writes its own cases from the spec alone",
+  "spec + failing cases --> [2 build] --> one expression",
+  "expression + cases --> [3 check] --> code runs every case: pass | failing cases back to the builder",
+  "still failing after 3 builds --> [4 stop] --> not passing: person"
+ ],
+ "use_when": "The result can be checked against the spec by someone who did not write it: tests, a schema, an answer key.",
+ "not_for": "quick changes where a second agent costs more than a mistake, or results with no check beyond taste",
+ "cost": "A verifier call before the first build and a build per round. A verifier from the builder's model family shares its blind spots (Google Cloud saw same-family second reviewers pass 87-100% of what the first missed), so use another family or an answer key where you can.",
+ "confused_with": [
+  {
+   "id": "reflection",
+   "difference": "reflection critiques a draft in the same setup, often with the same model; here a separate verifier that sees only the spec decides, and the builder never grades itself"
+  },
+  {
+   "id": "evaluation",
+   "difference": "evaluation scores an agent across many cases offline; the verifier gates one result inside the run"
+  }
+ ],
+ "requires": [
+  "reflection"
+ ],
+ "requires_tools": false,
+ "path": "quality",
+ "references": [
+  {
+   "title": "Best practices for Claude Code",
+   "url": "https://code.claude.com/docs/en/best-practices",
+   "kind": "vendor",
+   "year": 2025
+  },
+  {
+   "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+   "url": "https://arxiv.org/abs/2310.01798",
+   "kind": "paper",
+   "year": 2023
+  },
+  {
+   "title": "LLM Evaluators Recognize and Favor Their Own Generations",
+   "url": "https://arxiv.org/abs/2404.13076",
+   "kind": "paper",
+   "year": 2024
+  },
+  {
+   "title": "Designing Better Loops: How to Build Reliable Guardrails for Multi-Agent Coding",
+   "url": "https://cloud.google.com/blog/topics/developers-practitioners/designing-better-loops-how-to-build-reliable-guardrails-for-multi-agent-coding",
+   "kind": "vendor",
+   "year": 2026
+  }
+ ],
+ "checks": [
+  {
+   "question": "Why does the verifier write its cases before it sees any build?",
+   "options": [
+    {
+     "text": "So the cases come from the spec, not from the builder's reading of it",
+     "correct": true,
+     "why": "A verifier that reads the build first tends to test what was built rather than what was asked."
+    },
+    {
+     "text": "So the builder can see the cases and pass them",
+     "correct": false,
+     "why": "A builder that sees the tests can fit them; it only gets the cases it failed."
+    },
+    {
+     "text": "To save a model call",
+     "correct": false,
+     "why": "It is the same one call either way."
+    }
+   ]
+  },
+  {
+   "question": "What makes the verifier independent of the builder?",
+   "options": [
+    {
+     "text": "A fresh context with only the spec, ideally a different model family",
+     "correct": true,
+     "why": "It shares neither the builder's reasoning nor, with another family, its blind spots."
+    },
+    {
+     "text": "Asking the builder to check its work again",
+     "correct": false,
+     "why": "Without outside feedback, self-correction does not reliably help and can hurt (Huang et al.)."
+    },
+    {
+     "text": "A longer, stricter verifier prompt",
+     "correct": false,
+     "why": "The same context and model keep the same blind spots however the prompt is worded."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "Explain to a teammate why the agent that wrote the code should not be the one that signs it off. 60 seconds.",
+  "rubric": [
+   "names the bias of judging your own work",
+   "says what the verifier sees and does not see",
+   "names the cost and the same-family caveat"
+  ]
+ },
+ "reviewed": {
+  "by": "claude",
+  "date": "2026-12-19"
+ },
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/builder_verifier/example.py",
+  "expect": "passed=true rounds=\\d"
+ },
+ "diagram": {
+  "1": {
+   "actor": "model",
+   "steps": [
+    1,
+    2,
+    3
+   ]
+  },
+  "2": {
+   "actor": "model",
+   "steps": [
+    4,
+    5,
+    8,
+    9
+   ]
+  },
+  "3": {
+   "actor": "code",
+   "steps": [
+    6,
+    7,
+    10,
+    11
+   ]
+  },
+  "4": {
+   "actor": "person"
+  }
+ }
+}

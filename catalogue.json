@@ -462,6 +462,61 @@
     "year": 2024
    },
    "capstone": true
+  },
+  {
+   "id": "builder_verifier",
+   "title": "Builder and verifier",
+   "status": "written",
+   "reference": {
+    "title": "Best practices for Claude Code",
+    "url": "https://code.claude.com/docs/en/best-practices",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "lanes",
+   "title": "Lanes",
+   "status": "written",
+   "reference": {
+    "title": "How we built our multi-agent research system",
+    "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+    "kind": "vendor",
+    "year": 2025
+   }
+  },
+  {
+   "id": "best_of_n",
+   "title": "Best of N",
+   "status": "written",
+   "reference": {
+    "title": "Large Language Monkeys: Scaling Inference Compute with Repeated Sampling",
+    "url": "https://arxiv.org/abs/2407.21787",
+    "kind": "paper",
+    "year": 2024
+   }
+  },
+  {
+   "id": "council_of_models",
+   "title": "Council of models",
+   "status": "written",
+   "reference": {
+    "title": "karpathy/llm-council",
+    "url": "https://github.com/karpathy/llm-council",
+    "kind": "post",
+    "year": 2025
+   }
+  },
+  {
+   "id": "reviewer_team",
+   "title": "Team of reviewers",
+   "status": "written",
+   "reference": {
+    "title": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "vendor",
+    "year": 2024
+   }
   }
  ]
 }

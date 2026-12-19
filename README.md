@@ -4,10 +4,10 @@
 
 [![The landing page: a recorded reflection run stepping through its flow diagram](docs/og.png)](https://ljammula.github.io/agentic-engineering/)
 
-41 agent design patterns, each with the concept, references and a self-quiz; 34 with a runnable stdlib example
+46 agent design patterns, each with the concept, references and a self-quiz; 39 with a runnable stdlib example
 (5 need a tool-calling model). Each pattern has a shareable page at `p/<id>.html`.
 
-A capstone (`patterns/capstone_refund_desk`) composes six of them end to end on one refund request; it is not one of the 41.
+A capstone (`patterns/capstone_refund_desk`) composes six of them end to end on one refund request; it is not one of the 46.
 
 What it shows:
 

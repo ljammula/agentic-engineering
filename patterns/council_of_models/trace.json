@@ -1,0 +1,143 @@
+{
+ "schema": 1,
+ "source": "scripted",
+ "model": "scripted",
+ "example_sha256": "9ddb1e251400d960f95e3b6b90395d98ef72ac6ef7f6065e5513ab30f9989b04",
+ "stdout": "ballots=3 points={\"A\": 2, \"B\": 0, \"C\": 1}\nAuto-triage each new ticket by topic and urgency so it reaches the right queue at once, and shift staff to the 8-11 am peak when most tickets arrive. Check it by comparing the median first-reply time per queue for two weeks before and after.\n",
+ "outcome": "ballots=3 points={\"A\": 2, \"B\": 0, \"C\": 1} / Auto-triage each new ticket by topic and urgency so it reaches the right queue at once, and shift staff to the 8-11 am peak when most… [truncated 108 chars]",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "model",
+   "system": "Answer the question on your own. Be concrete. At most three sentences.",
+   "input": "Question: Our support queue's first reply to a customer takes 9 hours on average. Propose the one change that would cut that most, with how you would check it worked. At most three sentences.",
+   "output": "Auto-triage each new ticket by topic and urgency so it lands in the right queue at once. Check it by tracking the median first-reply time per queue each week.",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 2,
+   "actor": "model",
+   "name": "model",
+   "system": "Answer the question on your own. Be concrete. At most three sentences.",
+   "input": "Question: Our support queue's first reply to a customer takes 9 hours on average. Propose the one change that would cut that most, with how you would check it worked. At most three sentences.",
+   "output": "Send an instant acknowledgement with a matching help article, and move staff to the 8-11 am peak when most tickets arrive. Check it by comparing the median first reply for two weeks before and after.",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 3,
+   "actor": "model",
+   "name": "model",
+   "system": "Answer the question on your own. Be concrete. At most three sentences.",
+   "input": "Question: Our support queue's first reply to a customer takes 9 hours on average. Propose the one change that would cut that most, with how you would check it worked. At most three sentences.",
+   "output": "Hire two more support agents.",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "at_once",
+   "input": "items=['seat1', 'seat2', 'seat3'], workers=1",
+   "output": "['Auto-triage each new ticket by topic and urgency so it lands in the right queue at once. Check it by tracking the median first-reply time per queue each week.', 'Send an instant acknowledgement with a matching help article, and move staff to the 8-11 am peak when most tickets arrive. Check it by comparing the median first reply for two weeks before and after.', 'Hire two more support agents.']"
+  },
+  {
+   "n": 5,
+   "actor": "model",
+   "name": "judge",
+   "system": "You are one judge on a panel. Rank the labelled proposals from best to worst for how well they answer the question: correct, concrete, checkable. Reply with JSON only: {\"ranking\": [\"<label>\", ...]}, every label exactly once.",
+   "input": "Question: Our support queue's first reply to a customer takes 9 hours on average. Propose the one change that would cut that most, with how you would check it worked. At most three sentences.\n\nProposal B:\nHire two more support agents.\n\nProposal C:\nSend an instant acknowledgement with a matching help article, and move staff to the 8-11 am peak when most tickets arrive. Check it by comparing the median first reply for two weeks before and after.",
+   "output": "{\"ranking\": [\"C\", \"B\"]}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "read_ranking",
+   "input": "text='{\"ranking\": [\"C\", \"B\"]}', labels=['B', 'C']",
+   "output": "['C', 'B']"
+  },
+  {
+   "n": 7,
+   "actor": "model",
+   "name": "judge",
+   "system": "You are one judge on a panel. Rank the labelled proposals from best to worst for how well they answer the question: correct, concrete, checkable. Reply with JSON only: {\"ranking\": [\"<label>\", ...]}, every label exactly once.",
+   "input": "Question: Our support queue's first reply to a customer takes 9 hours on average. Propose the one change that would cut that most, with how you would check it worked. At most three sentences.\n\nProposal A:\nAuto-triage each new ticket by topic and urgency so it lands in the right queue at once. Check it by tracking the median first-reply time per queue each week.\n\nProposal B:\nHire two more support agents.",
+   "output": "{\"ranking\": [\"A\", \"B\"]}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 8,
+   "actor": "code",
+   "name": "read_ranking",
+   "input": "text='{\"ranking\": [\"A\", \"B\"]}', labels=['A', 'B']",
+   "output": "['A', 'B']"
+  },
+  {
+   "n": 9,
+   "actor": "model",
+   "name": "judge",
+   "system": "You are one judge on a panel. Rank the labelled proposals from best to worst for how well they answer the question: correct, concrete, checkable. Reply with JSON only: {\"ranking\": [\"<label>\", ...]}, every label exactly once.",
+   "input": "Question: Our support queue's first reply to a customer takes 9 hours on average. Propose the one change that would cut that most, with how you would check it worked. At most three sentences.\n\nProposal A:\nAuto-triage each new ticket by topic and urgency so it lands in the right queue at once. Check it by tracking the median first-reply time per queue each week.\n\nProposal C:\nSend an instant acknowledgement with a matching help article, and move staff to the 8-11 am peak when most tickets arrive. Check it by comparing the median first reply for two weeks before and after.",
+   "output": "{\"ranking\": [\"A\", \"C\"]}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 10,
+   "actor": "code",
+   "name": "read_ranking",
+   "input": "text='{\"ranking\": [\"A\", \"C\"]}', labels=['A', 'C']",
+   "output": "['A', 'C']"
+  },
+  {
+   "n": 11,
+   "actor": "code",
+   "name": "at_once",
+   "input": "items=['seat1', 'seat2', 'seat3'], workers=1",
+   "output": "[['C', 'B'], ['A', 'B'], ['A', 'C']]"
+  },
+  {
+   "n": 12,
+   "actor": "code",
+   "name": "borda",
+   "input": "ballots=[['C', 'B'], ['A', 'B'], ['A', 'C']], labels=['A', 'B', 'C']",
+   "output": "{'A': 2, 'B': 0, 'C': 1}"
+  },
+  {
+   "n": 13,
+   "actor": "model",
+   "name": "run",
+   "system": "You chair the panel. The proposals are in the panel's order, best first. Write one answer of at most three sentences: build on the top proposal and add any strong point the others make that it lacks.",
+   "input": "Question: Our support queue's first reply to a customer takes 9 hours on average. Propose the one change that would cut that most, with how you would check it worked. At most three sentences.\n\nProposal A:\nAuto-triage each new ticket by topic and urgency so it lands in the right queue at once. Check it by tracking the median first-reply time per queue each week.\n\nProposal C:\nSend an instant acknowledgement with a matching help article, and move staff to the 8-11 am peak when most tickets arrive. Check it by comparing the median first reply for two weeks before and after.\n\nProposal B:\nHire two more support agents.",
+   "output": "Auto-triage each new ticket by topic and urgency so it reaches the right queue at once, and shift staff to the 8-11 am peak when most tickets arrive. Check it by comparing the median first-reply time per queue for two weeks before and after.",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 14,
+   "actor": "code",
+   "name": "run",
+   "input": "question=\"Our support queue's first reply to a customer takes 9 hours on average. Propose the one change that would cut that most, with how you would check it worked. At most three sentences.\", chair=None, seed=0, workers=1, hide=[]",
+   "output": "('Auto-triage each new ticket by topic and urgency so it reaches the right queue at once, and shift staff to the 8-11 am peak when most tickets arrive. Check it by comparing the median first-reply time per queue for two weeks before and after.', {'A': 2, 'B': 0, 'C': 1}, {'A': 'seat1', 'B': 'seat3', 'C': 'seat2'}, 3)"
+  }
+ ]
+}

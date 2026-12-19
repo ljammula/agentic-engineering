@@ -1,0 +1,68 @@
+{
+ "schema": 1,
+ "source": "scripted",
+ "model": "scripted",
+ "example_sha256": "be3eeeab7de1daa05a4c7b915f7df687f5bb810605d9bbb1c30c7f89f6804384",
+ "stdout": "changed=api/settings.py,app/settings.js,docs/settings.md dropped=0\ncontract=kept\n",
+ "outcome": "changed=api/settings.py,app/settings.js,docs/settings.md dropped=0 / contract=kept",
+ "steps": [
+  {
+   "n": 1,
+   "actor": "model",
+   "name": "model",
+   "system": "You are one of several agents working at the same time. Change only the files you are given. Follow the contract exactly. Reply with JSON only: {\"files\": {\"<path>\": \"<full new content>\"}}.",
+   "input": "Lane: frontend\nTask: Add a setting that turns off animations, off by default.\nContract: The setting is named reduce_motion, a boolean, default false, in every file.\nYour files:\n\n--- app/settings.js\nexport const defaults = { theme: 'light' };\n",
+   "output": "{\"files\": {\"app/settings.js\": \"export const defaults = { theme: 'light', reduce_motion: false };\\n\"}}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 2,
+   "actor": "model",
+   "name": "model",
+   "system": "You are one of several agents working at the same time. Change only the files you are given. Follow the contract exactly. Reply with JSON only: {\"files\": {\"<path>\": \"<full new content>\"}}.",
+   "input": "Lane: backend\nTask: Add a setting that turns off animations, off by default.\nContract: The setting is named reduce_motion, a boolean, default false, in every file.\nYour files:\n\n--- api/settings.py\nDEFAULTS = {'theme': 'light'}\n",
+   "output": "{\"files\": {\"api/settings.py\": \"DEFAULTS = {'theme': 'light', 'reduce_motion': False}\\n\"}}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 3,
+   "actor": "model",
+   "name": "model",
+   "system": "You are one of several agents working at the same time. Change only the files you are given. Follow the contract exactly. Reply with JSON only: {\"files\": {\"<path>\": \"<full new content>\"}}.",
+   "input": "Lane: docs\nTask: Add a setting that turns off animations, off by default.\nContract: The setting is named reduce_motion, a boolean, default false, in every file.\nYour files:\n\n--- docs/settings.md\n# Settings\n\n- theme: light or dark\n",
+   "output": "{\"files\": {\"docs/settings.md\": \"# Settings\\n\\n- theme: light or dark\\n- reduce_motion: true turns off animations (default false)\\n\"}}",
+   "tokens": {
+    "input": 0,
+    "output": 0
+   }
+  },
+  {
+   "n": 4,
+   "actor": "code",
+   "name": "extract_files",
+   "input": "text='{\"files\": {\"docs/settings.md\": \"# Settings\\\\n\\\\n- theme: light or dark\\\\n- reduce_motion: true turns off animations (default false)\\\\n\"}}'",
+   "output": "{'docs/settings.md': '# Settings\\n\\n- theme: light or dark\\n- reduce_motion: true turns off animations (default false)\\n'}",
+   "note": "called 3 times"
+  },
+  {
+   "n": 5,
+   "actor": "code",
+   "name": "merge",
+   "input": "repo={'app/settings.js': \"export const defaults = { theme: 'light' };\\n\", 'api/settings.py': \"DEFAULTS = {'theme': 'light'}\\n\", 'docs/settings.md': '# Settings\\n\\n- theme: light or dark\\n'}, owned={'frontend': ['app/settings.js'], 'backend': ['api/settings.py'], 'docs': ['docs/settings.md']}, replies={'frontend': '{\"files\": {\"app/settings.js\": \"export const defaults = { theme: \\'light\\', reduce_motion: false };\\\\n\"}}', 'backend': '{\"files\": {\"api/settings.py\": \"DEFAULTS = {\\'theme\\': \\'light\\', \\'reduce_motion\\': False}\\\\n\"}}', 'docs': '{\"files\": {\"docs/settings.md\": \"# Settings\\\\n\\\\n- theme: light or dark\\\\n- reduce_motion: true turns off animations (default false)\\\\n\"}}'}",
+   "output": "({'app/settings.js': \"export const defaults = { theme: 'light', reduce_motion: false };\\n\", 'api/settings.py': \"DEFAULTS = {'theme': 'light', 'reduce_motion': False}\\n\", 'docs/settings.md': '# Settings\\n\\n- theme: light or dark\\n- reduce_motion: true turns off animations (default false)\\n'}, ['api/settings.py', 'app/settings.js', 'docs/settings.md'], [])"
+  },
+  {
+   "n": 6,
+   "actor": "code",
+   "name": "run",
+   "input": "task='Add a setting that turns off animations, off by default.', contract='The setting is named reduce_motion, a boolean, default false, in every file.', repo={'app/settings.js': \"export const defaults = { theme: 'light' };\\n\", 'api/settings.py': \"DEFAULTS = {'theme': 'light'}\\n\", 'docs/settings.md': '# Settings\\n\\n- theme: light or dark\\n'}, lanes={'frontend': ('app/',), 'backend': ('api/',), 'docs': ('docs/',)}, workers=1",
+   "output": "({'app/settings.js': \"export const defaults = { theme: 'light', reduce_motion: false };\\n\", 'api/settings.py': \"DEFAULTS = {'theme': 'light', 'reduce_motion': False}\\n\", 'docs/settings.md': '# Settings\\n\\n- theme: light or dark\\n- reduce_motion: true turns off animations (default false)\\n'}, ['api/settings.py', 'app/settings.js', 'docs/settings.md'], [])"
+  }
+ ]
+}

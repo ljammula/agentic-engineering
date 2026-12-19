@@ -22,6 +22,10 @@
   {
    "id": "parallelization",
    "difference": "there code fixes the pieces; here a model decides them per task"
+  },
+  {
+   "id": "lanes",
+   "difference": "here a model splits the task per run; lanes fixes the split by files before work starts, and code drops any edit outside a lane"
   }
  ],
  "requires": [
