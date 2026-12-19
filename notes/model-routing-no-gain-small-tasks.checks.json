@@ -1,0 +1,10 @@
+[
+ {
+  "question": "With a small-model explorer, the main model reads 40% less file content. What tells you whether routing saved anything?",
+  "options": [
+   {"text": "Cost over both models, with the main model's total input", "correct": true, "why": "In the pilot the context at the first edit did not shrink and total input rose 7%, so cost was a wash."},
+   {"text": "The 40% drop in file content read", "correct": false, "why": "It leaves out the explorer's report, the waiting turns, the re-reads and the explorer's own cost."},
+   {"text": "Whether the tasks still pass", "correct": false, "why": "All runs passed both ways; that shows no harm on these tasks, not a saving."}
+  ]
+ }
+]
