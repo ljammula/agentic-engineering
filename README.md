@@ -42,7 +42,7 @@ with coding tasks and hidden tests, run without and with the practice's files.
 | `repo-context` | Give the agent the repo's context | Codex on gpt-6-luna, `list-validation` x 5 (the task Codex missed in a 20-task screen): 1 to 5 of 5 runs |
 | `model-routing` | Match the model to the job | No gain: $0.568 with a Haiku explorer, $0.578 without, over five tasks ([note](notes/model-routing-no-gain-small-tasks.md)) |
 | `karpathy-guidelines` | Think small and verify | No gain on diff size: smaller on 2 of 5 tasks |
-| `pre-pr-review` | Review before the first push | Not measurable yet: the bare agent passed 40 of 40 seeded-bug runs |
+| `pre-pr-review` | Review before the first push | Tested on its own: found the missed place in 6 of 6 fixes whose tests stayed green, no false alarms on 4 correct fixes. The bare agent passed 40 of 40 seeded-bug runs, so no whole-change gain shows |
 | `agent-brief` | Brief a subagent like a peer | Not measured |
 | `live-validation` | Run the real thing | Not measured |
 

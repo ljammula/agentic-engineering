@@ -1,0 +1,18 @@
+[
+ {
+  "question": "A fix left one of two broken places unfixed, and the app's tests still pass. What did the measured reviewer do with such fixes?",
+  "options": [
+   {"text": "It named the missed place in all 6 cases", "correct": true, "why": "With the instruction only and the tests green, the review found every miss."},
+   {"text": "It passed them, because the tests were green", "correct": false, "why": "The reviewer read the code next to the change instead of trusting the green tests."},
+   {"text": "It flagged them, but it also raised false alarms on most correct fixes", "correct": false, "why": "It raised no false alarm on the 4 correct fixes."}
+  ]
+ },
+ {
+  "question": "When does a pre-PR reviewer earn its cost of about 156k tokens a review?",
+  "options": [
+   {"text": "When the tests don't cover the code paths next to the change", "correct": true, "why": "Where the tests covered the second place, make verify caught the miss for free."},
+   {"text": "On every change, whatever the tests cover", "correct": false, "why": "In 4 of the 10 misses the tests already failed, so the review added nothing there."},
+   {"text": "Only when the author is a weaker model", "correct": false, "why": "The misses were seeded into correct fixes; the gain came from tests that didn't cover the neighbour, not from the author's model."}
+  ]
+ }
+]
