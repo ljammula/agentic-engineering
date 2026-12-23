@@ -16,7 +16,7 @@
  ],
  "use_when": "The result can be checked against the spec by someone who did not write it: tests, a schema, an answer key.",
  "not_for": "quick changes where a second agent costs more than a mistake, or results with no check beyond taste",
- "cost": "A verifier call before the first build and a build per round. A verifier from the builder's model family shares its blind spots (Google Cloud saw same-family second reviewers pass 87-100% of what the first missed), so use another family or an answer key where you can. Measured limit (ticket-to-pr's hard set, Dec 19, Opus 5.5): with an answer key written before the build, click passed 3 of 3 (2 of 3 before) and starlette 0 of 3 (2 of 3 before). The key checked a middleware around a bare app; the hidden test drove it through a whole app, where the build failed. A key only checks the entry points it uses.",
+ "cost": "A verifier call before the first build and a build per round. A verifier from the builder's model family shares its blind spots (Google Cloud saw same-family second reviewers pass 87-100% of what the first missed), so use another family or an answer key where you can. Measured limit (ticket-to-pr's hard set, Dec 19, Opus 5.5): with an answer key written before the build, click passed 3 of 3 (2 of 3 before) and starlette 0 of 3 (2 of 3 before). The key checked a middleware around a bare app; the hidden test drove it through a whole app, where the build failed. A key only checks the entry points it uses. A verifier also has to be told to be strict: Anthropic found Claude as a QA agent found real issues and then passed the work anyway, and tuning a separate skeptical verifier was easier than making the builder critical of itself.",
  "confused_with": [
   {
    "id": "reflection",
@@ -54,6 +54,12 @@
   {
    "title": "Designing Better Loops: How to Build Reliable Guardrails for Multi-Agent Coding",
    "url": "https://cloud.google.com/blog/topics/developers-practitioners/designing-better-loops-how-to-build-reliable-guardrails-for-multi-agent-coding",
+   "kind": "vendor",
+   "year": 2026
+  },
+  {
+   "title": "Harness design for long-running application development",
+   "url": "https://www.anthropic.com/research/harness-design-long-running-apps",
    "kind": "vendor",
    "year": 2026
   }

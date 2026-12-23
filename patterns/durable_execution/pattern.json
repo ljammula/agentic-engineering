@@ -4,7 +4,8 @@
  "aliases": [
   "Workflow engine",
   "Checkpointing",
-  "Event-history replay"
+  "Event-history replay",
+  "session log (Anthropic Managed Agents)"
  ],
  "canonical": "Durable Execution",
  "summary": "Record each finished step of a long run in a journal, so after a crash the run replays finished steps from the journal and continues from the failure point.",
@@ -49,6 +50,12 @@
    "url": "https://docs.temporal.io/workflows",
    "kind": "vendor",
    "year": 2025
+  },
+  {
+   "title": "Scaling Managed Agents: Decoupling the brain from the hands",
+   "url": "https://www.anthropic.com/research/managed-agents",
+   "kind": "vendor",
+   "year": 2026
   }
  ],
  "checks": [

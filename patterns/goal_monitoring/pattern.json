@@ -35,6 +35,12 @@
    "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
    "kind": "vendor",
    "year": 2025
+  },
+  {
+   "title": "Harness design for long-running application development",
+   "url": "https://www.anthropic.com/research/harness-design-long-running-apps",
+   "kind": "vendor",
+   "year": 2026
   }
  ],
  "checks": [

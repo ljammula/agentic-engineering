@@ -12,7 +12,7 @@
  ],
  "use_when": "Many applications need the same tools or data and each should not need its own integration.",
  "not_for": "a single tool used in one place",
- "cost": "A server to run, and tools it exposes are a surface to secure.",
+ "cost": "A server to run, and tools it exposes are a surface to secure. Loading every server's tool definitions up front can use tens of thousands of tokens before the task starts (Anthropic measured 77K, 8.7K with tool search), so load tools on demand or call them from code.",
  "confused_with": [],
  "requires": [
   "tool_use"
@@ -37,6 +37,12 @@
    "url": "https://modelcontextprotocol.io/specification/2026-07-28",
    "kind": "vendor",
    "year": 2026
+  },
+  {
+   "title": "Code execution with MCP: Building more efficient agents",
+   "url": "https://www.anthropic.com/research/code-execution-with-mcp",
+   "kind": "vendor",
+   "year": 2025
   }
  ],
  "checks": [

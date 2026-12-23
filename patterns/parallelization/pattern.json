@@ -2,7 +2,8 @@
  "id": "parallelization",
  "title": "Parallelization",
  "aliases": [
-  "sectioning and voting"
+  "sectioning and voting",
+  "parallel pattern (Google Cloud)"
  ],
  "canonical": "Parallelization",
  "summary": "Run independent model calls at the same time, either on separate parts of a task (sectioning) or on the same task several times (voting), then merge the results.",

@@ -1,7 +1,7 @@
 {
  "id": "codeact",
  "title": "CodeAct",
- "aliases": ["code as actions"],
+ "aliases": ["code as actions", "programmatic tool calling (Anthropic)"],
  "canonical": "CodeAct (code as actions)",
  "summary": "The model writes Python actions that combine data work and tool use, while the runtime validates and executes each action.",
  "problem": "A sequence of tiny JSON tool calls makes the model hand every value back and forth, even when one short computation would do.",
@@ -21,7 +21,9 @@
  "requires_tools": false,
  "path": "autonomy",
  "references": [
-  {"title": "Executable Code Actions Elicit Better LLM Agents", "url": "https://arxiv.org/abs/2402.01030", "kind": "paper", "year": 2024}
+  {"title": "Executable Code Actions Elicit Better LLM Agents", "url": "https://arxiv.org/abs/2402.01030", "kind": "paper", "year": 2024},
+  {"title": "Introducing advanced tool use on the Claude Developer Platform", "url": "https://www.anthropic.com/research/advanced-tool-use", "kind": "vendor", "year": 2025},
+  {"title": "Code execution with MCP: Building more efficient agents", "url": "https://www.anthropic.com/research/code-execution-with-mcp", "kind": "vendor", "year": 2025}
  ],
  "checks": [
   {"question": "What makes a CodeAct action different from a JSON tool call?", "options": [
