@@ -665,6 +665,10 @@ MODEL_LABEL = re.compile(r"^[a-z-]+(:[A-Za-z0-9._-]+)?$")
 
 TRACE_LEAK = re.compile(r"/Us" r"ers/|/home/|/private/|[A-Za-z]:\\|0x[0-9a-fA-F]{6,}")
 TOKEN_KEYS = {"input", "output"}
+# A recorded run is public, and a model on a signed-in CLI can write the account's address into its reply.
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+(?:@|%40)([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)(\.?… \[truncated)?")
+EMAIL_ENDING = re.compile(r"\.(?:[A-Za-z]{2,}|xn--[A-Za-z0-9-]+)$")  # so that pkg@1.2.3 is not an address
+EXAMPLE_DOMAINS = ("example.com", "example.org", "example.net", "example", "test", "invalid")  # RFC 2606
 
 
 def trace_text_values(trace):
@@ -677,11 +681,25 @@ def trace_text_values(trace):
     return [(label, value) for label, value in fields if isinstance(value, str)]
 
 
+def holds_real_email(text):
+    """True when `text` has an email address outside the example domains, or one cut off by truncation."""
+    for found in EMAIL.finditer(text):
+        domain, cut = found[1].lower(), found[2]
+        if cut:  # what is left of the domain cannot show that it was an example one
+            return True
+        if EMAIL_ENDING.search(domain) and not any(domain == d or domain.endswith("." + d) for d in EXAMPLE_DOMAINS):
+            return True
+    return False
+
+
 def trace_text_problems(label, trace):
-    """Fields over TRACE_TEXT_MAX characters, and fields holding an absolute path or a memory address."""
+    """Fields over TRACE_TEXT_MAX characters, and fields holding an absolute path, a memory address or a
+    real email address. A problem never repeats the text it found."""
     values = trace_text_values(trace)
     problems = [f"{label}: {f} is over {TRACE_TEXT_MAX} characters" for f, v in values if len(v) > TRACE_TEXT_MAX]
-    return problems + [f"{label}: {f} holds an absolute path or a memory address" for f, v in values if TRACE_LEAK.search(v)]
+    problems += [f"{label}: {f} holds an absolute path or a memory address" for f, v in values if TRACE_LEAK.search(v)]
+    return problems + [f"{label}: {f} holds an email address (only example.com and other example domains may appear)"
+                       for f, v in values if holds_real_email(v)]
 
 
 def tokens_problem(label, step):

@@ -192,7 +192,7 @@ verify.py          1 manifest sha256, unit count, video and captions sha256 and 
                       has the title and every reference url, no `None`, no empty section
                    13 traces: each patterns/<id>/trace.json sits next to an example, `example_sha256` is current
                       ("trace stale: run make trace P=<id>"), stdout passes `expect`, only schema keys, `source` a
-                      known trace source, `model` an adapter label, steps numbered 1..N, text <= 2000 characters and free of absolute paths and memory addresses, `tokens` only non-negative integer `input`/`output`,
+                      known trace source, `model` an adapter label, steps numbered 1..N, text <= 2000 characters and free of absolute paths, memory addresses and email addresses outside the example domains, `tokens` only non-negative integer `input`/`output`,
                       file <= 40 KB, all traces <= 600 KB; every example has a primary one ("missing, run make trace P=<id>"); each `trace-<label>.json` gets the same checks (messages name the file), label `[a-z0-9][a-z0-9-]*`, needs a primary, one run per `model`
                    patterns complete: every patterns/*/pattern.json has all fields, id equal to its folder,
                    >=1 reference (title, https url, kind paper|vendor|post|book, int year), `reviewed`, an optional boolean `capstone`, valid

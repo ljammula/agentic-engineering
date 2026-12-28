@@ -944,6 +944,23 @@ class CheckTracesTest(unittest.TestCase):
         self.assertEqual(self.problems_for(lambda t: t.update(stdout="example of one " + MAC_HOME + "x\n")), [
             "trace one: stdout holds an absolute path or a memory address"])
 
+    def test_a_real_email_address_in_any_text_fails_without_being_repeated(self):
+        message = "holds an email address (only example.com and other example domains may appear)"
+        for text in ("to someone@mail.dev.", '{"account_email": "a.b+c@sub.company.co"}', "?email=someone%40mail.dev",
+                     "someone@notexample.com", "someone@example.com.evil.io", "someone@mail… [truncated 40 chars]"):
+            with self.subTest(text=text):
+                self.assertEqual(self.problems_for(lambda t: t["steps"][0].update(input=text)),
+                                 [f"trace one: step 1 input {message}"])
+        self.trace["steps"][0]["input"] = "x"
+        self.assertIn(f"trace one: stdout {message}",
+                      self.problems_for(lambda t: t.update(stdout="example of one someone@mail.dev\n")))
+
+    def test_example_addresses_and_things_that_only_look_like_one_pass(self):
+        for text in ("user@example.com", "X@Example.ORG.", "a@mail.example.net", "a@host.test", "a@b.invalid",
+                     "left-pad@1.3.0", "@dataclass", "50%40 of them", "me@localhost"):
+            with self.subTest(text=text):
+                self.assertEqual(self.problems_for(lambda t: t["steps"][0].update(output=text)), [])
+
     def test_tokens_must_be_non_negative_ints_under_input_and_output(self):
         self.assertEqual(self.problems_for(lambda t: t["steps"][0].update(tokens={"input": 3, "output": 0})), [])
         message = "trace one: step 1 tokens must be a dict of input/output non-negative integers"
