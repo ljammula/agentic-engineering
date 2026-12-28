@@ -56,7 +56,7 @@ def serve(handle):
                 status, reply = 411, {"error": "a call needs one sensible Content-Length"}
             else:
                 body = self.rfile.read(int(length))
-                if self.server.closed:  # a connection opened before the close gets nothing after it
+                if self.server.closed:  # a connection opened before the close starts no call after it
                     status, reply = 401, {"error": "the session is over"}
                 else:
                     status, reply = handle(self.command, self.path, self.headers.get("Authorization", ""), body)

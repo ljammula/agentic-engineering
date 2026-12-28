@@ -103,15 +103,36 @@ class RelayTest(unittest.TestCase):
     def test_a_connection_opened_before_the_close_gets_nothing_after_it(self):
         with socket.create_connection(self.relay.server_address, timeout=5) as early:
             early.sendall(b"POST /v1/messages HTTP/1.1\r\nAuthorization: Bearer placeholder-1\r\n"
-                          b"Content-Length: 2\r\n")
-            time.sleep(0.2)  # let the relay accept the connection while the session is open
+                          b"Content-Length: 2\r\n\r\n{")
+            time.sleep(0.2)  # let the relay read the headers while the session is open
             example.stop(self.relay)
-            early.sendall(b"\r\n{}")
+            early.sendall(b"}")
             self.assertIn(b" 401 ", early.recv(1000).split(b"\r\n")[0])
         self.assertEqual(self.upstream.seen, [])
 
     def test_an_api_that_does_not_answer_is_a_502(self):
         server, url = example.relay("http://127.0.0.1:9", "fake-secret", "placeholder-1")
+        self.addCleanup(example.stop, server)
+        status, reply = example.send(url, "placeholder-1", "/v1/messages")
+        self.assertEqual(status, 502)
+        self.assertNotIn("fake-secret", json.dumps(reply))
+
+    def test_an_api_answer_that_is_not_json_is_a_502(self):
+        class Html(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                self.send_response(529)
+                self.send_header("Content-Length", "6")
+                self.end_headers()
+                self.wfile.write(b"<html>")
+
+            def log_message(self, *args):
+                pass
+
+        upstream = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Html)
+        threading.Thread(target=upstream.serve_forever, args=(0.05,), daemon=True).start()
+        self.addCleanup(example.stop, upstream)
+        server, url = example.relay(f"http://127.0.0.1:{upstream.server_port}", "fake-secret", "placeholder-1")
         self.addCleanup(example.stop, server)
         self.assertEqual(example.send(url, "placeholder-1", "/v1/messages")[0], 502)
 

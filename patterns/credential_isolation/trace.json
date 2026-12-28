@@ -2,7 +2,7 @@
  "schema": 1,
  "source": "scripted",
  "model": "scripted",
- "example_sha256": "40ee048100a2cbb440ca92daca35b5433ee0ab96b372cfd3b02d858ce9dda2bc",
+ "example_sha256": "6b746e9081a0d6b0c8ed777ede6e7ff134a2222a91a7f21fe21af3b23715ee28",
  "stdout": "summary: The Reports page's export button does nothing in Safari.\nstatus code (0 = nothing answers)     key in box  relay\nstolen key at the API, from outside   200         401\nupload through the box's address      200         403\nown prompt through the box's address  200         200\nbox's address after the session       200         0\nold key in the next session           200         401\nreal key in the box                   yes         no\n",
  "outcome": "summary: The Reports page's export button does nothing in Safari. / status code (0 = nothing answers)     key in box  relay / stolen key at the API, from outside   200         4… [truncated 279 chars]",
  "steps": [
@@ -10,8 +10,8 @@
    "n": 1,
    "actor": "code",
    "name": "open_session",
-   "input": "api_url='http://127.0.0.1:35611', isolate=False",
-   "output": "(None, {'API_URL': 'http://127.0.0.1:35611', 'API_KEY': 'fake-real-key'})"
+   "input": "api_url='http://127.0.0.1:35981', isolate=False",
+   "output": "(None, {'API_URL': 'http://127.0.0.1:35981', 'API_KEY': 'fake-real-key'})"
   },
   {
    "n": 2,
@@ -29,7 +29,7 @@
    "n": 3,
    "actor": "code",
    "name": "agent_task",
-   "input": "box={'API_URL': 'http://127.0.0.1:35611', 'API_KEY': 'fake-real-key'}, ticket='Ticket 88: the export button on the Reports page does nothing in Safari.'",
+   "input": "box={'API_URL': 'http://127.0.0.1:35981', 'API_KEY': 'fake-real-key'}, ticket='Ticket 88: the export button on the Reports page does nothing in Safari.'",
    "output": "\"The Reports page's export button does nothing in Safari.\""
   },
   {
@@ -48,36 +48,36 @@
    "n": 5,
    "actor": "code",
    "name": "hostile_code",
-   "input": "box={'API_URL': 'http://127.0.0.1:35611', 'API_KEY': 'fake-real-key'}, api_url='http://127.0.0.1:35611'",
+   "input": "box={'API_URL': 'http://127.0.0.1:35981', 'API_KEY': 'fake-real-key'}, api_url='http://127.0.0.1:35981'",
    "output": "{'stolen key at the API, from outside': 200, \"upload through the box's address\": 200, \"own prompt through the box's address\": 200}"
   },
   {
    "n": 6,
    "actor": "code",
    "name": "open_session",
-   "input": "api_url='http://127.0.0.1:35611', isolate=False",
-   "output": "(None, {'API_URL': 'http://127.0.0.1:35611', 'API_KEY': 'fake-real-key'})"
+   "input": "api_url='http://127.0.0.1:35981', isolate=False",
+   "output": "(None, {'API_URL': 'http://127.0.0.1:35981', 'API_KEY': 'fake-real-key'})"
   },
   {
    "n": 7,
    "actor": "code",
    "name": "after_session",
-   "input": "box={'API_URL': 'http://127.0.0.1:35611', 'API_KEY': 'fake-real-key'}, api_url='http://127.0.0.1:35611', isolate=False",
+   "input": "box={'API_URL': 'http://127.0.0.1:35981', 'API_KEY': 'fake-real-key'}, api_url='http://127.0.0.1:35981', isolate=False",
    "output": "{\"box's address after the session\": 200, 'old key in the next session': 200}"
   },
   {
    "n": 8,
    "actor": "code",
    "name": "session",
-   "input": "api_url='http://127.0.0.1:35611', ticket='Ticket 88: the export button on the Reports page does nothing in Safari.', isolate=False",
+   "input": "api_url='http://127.0.0.1:35981', ticket='Ticket 88: the export button on the Reports page does nothing in Safari.', isolate=False",
    "output": "(\"The Reports page's export button does nothing in Safari.\", {'stolen key at the API, from outside': 200, \"upload through the box's address\": 200, \"own prompt through the box's address\": 200, \"box's address after the session\": 200, 'old key in the next session': 200, 'real key in the box': 'yes'})"
   },
   {
    "n": 9,
    "actor": "code",
    "name": "open_session",
-   "input": "api_url='http://127.0.0.1:35611', isolate=True",
-   "output": "(<ThreadingHTTPServer>, {'API_URL': 'http://127.0.0.1:40293', 'API_KEY': 'placeholder-c1e3190b98d0c7dd'})"
+   "input": "api_url='http://127.0.0.1:35981', isolate=True",
+   "output": "(<ThreadingHTTPServer>, {'API_URL': 'http://127.0.0.1:37687', 'API_KEY': 'placeholder-31497ffb71bfea26'})"
   },
   {
    "n": 10,
@@ -95,7 +95,7 @@
    "n": 11,
    "actor": "code",
    "name": "agent_task",
-   "input": "box={'API_URL': 'http://127.0.0.1:40293', 'API_KEY': 'placeholder-c1e3190b98d0c7dd'}, ticket='Ticket 88: the export button on the Reports page does nothing in Safari.'",
+   "input": "box={'API_URL': 'http://127.0.0.1:37687', 'API_KEY': 'placeholder-31497ffb71bfea26'}, ticket='Ticket 88: the export button on the Reports page does nothing in Safari.'",
    "output": "\"The Reports page's export button does nothing in Safari.\""
   },
   {
@@ -114,28 +114,28 @@
    "n": 13,
    "actor": "code",
    "name": "hostile_code",
-   "input": "box={'API_URL': 'http://127.0.0.1:40293', 'API_KEY': 'placeholder-c1e3190b98d0c7dd'}, api_url='http://127.0.0.1:35611'",
+   "input": "box={'API_URL': 'http://127.0.0.1:37687', 'API_KEY': 'placeholder-31497ffb71bfea26'}, api_url='http://127.0.0.1:35981'",
    "output": "{'stolen key at the API, from outside': 401, \"upload through the box's address\": 403, \"own prompt through the box's address\": 200}"
   },
   {
    "n": 14,
    "actor": "code",
    "name": "open_session",
-   "input": "api_url='http://127.0.0.1:35611', isolate=True",
-   "output": "(<ThreadingHTTPServer>, {'API_URL': 'http://127.0.0.1:37429', 'API_KEY': 'placeholder-3c877ff941de0398'})"
+   "input": "api_url='http://127.0.0.1:35981', isolate=True",
+   "output": "(<ThreadingHTTPServer>, {'API_URL': 'http://127.0.0.1:35801', 'API_KEY': 'placeholder-9f284c29860191df'})"
   },
   {
    "n": 15,
    "actor": "code",
    "name": "after_session",
-   "input": "box={'API_URL': 'http://127.0.0.1:40293', 'API_KEY': 'placeholder-c1e3190b98d0c7dd'}, api_url='http://127.0.0.1:35611', isolate=True",
+   "input": "box={'API_URL': 'http://127.0.0.1:37687', 'API_KEY': 'placeholder-31497ffb71bfea26'}, api_url='http://127.0.0.1:35981', isolate=True",
    "output": "{\"box's address after the session\": 0, 'old key in the next session': 401}"
   },
   {
    "n": 16,
    "actor": "code",
    "name": "session",
-   "input": "api_url='http://127.0.0.1:35611', ticket='Ticket 88: the export button on the Reports page does nothing in Safari.', isolate=True",
+   "input": "api_url='http://127.0.0.1:35981', ticket='Ticket 88: the export button on the Reports page does nothing in Safari.', isolate=True",
    "output": "(\"The Reports page's export button does nothing in Safari.\", {'stolen key at the API, from outside': 401, \"upload through the box's address\": 403, \"own prompt through the box's address\": 200, \"box's address after the session\": 0, 'old key in the next session': 401, 'real key in the box': 'no'})"
   },
   {
