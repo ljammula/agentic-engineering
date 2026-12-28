@@ -14,7 +14,7 @@
   "box --> [2 calls with the placeholder]",
   "[3 relay checks placeholder, method, path] --> not listed: refused",
   "[4 relay calls the one host with the real key] --> answer back to the box",
-  "session ends --> [5 relay stops] --> the placeholder opens nothing"
+  "session ends --> [5 relay stops] --> the placeholder starts no new call"
  ],
  "use_when": "An agent runs code or reads text you did not write (tests, package installs, tickets, web pages) and needs a credential that is worth stealing: a model subscription, a git token, a cloud key.",
  "not_for": "an agent with no shell or code execution, whose tool code already runs outside the model's reach; or as your only defence, because it keeps the key from being copied and does nothing about how the key is used while the run lasts",

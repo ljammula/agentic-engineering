@@ -5,7 +5,7 @@
 [![The landing page: a recorded reflection run stepping through its flow diagram](docs/og.png)](https://ljammula.github.io/agentic-engineering/)
 
 A reference for 47 agent design patterns and 8 practices for building software with coding agents. Each pattern has
-a short explanation, references and a quiz, and 39 have a small runnable example. Some are also run on the same tasks
+a short explanation, references, a quiz and a small runnable example. Some are also run on the same tasks
 with and without the pattern, so you can see what it changes and what it costs.
 
 ## What the measurements show

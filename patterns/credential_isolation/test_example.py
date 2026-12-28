@@ -1,7 +1,11 @@
+import contextlib
 import http.client
 import http.server
+import io
 import json
+import socket
 import threading
+import time
 import unittest
 
 from patterns.credential_isolation import example
@@ -47,8 +51,8 @@ class RelayTest(unittest.TestCase):
     def setUp(self):
         self.upstream = Upstream()
         self.addCleanup(example.stop, self.upstream.server)
-        server, self.url = example.relay(self.upstream.url, "fake-secret", "placeholder-1")
-        self.addCleanup(example.stop, server)
+        self.relay, self.url = example.relay(self.upstream.url, "fake-secret", "placeholder-1")
+        self.addCleanup(example.stop, self.relay)
 
     def post(self, path, headers):
         connection = http.client.HTTPConnection(self.url.removeprefix("http://"), timeout=5)
@@ -71,18 +75,45 @@ class RelayTest(unittest.TestCase):
 
     def test_a_wrong_or_missing_placeholder_never_reaches_the_api(self):
         for headers in ({}, {"Authorization": "Bearer placeholder-2"}, {"Authorization": "placeholder-1"},
+                        {"Authorization": "Bearer placeholder-1x"}, {"Authorization": "Bearer placeholder-"},
                         {"Authorization": "Bearer fake-secret"}):
-            self.assertEqual(self.post("/v1/messages", headers)[0], 401, headers)
+            status, reply = self.post("/v1/messages", headers)
+            self.assertEqual(status, 401, headers)
+            self.assertNotIn(b"fake-secret", reply)
         self.assertEqual(self.upstream.seen, [])
 
     def test_only_the_listed_path_spelled_exactly_goes_on(self):
         for path in ("/v1/files", "/v1/messages?beta=1", "/v1/messages/", "/v1/messages/../files", "/V1/MESSAGES",
                      "http://evil.example/v1/messages"):
-            self.assertEqual(self.post(path, {"Authorization": "Bearer placeholder-1"})[0], 403, path)
+            status, reply = self.post(path, {"Authorization": "Bearer placeholder-1"})
+            self.assertEqual(status, 403, path)
+            self.assertNotIn(b"fake-secret", reply)
         self.assertEqual(self.upstream.seen, [])
 
-    def test_a_length_that_is_not_a_number_is_refused(self):
-        self.assertEqual(self.post("/v1/messages", {"Content-Length": "-1"})[0], 411)
+    def test_a_length_that_is_not_a_sensible_number_is_refused(self):
+        for length in ("-1", "\u00b2", "9" * 5000, str(example.MAX_BODY + 1)):
+            self.assertEqual(self.post("/v1/messages", {"Content-Length": length})[0], 411, length[:10])
+
+    def test_nothing_about_a_request_is_logged(self):
+        with contextlib.redirect_stderr(io.StringIO()) as printed:
+            self.post("/v1/messages", {"Authorization": "Bearer placeholder-1"})
+            self.post("/v1/files", {"Authorization": "Bearer placeholder-1"})
+        self.assertEqual(printed.getvalue(), "")
+
+    def test_a_connection_opened_before_the_close_gets_nothing_after_it(self):
+        with socket.create_connection(self.relay.server_address, timeout=5) as early:
+            early.sendall(b"POST /v1/messages HTTP/1.1\r\nAuthorization: Bearer placeholder-1\r\n"
+                          b"Content-Length: 2\r\n")
+            time.sleep(0.2)  # let the relay accept the connection while the session is open
+            example.stop(self.relay)
+            early.sendall(b"\r\n{}")
+            self.assertIn(b" 401 ", early.recv(1000).split(b"\r\n")[0])
+        self.assertEqual(self.upstream.seen, [])
+
+    def test_an_api_that_does_not_answer_is_a_502(self):
+        server, url = example.relay("http://127.0.0.1:9", "fake-secret", "placeholder-1")
+        self.addCleanup(example.stop, server)
+        self.assertEqual(example.send(url, "placeholder-1", "/v1/messages")[0], 502)
 
 
 class SessionTest(unittest.TestCase):
@@ -103,7 +134,7 @@ class SessionTest(unittest.TestCase):
         server_b, box_b = example.open_session("http://127.0.0.1:9", isolate=True)
         self.addCleanup(example.stop, server_b)
         self.assertNotEqual(box_a["API_KEY"], box_b["API_KEY"])
-        self.assertNotIn(example.REAL_KEY, [*box_a.values(), *box_b.values()])
+        self.assertNotIn(example.REAL_KEY, repr([box_a, box_b]))
 
     def test_a_failing_model_stops_the_run(self):
         def broken(system, prompt):

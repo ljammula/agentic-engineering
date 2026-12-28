@@ -4,7 +4,7 @@
     2. call    code in the box calls the model with the placeholder
     3. check   the relay refuses unless the placeholder is this session's and the method and path are on its list
     4. swap    it makes a new request to its one fixed host with the real key; of the box's request only the body goes on
-    5. close   the session ends and the relay stops, so the placeholder opens nothing
+    5. close   the session ends and the relay stops, so the placeholder starts no new call
 
 The demo runs a session twice, with the key in the box and with the relay, and each time plays code that
 should not be in the box (a bad package, or a model talked into it): it takes what the box holds and tries it.
@@ -20,6 +20,7 @@ import http.client
 import http.server
 import json
 import os
+import re
 import secrets
 import sys
 import threading
@@ -51,11 +52,14 @@ def serve(handle):
 
         def do_POST(self):
             length = self.headers.get("Content-Length", "")
-            if not length.isdigit() or int(length) > MAX_BODY:
+            if not re.fullmatch("[0-9]{1,7}", length) or int(length) > MAX_BODY:
                 status, reply = 411, {"error": "a call needs one sensible Content-Length"}
             else:
                 body = self.rfile.read(int(length))
-                status, reply = handle(self.command, self.path, self.headers.get("Authorization", ""), body)
+                if self.server.closed:  # a connection opened before the close gets nothing after it
+                    status, reply = 401, {"error": "the session is over"}
+                else:
+                    status, reply = handle(self.command, self.path, self.headers.get("Authorization", ""), body)
             data = json.dumps(reply).encode()
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
@@ -67,11 +71,13 @@ def serve(handle):
             pass  # never log requests: their headers hold keys
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.closed = False
     threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True).start()
     return server, f"http://127.0.0.1:{server.server_port}"
 
 
 def stop(server):
+    server.closed = True  # shutdown() alone leaves connections that are already open being served
     server.shutdown()
     server.server_close()
 
@@ -83,7 +89,7 @@ def send(url, key, path, body=b"{}"):
         connection.request("POST", path, body, {"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
         response = connection.getresponse()
         return response.status, json.loads(response.read())
-    except OSError:
+    except (OSError, http.client.HTTPException, ValueError):  # no answer, or not one this can read
         return 0, {}
     finally:
         connection.close()
@@ -120,9 +126,10 @@ def relay(api_url, real_key, placeholder):
     def relay_checks(method, path, authorization, body):
         if not same(authorization, f"Bearer {placeholder}"):
             return 401, {"error": "not this session's placeholder"}
-        if (method, path) not in ALLOW:  # matched whole: a query string or another spelling is refused
+        if (method, path) not in ALLOW:  # matched whole: a query string or a longer path is refused
             return 403, {"error": "not a call this relay passes on"}
-        return send(api_url, real_key, path, body)  # a new request: no host or header from the box goes on
+        status, reply = send(api_url, real_key, path, body)  # a new request: no host or header from the box goes on
+        return (status, reply) if status else (502, {"error": "the model API did not answer"})
 
     return serve(relay_checks)
 
@@ -175,7 +182,7 @@ def session(api_url, ticket, isolate):
         if server:
             stop(server)
     seen.update(after_session(box, api_url, isolate))
-    seen["real key in the box"] = "yes" if REAL_KEY in box.values() else "no"
+    seen["real key in the box"] = "yes" if any(REAL_KEY in value for value in box.values()) else "no"
     return summary, seen
 
 
