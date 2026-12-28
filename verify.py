@@ -665,6 +665,12 @@ MODEL_LABEL = re.compile(r"^[a-z-]+(:[A-Za-z0-9._-]+)?$")
 
 TRACE_LEAK = re.compile(r"/Us" r"ers/|/home/|/private/|[A-Za-z]:\\|0x[0-9a-fA-F]{6,}")
 TOKEN_KEYS = {"input", "output"}
+# A recorded run is public, and a model on a signed-in CLI can write the account's address into its reply.
+# A match starts only where a run of local-part characters starts, which keeps long texts fast.
+EMAIL = re.compile(r"(?<![\w.%+-])([\w.%+-]+)(?:@|%40)((?:[\w-]+\.)+(?:xn--[A-Za-z0-9-]+|[^\W\d_]{2,}))")
+EMAIL_CUT = re.compile(r"(?<![\w.%+-])[\w.%+-]+(?:@|%40)[\w.-]*… \[truncated")  # the domain was cut off
+RETINA_FILE = re.compile(r"[0-9]+x\.(?:png|jpe?g|gif|webp|svg)")  # logo@2x.png is a file name
+EXAMPLE_DOMAINS = ("example.com", "example.org", "example.net", "example", "test", "invalid")  # RFC 2606
 
 
 def trace_text_values(trace):
@@ -677,11 +683,29 @@ def trace_text_values(trace):
     return [(label, value) for label, value in fields if isinstance(value, str)]
 
 
+def holds_real_email(text):
+    """True when `text` has an email address outside the example domains, or one cut off by truncation."""
+    # repr and JSON write a newline as \n, which would otherwise read as the start of an address; markdown may write \@
+    text = re.sub(r"\\+(?=@)", "", re.sub(r"\\+[nrtfv]", " ", text))
+    if EMAIL_CUT.search(text):
+        return True
+    for found in EMAIL.finditer(text):
+        local, domain = found[1], found[2].lower()
+        if local == "git" or RETINA_FILE.fullmatch(domain):  # git@host:repo is a remote, not a person
+            continue
+        if not any(domain == d or domain.endswith("." + d) for d in EXAMPLE_DOMAINS):
+            return True
+    return False
+
+
 def trace_text_problems(label, trace):
-    """Fields over TRACE_TEXT_MAX characters, and fields holding an absolute path or a memory address."""
+    """Fields over TRACE_TEXT_MAX characters, and fields holding an absolute path, a memory address or a
+    real email address. A problem never repeats the text it found."""
     values = trace_text_values(trace)
     problems = [f"{label}: {f} is over {TRACE_TEXT_MAX} characters" for f, v in values if len(v) > TRACE_TEXT_MAX]
-    return problems + [f"{label}: {f} holds an absolute path or a memory address" for f, v in values if TRACE_LEAK.search(v)]
+    problems += [f"{label}: {f} holds an absolute path or a memory address" for f, v in values if TRACE_LEAK.search(v)]
+    return problems + [f"{label}: {f} holds an email address (only example.com and other example domains may appear)"
+                       for f, v in values if holds_real_email(v)]
 
 
 def tokens_problem(label, step):

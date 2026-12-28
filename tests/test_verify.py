@@ -3,6 +3,7 @@ import json
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -943,6 +944,46 @@ class CheckTracesTest(unittest.TestCase):
         self.trace["steps"][0]["output"] = "x"
         self.assertEqual(self.problems_for(lambda t: t.update(stdout="example of one " + MAC_HOME + "x\n")), [
             "trace one: stdout holds an absolute path or a memory address"])
+
+    def test_a_real_email_address_in_any_text_fails_without_being_repeated(self):
+        message = "holds an email address (only example.com and other example domains may appear)"
+        for text in ("to someone@mail.dev.", '{"account_email": "a.b+c@sub.company.co"}', "?email=someone%40mail.dev",
+                     "someone@notexample.com", "someone@example.com.evil.io", "someone@mail… [truncated 40 chars]"):
+            with self.subTest(text=text):
+                self.assertEqual(self.problems_for(lambda t: t["steps"][0].update(input=text)),
+                                 [f"trace one: step 1 input {message}"])
+        self.trace["steps"][0]["input"] = "x"
+        self.assertIn(f"trace one: stdout {message}",
+                      self.problems_for(lambda t: t.update(stdout="example of one someone@mail.dev\n")))
+
+    def test_every_text_field_of_every_step_is_searched_for_addresses(self):
+        for field in (*verify.TRACE_TEXT_FIELDS, *verify.STEP_TEXT_FIELDS):
+            with self.subTest(field=field):
+                text = "ok user@example.com then someone@mail.dev"
+                trace = {field: text} if field in verify.TRACE_TEXT_FIELDS else {"steps": [{"n": 1}, {"n": 2, field: text}]}
+                problems = verify.trace_text_problems("trace one", trace)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertNotIn("mail.dev", problems[0])
+
+    def test_addresses_with_odd_surroundings_are_still_found(self):
+        for text in ("someone@mail.dev-", "someone@mail.dev-2026", "someone@mail.dev.5", "some\\@mail.dev",
+                     "a\\nsomeone@mail.dev", "jos\u00e9@mail.dev", "first.last+tag_1@mail.dev",
+                     "someone@\u2026 [truncated 9 chars]"):
+            with self.subTest(text=text):
+                self.assertTrue(verify.holds_real_email(text))
+
+    def test_example_addresses_and_things_that_only_look_like_one_pass(self):
+        for text in ("user@example.com", "X@Example.ORG.", "a@mail.example.net", "a@host.test", "a@b.invalid",
+                     "left-pad@1.3.0", "@dataclass", "50%40 of them", "me@localhost", "git@github.com:o/r.git",
+                     "logo@2x.png", "'x = 1\\n@functools.wraps(f)\\ndef g():'", "a\\\\n@pytest.fixture",
+                     "user@example.com-"):
+            with self.subTest(text=text):
+                self.assertEqual(self.problems_for(lambda t: t["steps"][0].update(output=text)), [])
+
+    def test_a_long_run_of_address_characters_is_searched_quickly(self):
+        start = time.monotonic()
+        self.assertFalse(verify.holds_real_email("word." * 40000))
+        self.assertLess(time.monotonic() - start, 2)
 
     def test_tokens_must_be_non_negative_ints_under_input_and_output(self):
         self.assertEqual(self.problems_for(lambda t: t["steps"][0].update(tokens={"input": 3, "output": 0})), [])
