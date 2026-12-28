@@ -1,0 +1,10 @@
+[
+ {
+  "question": "In ticket-to-pr, what would a package's install script in the agent's container find if it went looking for your Claude token?",
+  "options": [
+   {"text": "A placeholder that only this session's relay accepts", "correct": true, "why": "The real token is held by the relay container, which the change's code does not run in."},
+   {"text": "The token, encrypted", "correct": false, "why": "Nothing in the box is an encrypted copy of it; the box never gets it in any form."},
+   {"text": "The token, readable only by the agent process", "correct": false, "why": "A script the agent runs shares the agent's environment, which is why the token is kept out altogether."}
+  ]
+ }
+]

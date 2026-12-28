@@ -28,6 +28,7 @@
     "prioritization",
     "goal_monitoring",
     "prompt_injection_defences",
+    "credential_isolation",
     "durable_execution",
     "prompt_caching_batch",
     "tracing_observability"

@@ -1,0 +1,188 @@
+{
+ "id": "credential_isolation",
+ "title": "Credential isolation",
+ "aliases": [
+  "Credential-injecting proxy",
+  "Secret injection",
+  "Login relay"
+ ],
+ "canonical": "Proxy pattern for credentials",
+ "summary": "The agent never holds your login. Its box gets a placeholder; a relay outside the box puts the real credential on the few calls you listed.",
+ "problem": "A coding agent's container holds your API token so the agent can call the model. One bad package install script, or one instruction hidden in a ticket that the model follows, reads the token and sends it out, and it keeps working for whoever has it long after the run has ended.",
+ "flow": [
+  "real key --> [1 relay starts outside the box] ; box gets a placeholder and its address",
+  "box --> [2 calls with the placeholder]",
+  "[3 relay checks placeholder, method, path] --> not listed: refused",
+  "[4 relay calls the one host with the real key] --> answer back to the box",
+  "session ends --> [5 relay stops] --> the placeholder starts no new call"
+ ],
+ "use_when": "An agent runs code or reads text you did not write (tests, package installs, tickets, web pages) and needs a credential that is worth stealing: a model subscription, a git token, a cloud key.",
+ "not_for": "an agent with no shell or code execution, whose tool code already runs outside the model's reach; or as your only defence, because it keeps the key from being copied and does nothing about how the key is used while the run lasts",
+ "cost": "A relay to run and trust, and a box with no other route to that API. Every endpoint must be listed, so client features can break. The agent, or code in its box, can still spend through the relay while the session runs and send data out in what it asks.",
+ "confused_with": [
+  {
+   "id": "guardrails",
+   "difference": "a guardrail decides whether a proposed action may run; credential isolation keeps the key out of reach even of code that no guardrail ever sees"
+  },
+  {
+   "id": "prompt_injection_defences",
+   "difference": "those try to stop untrusted text from steering the agent; this assumes it was steered and limits what there is to steal"
+  }
+ ],
+ "requires": [
+  "guardrails"
+ ],
+ "requires_tools": false,
+ "path": "control",
+ "example": {
+  "file": "example.py",
+  "run": "AE_MODEL=claude-cli python3 patterns/credential_isolation/example.py",
+  "expect": "(?s)summary: \\S.*stolen key at the API, from outside +200 +401.*upload through the box's address +200 +403.*real key in the box +yes +no",
+  "trace_from": "run",
+  "trace_skip": [
+   "serve",
+   "send",
+   "ask",
+   "same",
+   "model_api",
+   "relay",
+   "stop"
+  ]
+ },
+ "references": [
+  {
+   "title": "Securely deploying AI agents (the proxy pattern)",
+   "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+   "kind": "vendor",
+   "year": 2026
+  },
+  {
+   "title": "Scaling Managed Agents: decoupling the brain from the hands",
+   "url": "https://anthropic.com/engineering/managed-agents",
+   "kind": "post",
+   "year": 2026
+  },
+  {
+   "title": "Security boundaries in agentic architectures",
+   "url": "https://vercel.com/blog/security-boundaries-in-agentic-architectures",
+   "kind": "post",
+   "year": 2026
+  },
+  {
+   "title": "Docker Sandboxes: credentials",
+   "url": "https://docs.docker.com/ai/sandboxes/security/credentials.md",
+   "kind": "vendor",
+   "year": 2026
+  },
+  {
+   "title": "OWASP Agentic Top 10, ASI03: identity and privilege abuse",
+   "url": "https://genai.owasp.org/agentic-applications-2026/asi03-identity-and-privilege-abuse/",
+   "kind": "post",
+   "year": 2026
+  }
+ ],
+ "checks": [
+  {
+   "question": "Code in the box steals the placeholder. Why is that far less serious than stealing the key?",
+   "options": [
+    {
+     "text": "The placeholder works only at this session's relay, for the listed calls, until the session ends",
+     "correct": true,
+     "why": "The API itself refuses it, and once the relay stops it opens nothing."
+    },
+    {
+     "text": "The placeholder is encrypted, so it cannot be used",
+     "correct": false,
+     "why": "It is a plain random string and the relay accepts it. What limits it is where it works and for how long."
+    },
+    {
+     "text": "Code in the box cannot read environment variables",
+     "correct": false,
+     "why": "It can, and the example's hostile code does. Assume it reads everything the box holds."
+    }
+   ]
+  },
+  {
+   "question": "Which of these can injected code still do while the session is running?",
+   "options": [
+    {
+     "text": "Call the model through the relay, spending your quota and sending text in the prompt",
+     "correct": true,
+     "why": "That is the call the relay exists to pass on. It checks the placeholder, method and path, not what you ask."
+    },
+    {
+     "text": "Copy the real key and use it next week",
+     "correct": false,
+     "why": "The key never enters the box."
+    },
+    {
+     "text": "Upload a file with your key to the same API",
+     "correct": false,
+     "why": "The upload path is not on the relay's list, so it is refused."
+    }
+   ]
+  },
+  {
+   "question": "You add the relay but the box can still reach the model API directly. What have you lost?",
+   "options": [
+    {
+     "text": "Code in the box can bring its own key and send your data to its own account",
+     "correct": true,
+     "why": "Removing the direct route is half of the pattern: the relay must be the only way to that host."
+    },
+    {
+     "text": "Nothing, because the real key is still outside the box",
+     "correct": false,
+     "why": "Your key is safe, but the data in the box is not: an attacker's key works on the same allowed host."
+    },
+    {
+     "text": "The placeholder stops working",
+     "correct": false,
+     "why": "The relay still accepts it; the direct route is simply a second way out."
+    }
+   ]
+  }
+ ],
+ "pitch": {
+  "prompt": "A colleague says: the agent runs in a container, so our API token is safe in it. Answer in 60 seconds.",
+  "rubric": [
+   "says code inside the container can read anything the container holds, so the token must stay outside",
+   "describes the placeholder, the relay that swaps in the real key for listed calls, and no other route to that API",
+   "names what is left: the relay can still be used while the run lasts, so it is not a spend or data-leak control"
+  ]
+ },
+ "reviewed": {
+  "by": "claude",
+  "date": "2026-12-28"
+ },
+ "diagram": {
+  "1": {
+   "actor": "code",
+   "steps": [
+    9
+   ]
+  },
+  "2": {
+   "actor": "tool",
+   "steps": [
+    10,
+    11
+   ]
+  },
+  "3": {
+   "actor": "gate",
+   "steps": [
+    13
+   ]
+  },
+  "4": {
+   "actor": "code"
+  },
+  "5": {
+   "actor": "code",
+   "steps": [
+    15
+   ]
+  }
+ }
+}

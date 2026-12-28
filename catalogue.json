@@ -517,6 +517,17 @@
     "kind": "vendor",
     "year": 2024
    }
+  },
+  {
+   "id": "credential_isolation",
+   "title": "Credential isolation",
+   "status": "written",
+   "reference": {
+    "title": "Securely deploying AI agents (the proxy pattern)",
+    "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+    "kind": "vendor",
+    "year": 2026
+   }
   }
  ]
 }
