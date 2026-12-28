@@ -4,7 +4,7 @@
 
 [![The landing page: a recorded reflection run stepping through its flow diagram](docs/og.png)](https://ljammula.github.io/agentic-engineering/)
 
-A reference for 46 agent design patterns and 8 practices for building software with coding agents. Each pattern has
+A reference for 47 agent design patterns and 8 practices for building software with coding agents. Each pattern has
 a short explanation, references and a quiz, and 39 have a small runnable example. Some are also run on the same tasks
 with and without the pattern, so you can see what it changes and what it costs.
 
@@ -80,7 +80,7 @@ Five examples need a model with native tool calling (`tool_use`, `tool_interface
 To use an example elsewhere, copy `example.py` and `harness/model.py` into the same folder.
 
 A capstone, `patterns/capstone_refund_desk`, combines six patterns end to end on one refund request. It is not
-counted among the 46.
+counted among the 47.
 
 ## Compare with and without
 

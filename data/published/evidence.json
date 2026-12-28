@@ -809,6 +809,25 @@
    ]
   },
   {
+   "id": "credential_isolation",
+   "kind": "pattern",
+   "group": "safety-ops",
+   "evidence": "vendor",
+   "benchmark": "No benchmark; a design rule from vendor and practitioner write-ups",
+   "finding": "A proxy outside the sandbox keeps the secret from being copied; it does not stop misuse while the run lasts.",
+   "ours": "Not measured (a code property: offline tests)",
+   "sources": [
+    {
+     "title": "Claude Agent SDK: securely deploying AI agents",
+     "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+    },
+    {
+     "title": "Vercel: security boundaries (2026)",
+     "url": "https://vercel.com/blog/security-boundaries-in-agentic-architectures"
+    }
+   ]
+  },
+  {
    "id": "exception_handling",
    "kind": "pattern",
    "group": "safety-ops",
